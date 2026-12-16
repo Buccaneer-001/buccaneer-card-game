@@ -21,6 +21,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
 .clash{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;text-align:center;font-size:12.5px;line-height:1.35}.clash>div{min-width:0}.clash img{width:100%;max-height:22vh;object-fit:contain;display:block;margin-bottom:4px}.clash i,.strip i{font-style:normal;font-size:24px;color:var(--gold)}.clash b,.strip b{display:block;width:max-content;margin:4px auto 0;padding:1px 9px;border-radius:4px;font-size:17px;color:#fff}b.a{background:var(--red)}b.d{background:#6d6a22}.vd{margin:8px 0;padding:8px 10px;border-radius:6px;font-weight:700;text-align:center}.vd.bad,.strip .bad{background:#6b2219}.vd.safe,.strip .safe{background:#23503a}
 .strip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 18px 8px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:13px;line-height:1.35}.strip img{width:46px;border-radius:3px}.strip b{margin:2px 0 0;font-size:15px}.strip em{font-style:normal;font-weight:700;padding:5px 10px;border-radius:5px}
 .log{grid-area:log;display:flex;flex-direction:column;min-height:0;gap:6px}.log ol{list-style:none;margin:0;padding:8px 10px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:auto;flex:1;font-size:12.5px;line-height:1.55;min-height:0}.log li{padding:2px 0 2px 8px;border-left:3px solid transparent;overflow-wrap:anywhere}.log li.p0{border-color:var(--teal)}.log li.p1{border-color:var(--red)}.log li.tn{color:var(--dim);border-color:transparent;padding-left:0;margin-top:6px}.log .row{gap:4px}.log .row button{flex:1 1 40%;padding:3px 4px;min-height:34px;font-size:12.5px;white-space:nowrap}
+.effs{display:grid;gap:4px;margin-top:6px;max-height:17vh;overflow:auto}.ef{display:flex;gap:7px;align-items:center;text-align:left;padding:3px 6px;min-height:0;border:1px solid #2f8d80;border-left-width:5px;border-radius:5px;background:#16302c;font-size:12.5px;line-height:1.3;width:100%}.ef.bad{border-color:#c2483a;background:#3a1a15}.ef img{height:34px;border-radius:2px;flex:none}.ef b{display:block}.ef small{display:block;color:var(--dim);font-size:11px}.rk small{display:block;font-size:11px;font-weight:400}.eq{position:relative}.guard{position:absolute;left:0;right:0;bottom:0;background:#1f7a6fee;color:#fff;font-style:normal;font-weight:700;font-size:12px;line-height:19px;text-align:center;border-radius:0 0 6px 6px}
 .foe{grid-area:foe}.me{grid-area:me;align-self:end}.info{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}.side h3{font-size:16px}.side.act h3{color:var(--gold)}.life{display:flex;align-items:center;gap:3px}.life i{width:17px;height:24px;border-radius:2px;background:var(--back) center/cover;border:1px solid var(--dim)}.life b{margin-left:3px;font-size:16px}.cnt{font-size:13px;color:var(--dim);white-space:nowrap}.cnt b{color:var(--ink);font-size:15px}button.cnt{padding:2px 10px;min-height:34px;color:var(--ink)}
 .eqs{display:flex;gap:8px;margin-top:6px}.eq{height:min(158px,19vh);aspect-ratio:536/749;padding:0;border:0;border-radius:7px;background:none;min-height:0;cursor:zoom-in}.eq img{width:100%;height:100%;border-radius:6px;display:block}.eq.none{display:grid;place-content:center;text-align:center;color:var(--dim);border:1px dashed var(--line);font-size:12px;cursor:default}
 .board{grid-area:board;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) 4px repeat(3,minmax(0,1fr));gap:5px;min-height:0;width:100%;max-width:760px;margin:0 auto}.mid{grid-column:1/4;background:var(--line);border-radius:3px}
@@ -30,7 +31,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
 .inf{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;justify-content:center}.nm{font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.ad{display:flex;gap:3px;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}.ad u{text-decoration:none}.ad b{padding:0 6px;border-radius:3px;background:var(--red);color:#fff;font-size:16px;line-height:20px;min-width:44px}.ad b u{font-size:10.5px;font-weight:400;margin-right:3px}.ad.def b{background:#6d6a22}.ad i{font-style:normal;font-weight:700;font-size:11.5px;line-height:16px;padding:0 4px;border-radius:3px;background:#0009;display:inline-flex;align-items:center;gap:1px}.ad i u{font-size:9.5px;font-weight:400}.ad i svg{width:11px;fill:currentColor}.c-lead{color:#ffd94f}.c-wp,.c-ar{color:#8fd0ff}.c-fx{color:#9be8a0}.ad i.neg{color:#ff9c8a}
 .dieb{display:flex;align-items:center;gap:7px;font-size:12.5px}.die{width:38px;flex:none}.die rect{fill:#f6efe0;stroke:#8a7a5c;stroke-width:1.5}.die circle{fill:#221b12}.die .one{fill:#c22f22}.roll .die{width:110px;animation:roll .7s ease-out}@keyframes roll{from{transform:translateY(-120px) rotate(-560deg)}}
 .flt{position:fixed;z-index:16;pointer-events:none;display:grid;gap:3px;text-align:center;transform:translate(-50%,-55%)}.flt b{font-size:20px;line-height:1.3;padding:2px 12px;border-radius:5px;white-space:nowrap;background:#120f0bf0}.flt .up{color:#ffe15c;border:2px solid #ffe15c}.flt .dn{color:#c9b5ff;border:2px solid #a78bfa}
-.ty{font-size:11.5px;color:var(--dim)}.rng .ty{color:var(--ink)}.tg{display:flex;gap:3px;flex-wrap:wrap}.tg em{font-style:normal;font-size:10.5px;line-height:16px;padding:0 5px;border-radius:3px;white-space:nowrap}.tg .L{background:var(--gold);color:#211a05;font-weight:700}.tg .A{background:#7c3f9c}.tg .X{background:#8f2c20}@media(min-width:761px){.inf{flex-flow:row wrap;justify-content:flex-start;align-content:center;align-items:center;gap:2px 5px}.inf .nm,.inf .ad{flex:0 0 100%}}
+.ty{font-size:11.5px;color:var(--dim)}.rng .ty{color:var(--ink)}.tg{display:flex;gap:3px;flex-wrap:wrap}.tg em{font-style:normal;font-size:10.5px;line-height:16px;padding:0 5px;border-radius:3px;white-space:nowrap}.tg .L{background:var(--gold);color:#211a05;font-weight:700}.tg .A{background:#7c3f9c}.tg .X{background:#b3301f;color:#fff;font-weight:700}.tg .G{background:#1f7a6f;color:#fff;font-weight:700}@media(min-width:761px){.inf{flex-flow:row wrap;justify-content:flex-start;align-content:center;align-items:center;gap:2px 5px}.inf .nm,.inf .ad{flex:0 0 100%}}
 .arrow{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible;filter:drop-shadow(0 2px 5px #000)}.arrow path{stroke:#fff;stroke-width:2;stroke-linejoin:round;opacity:.9}.foeA path{fill:#e2402c}.meA path{fill:#1fa596}.miss path{fill:#77706a;opacity:.6}.arrow .flow{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:10 16;animation:flow .6s linear infinite}.miss .flow{animation:none}@keyframes flow{to{stroke-dashoffset:-26}}
 .hand{grid-area:hand;display:flex;gap:10px;align-items:stretch;border-top:1px solid var(--line);padding-top:5px;min-width:0}.cards{display:flex;gap:6px;overflow-x:auto;flex:1;padding:4px 4px 6px;min-width:0;min-height:126px}.hc{flex:none;width:84px;height:117px;padding:0;border-radius:6px;border:2px solid transparent;background:none;position:relative}.hc img{width:100%;height:100%;border-radius:4px;display:block}.hc.off img{filter:brightness(.5)}.hc.sel{border-color:var(--gold)}.ctl{flex:none;width:250px;display:flex;flex-direction:column;gap:5px;justify-content:center}.ctl .row{gap:5px}.ctl .row button{flex:1 1 100%;padding:3px 8px;min-height:34px}.msg{font-size:13.5px;line-height:1.35;font-weight:700}
 .fly{position:fixed;z-index:15;pointer-events:none}.fly.go{border-radius:6px;box-shadow:0 6px 18px #000b;z-index:14}.fly .sh{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:5px solid #ffb14a;animation:ring .7s ease-out forwards}.ring.two{border-color:#fff;animation-delay:.08s;animation-duration:.5s}.eqb .ring{border-color:#9fd6ee}@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(7);opacity:0}}
@@ -42,8 +43,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
 @media(max-width:1080px){.battle{grid-template-columns:200px minmax(0,1fr) 152px;grid-template-areas:"pane board foe" "pane board foe" "pane board me" "hand hand hand";grid-template-rows:auto minmax(0,1fr) auto auto}.eq{height:auto;width:70px}.me{align-self:end}.log{display:none}.log.open{display:flex;position:fixed;inset:10px;z-index:9;background:var(--bg);padding:10px;border:1px solid var(--dim);border-radius:10px}}
 @media(min-width:1081px){.only-n{display:none}}
 @media(max-width:760px){.battle{grid-template-columns:minmax(0,1fr);grid-template-areas:"foe" "board" "me" "hand";grid-template-rows:auto minmax(0,1fr) auto auto;padding:5px 7px;gap:4px}.pane{display:none}.acting .pane,.fight .pane{display:block;grid-area:hand;max-height:38vh;border-top:1px solid var(--line);padding-top:5px}.acting .hand,.fight .hand{display:none}.two{display:grid;grid-template-columns:auto 1fr;gap:10px}.two .big{width:100px}.two .acts{margin:0;grid-column:2;grid-row:1/9}.two .st,.two .err{width:100px;font-size:11px}.fight .two .acts{grid-column:1/3}.clash{grid-template-columns:1fr auto 1fr;font-size:11.5px}.clash>div{display:grid;grid-template-columns:auto 1fr;gap:0 6px;text-align:left}.clash img{width:44px;grid-row:1/3;margin:0}.clash b{margin:0;font-size:14px}.vd{margin:4px 0;padding:4px 8px;font-size:13px}
-.side{display:flex;justify-content:space-between;gap:6px;align-self:stretch}.info{gap:1px 8px}.life i{width:12px;height:17px}.life b{font-size:14px}button.cnt{min-height:30px;padding:0 8px}.eqs{margin:0;gap:4px}.eq{width:49px;height:68px}.eq.none{font-size:10px}.hand{flex-direction:column-reverse;gap:3px}.ctl{width:100%;gap:3px}.ctl .row button{flex:1;padding:4px;font-size:13px}.cards{min-height:100px}.hc{width:66px;height:92px}.cell{gap:4px;padding:1px}.nm{font-size:11px}.ad{gap:1px}.ad b{padding:0 3px;font-size:12.5px;line-height:16px;min-width:0}.ad b u,.ad i u,.ad i svg,.crown span{display:none}.ad i{font-size:9.5px;line-height:13px;padding:0 1px}.die{width:26px}.dieb{font-size:10px;gap:4px}.crown{right:auto;padding:0 3px;line-height:14px;height:14px}.flt b{font-size:15px;padding:1px 7px}.ty{font-size:10px;white-space:nowrap}.tg em{font-size:9px;line-height:13px;padding:0 3px}.tg{gap:1px}.one{grid-template-columns:120px 1fr}.vs{grid-template-columns:1fr}#toast{bottom:210px}.home h1{font-size:22px}.stamp{font-size:34px!important}.ty{display:none}.nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}.cell.can:after{right:auto;left:2px;bottom:2px;font-size:10px;padding:0 4px}.two .acts .opts{gap:5px}.two .acts .opts button{min-height:38px;padding:4px 10px}.acting .pane{max-height:34vh}}
+.side{flex-wrap:wrap}.info{flex:1}.effs{flex:0 0 100%;display:flex;overflow-x:auto;max-height:none;margin:0}.ef{width:auto;flex:none;max-width:78vw;padding:1px 6px 1px 4px;font-size:11px;line-height:1.25}.ef img{height:26px}.ef small{font-size:9.5px}.guard{font-size:9.5px;line-height:14px}.rk small{font-size:9px}.side{display:flex;justify-content:space-between;gap:3px 6px;align-self:stretch}.info{gap:1px 8px}.life i{width:12px;height:17px}.life b{font-size:14px}button.cnt{min-height:30px;padding:0 8px}.eqs{margin:0;gap:4px}.eq{width:49px;height:68px}.eq.none{font-size:10px}.hand{flex-direction:column-reverse;gap:3px}.ctl{width:100%;gap:3px}.ctl .row button{flex:1;padding:4px;font-size:13px}.cards{min-height:100px}.hc{width:66px;height:92px}.cell{gap:4px;padding:1px}.nm{font-size:11px}.ad{gap:1px}.ad b{padding:0 3px;font-size:12.5px;line-height:16px;min-width:0}.ad b u,.ad i u,.ad i svg,.crown span{display:none}.ad i{font-size:9.5px;line-height:13px;padding:0 1px}.die{width:26px}.dieb{font-size:10px;gap:4px}.crown{right:auto;padding:0 3px;line-height:14px;height:14px}.flt b{font-size:15px;padding:1px 7px}.ty{font-size:10px;white-space:nowrap}.tg em{font-size:9px;line-height:13px;padding:0 3px}.tg{gap:1px}.one{grid-template-columns:120px 1fr}.vs{grid-template-columns:1fr}#toast{bottom:210px}.home h1{font-size:22px}.stamp{font-size:34px!important}.ty{display:none}.nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}.cell.can:after{right:auto;left:2px;bottom:2px;font-size:10px;padding:0 4px}.two .acts .opts{gap:5px}.two .acts .opts button{min-height:38px;padding:4px 10px}.acting .pane{max-height:34vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.tg{position:absolute;left:0;bottom:0;z-index:1;flex-flow:column;align-items:flex-start;gap:1px}.tg em{box-shadow:0 0 3px #000}.side:has(.effs) .eq{height:min(130px,15vh)}.effs{max-height:15vh}
+@media(max-width:1080px){.side:has(.effs) .eq{height:auto}}
+@media(max-width:760px){.tg{gap:0}.tg em{font-size:8.5px;line-height:11.5px;padding:0 2px}.tg .A:nth-last-child(n+4){display:none}.side:has(.effs) .eq{height:68px}.effs{max-height:none}.cell.can:after{left:auto;right:1px;top:1px;bottom:auto;font-size:9px;padding:0 3px}}
+@media(max-width:760px){.pic{max-width:40px}.pic img{object-fit:cover;object-position:top}.ad b{flex:none}.ad i{padding:0}.nm{line-height:12px}}
 </style></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
 <script src="cards1.js"></script><script src="cards2.js"></script>
@@ -291,6 +297,41 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       const a = { lead: L, wp: sum(q.weapon, 'atk', 'weapon'), ar: sum(q.armor, 'atk') }, d = { lead: L, wp: sum(q.weapon, 'def'), ar: sum(q.armor, 'def', 'armor') };
       a.fx = atk(u) - top(u).atk - a.lead - a.wp - a.ar; d.fx = def(u) - top(u).def - d.lead - d.wp - d.ar; return { atk: a, def: d };
     };
+    // ---- 今効いている効果(表示用)。until: 効果が終わるターン start: そのターンの開始時に終わる from: そのターンから始まる
+    const guards = b => { // バルガがいま攻撃対象を引き受けられる味方
+      if (b.base.id !== 21 || !abil(b)) return []; const q = G.P[b.p], all = b.awk && q.balga && q.balga.u === b && q.balga.until >= G.turn;
+      return units(b.p).filter(w => w !== b && (all || (b.awk ? w.c === b.c : w.c === b.c && rowOf(w) === rowOf(b) + 1)));
+    };
+    const marks = u => { // キャラに付いている状態 [短い名前, 説明, 種類, 元のカード, until]
+      const q = G.P[u.p], T = G.turn, o = [], L = { noAtk: ['攻撃不可', '攻撃できない'], noMove: ['移動不可', '通常移動できない'], noAbil: ['能力不可', 'アビリティを使えない'] };
+      for (const m of u.mods) if (m.k && !o.some(x => x.s === L[m.k][0] && x.until >= m.until)) o.push({ s: L[m.k][0], text: L[m.k][1], bad: true, by: m.by, until: m.until });
+      if (q.beetle >= T && atk(u) >= 13) o.push({ s: '虫の囁き', text: '攻撃力13以上なので攻撃できない', bad: true, by: 56, until: q.beetle, side: true });
+      if (q.mirror && q.mirror.u === u && q.mirror.until >= T) o.push({ s: '身代わり', text: '味方への攻撃を引き受ける', by: 50, until: q.mirror.until });
+      if (u.base.id === 21 && abil(u)) { const all = u.awk && q.balga && q.balga.u === u && q.balga.until >= T; if (all) o.push({ s: '全かばう', text: '味方全員への攻撃を引き受けられる', by: 22, until: q.balga.until }); else if (guards(u).length) o.push({ s: u.awk ? '列かばう' : '後かばう', text: u.awk ? '同じ縦列の味方への攻撃を引き受けられる' : '1マス後ろの味方への攻撃を引き受けられる', by: top(u).id, always: true }); }
+      const b = units(u.p).find(w => w !== u && guards(w).includes(u)); if (b) o.push({ s: 'かばえる', text: `${name(b)}が攻撃を引き受けられる`, by: top(b).id, always: true });
+      const a = u.mods.filter(m => m.attr).pop(); if (a) o.push({ s: a.attr + 'に変化', text: `${a.attr}属性になっている`, by: a.by, until: a.until });
+      if (u.move2 === T) o.push({ s: '2マス', text: '通常移動で2マスまで動ける', by: 26, until: T });
+      return o;
+    };
+    const effects = p => { // プレイヤーの場に効いている効果の一覧
+      const q = G.P[p], T = G.turn, o = [], us = units(p);
+      if (q.nulTo >= T) o.push({ by: 68, bad: true, text: '場・アビリティ・伝説カードの効果がすべて無効', until: q.nulTo, from: q.nulFrom > T ? q.nulFrom : 0 });
+      if (q.beetle >= T) o.push({ by: 56, bad: true, text: '攻撃力13以上のキャラは攻撃できない', until: q.beetle });
+      if (q.noAttack >= T) o.push({ by: q.noAttackBy, bad: true, text: '攻撃できない', until: q.noAttack });
+      if (q.noMove === T) o.push({ by: q.noMoveBy, bad: true, text: '通常移動できない', until: T });
+      if (q.noEquip === T) o.push({ by: 55, bad: true, text: '装備できない', until: T });
+      if (q.banned && q.banned.t === T) o.push({ by: 46, bad: true, text: '手札に戻したキャラは登場できない', until: T });
+      if (q.protAll >= T) o.push({ by: 3, text: '装備がカードの効果で破壊されない', until: q.protAll });
+      if (q.protOpp >= T && !(q.protAll >= q.protOpp)) o.push({ by: 59, text: '装備が相手の効果で破壊されない', until: q.protOpp });
+      const push = (u, x) => { const e = o.find(y => y.us && y.by === x.by && y.text === x.text && y.until === x.until && y.start === x.start); if (e) e.us.push(u); else o.push({ ...x, us: [u] }); };
+      for (const u of us) {
+        for (const m of u.mods) if (m.atk || m.def) push(u, { by: m.by, bad: (m.atk || 0) + (m.def || 0) < 0, text: [m.atk && `攻撃力${m.atk > 0 ? '+' : ''}${m.atk}`, m.def && `防御力${m.def > 0 ? '+' : ''}${m.def}`].filter(Boolean).join('・'), until: m.until, start: m.start });
+        for (const x of marks(u)) if (!x.always && !x.side) push(u, { by: x.by, bad: x.bad, text: x.text, until: x.until });
+      }
+      for (const b of G.blocked) if (half(p, b.g)) o.push({ by: b.by, bad: true, text: 'マスが1つ封鎖されている', until: b.until });
+      for (let i = o.length - 1; i > 0; i--) { const a = o[i], b = a.us && o.slice(0, i).find(y => y.us && y.by && y.by === a.by && !y.bad === !a.bad && y.until === a.until && y.start === a.start && y.us.length === a.us.length && y.us.every(u => a.us.includes(u))); if (b) { b.text += '・' + a.text; o.splice(i, 1); } } // 同じカードの効果は1つにまとめる
+      return o.map(x => ({ ...x, who: x.us ? (x.us.length > 1 && x.us.length === us.length ? '全員' : x.us.map(name).join('、')) : '' }));
+    };
     const name = u => (u.awk ? '覚醒' : '') + card(u.base).name;
 
     // ---- 攻撃できる相手
@@ -362,7 +403,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     const kill = async u => { say(`${nm(u.p)}の${name(u)}は戦闘不能`, u.p); await G.fx({ t: 'ko', u }); if (u.leader) lose(u.p, 'リーダー撃破'); leave(u); toGrave(u.p, u.base); stripAwk(u); };
     const toHand = (u, keepAwk) => { leave(u); G.P[u.p].hand.push(u.base); if (u.awk) { if (keepAwk) G.P[u.p].hand.push(u.awk); else toGrave(u.p, u.awk); } };
     const breakEquip = async (p, slot, byOpp) => { const q = G.P[p], x = q[slot]; if (!x) return false; if (q.protAll >= G.turn || (byOpp && q.protOpp >= G.turn)) { say(`${BF.full(x.id)}は効果で守られた`, p); return false; } await G.fx({ t: 'break', p, slots: [slot] }); q[slot] = null; q.grave.push(x); say(`${nm(p)}の${BF.full(x.id)}が破壊された`, p); return true; };
-    const add = (u, m, until) => u.mods.push(Object.assign({ until }, m));
+    const add = (u, m, until) => u.mods.push(Object.assign({ until, by: G.by }, m)); // by: 元になったカード
     const hop = async (by, u, n, why, title, optional) => { // 効果による1マス移動
       const cs = steps(u, n); if (!cs.length) return false; const to = await pickCell(by, why, title || `${name(u)}の移動先`, cs, u, optional); if (!to) return false;
       await put(u, to); return true;
@@ -375,7 +416,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       const [x] = await pick(p, { why: 'search', title: '手札に加える覚醒キャラカード', cards: from === 'deck' ? a : b }); if (!x) return;
       if (from === 'grave') await graveToHand(p, [x]); else { take(q.deck, x); q.hand.push(x); say(`${nm(p)}はデッキから${BF.full(x.id)}を手札に加えた`, p); shuffle(q.deck); }
     };
-    const blockCell = async p => { const cs = []; for (let g = 0; g < 6; g++) for (let c = 0; c < 3; c++) if (free(g, c)) cs.push([g, c]); const t = await pickCell(p, 'block', '封鎖するマスを選んでください', cs); if (t) { G.blocked.push({ g: t[0], c: t[1], until: G.turn + 1 }); say(`${nm(p)}がマスを1つ封鎖`, p); await G.fx({ t: 'block', c: t }); } };
+    const blockCell = async p => { const cs = []; for (let g = 0; g < 6; g++) for (let c = 0; c < 3; c++) if (free(g, c)) cs.push([g, c]); const t = await pickCell(p, 'block', '封鎖するマスを選んでください', cs); if (t) { G.blocked.push({ g: t[0], c: t[1], until: G.turn + 1, by: G.by, p }); say(`${nm(p)}がマスを1つ封鎖`, p); await G.fx({ t: 'block', c: t }); } };
     const reveal = (p, title, cards) => ask(p, { t: 'info', title, cards });
     const declare = p => opt(p, 'declare', '宣言するカードの種類', Object.entries(KN));
 
@@ -393,7 +434,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
 
     // ---- 登場・覚醒
     const enter = async u => {
-      const p = u.p, T = G.turn, id = u.base.id; if (!abil(u)) return;
+      const p = u.p, T = G.turn, id = u.base.id; G.by = id; if (!abil(u)) return;
       if (id === 3) { G.P[p].protAll = T + 1; say('リリィセアの登場効果: 装備が効果で破壊されない', p); }
       if (id === 21) { add(u, { def: 3 }, T + 1); say('バルガの登場効果: 防御力+3', p); }
       if (id === 23) { const w = await pickUnit(p, 'shienmove', 'シエンの登場効果: 1マス移動する味方', units(p).filter(v => steps(v).length), true); if (w) await hop(p, w, 1, 'helpmove'); }
@@ -402,7 +443,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       if (id === 27) { const w = await pickUnit(p, 'buffatk', '攻撃力+1する味方', units(p)); add(w, { atk: 1 }, T + 1); say(`${name(w)}の攻撃力+1`, p); }
     };
     const awakened = async u => {
-      const p = u.p, id = u.awk.id, q = G.P[p]; if (!abil(u)) return;
+      const p = u.p, id = u.awk.id, q = G.P[p]; G.by = id; if (!abil(u)) return;
       if (id === 6) { const hs = q.hand.filter(x => card(x).kind === 'awk'), ts = units(1 - p).filter(v => v.awk); if (hs.length && ts.length && await opt(p, 'amonel', 'アモネルの覚醒効果: 手札の覚醒キャラカード1枚を除外して、相手の覚醒をはがしますか', [['yes', 'はがす'], ['no', '使わない']]) === 'yes') { const [x] = await pick(p, { why: 'discard', title: '除外する覚醒キャラカード', cards: hs }); q.exile.push(take(q.hand, x)); const t = await pickUnit(p, 'strip', '覚醒をはがす相手キャラ', ts); say(`${name(t)}の覚醒がはがされた`, p); stripAwk(t); } }
       if (id === 20) await draw(p);
       if (id === 22) { q.balga = { u, until: G.turn + 1 }; say('バルガの覚醒効果: 味方への攻撃対象を移すことができる', p); }
@@ -427,13 +468,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       return r;
     };
     const useAbility = async (u, k) => {
-      const p = u.p, q = G.P[p], T = G.turn; u.used[k] = T; say(`${nm(p)}の${name(u)}がアビリティを使用`, p); await G.fx({ t: 'abil', u });
+      const p = u.p, q = G.P[p], T = G.turn; G.by = top(u).id; u.used[k] = T; say(`${nm(p)}の${name(u)}がアビリティを使用`, p); await G.fx({ t: 'abil', u });
       if (k === 'cap') { const two = u.awk && q.hand.length > 1 && await opt(p, 'cap2', '捨てる枚数', [['1', '1枚(攻撃力+2)'], ['2', '2枚(攻撃力+3)']]) === '2'; await payAny(p, two ? 2 : 1); const w = await pickUnit(p, 'buffatk', '攻撃力を上げる味方', units(p)); add(w, { atk: two ? 3 : 2 }, T); say(`${name(w)}の攻撃力+${two ? 3 : 2}`, p); }
       if (k === 'capS') { q.once.capS = 1; await searchAwk(p); if (q.deck.length) { const x = q.deck.shift(); toGrave(p, x); say(`デッキの上の${BF.full(x.id)}を墓地へ`, p); } }
       if (k === 'lily') { const w = own(p, behind(u)), a = top(w).at; if (a === '近') { [u.g, w.g] = [w.g, u.g]; say(`${name(u)}と${name(w)}の配置を入れ替え`, p); } else if (a === '遠') { const t = await pickCell(p, 'helpmove', `${name(w)}の移動先`, [[u.g, u.c - 1], [u.g, u.c + 1]].filter(c => free(...c)), w); await put(w, t); } else { add(w, { atk: 2, def: -2 }, T + 1); say(`${name(w)}の攻撃力+2/防御力-2`, p); } }
       if (k === 'owl') { if (!u.awk) add(own(p, front(u)), { def: -3 }, T + 1); add(u, { atk: 5 }, T + 1); say(`${name(u)}の攻撃力+5`, p); }
       if (k === 'owlM' || k === 'balM') { const to = k === 'owlM' ? front(u) : behind(u); const w = await pickUnit(p, 'helpmove', '移動する味方', units(p).filter(v => v !== u && adjacent(v, u))); await put(w, to); if (k === 'owlM') add(w, { k: 'noAtk' }, T); }
-      if (k === 'sec') { if (!u.awk) await payAny(p); q.noMove = T; await blockCell(p); }
+      if (k === 'sec') { if (!u.awk) await payAny(p); q.noMove = T; q.noMoveBy = top(u).id; await blockCell(p); }
       if (k === 'ast') { const [x] = await pick(p, { why: 'recycle', title: 'デッキの下に置くカード', cards: q.grave.slice() }); take(q.grave, x); q.deck.push(x); say(`${BF.full(x.id)}をデッキの下へ`, p); if (u.awk) await draw(p); q.end = true; }
       if (k === 'astB') { for (const x of await pick(p, { why: 'exile', title: '除外する墓地のカードを3枚', cards: q.grave.slice(), max: 3 })) q.exile.push(take(q.grave, x)); const ws = rules.astaAll ? units(p) : [await pickUnit(p, 'buffatk', '攻撃力+2する味方', units(p))]; ws.forEach(w => add(w, { atk: 2 }, T)); say(`${ws.map(name).join('、')}の攻撃力+2`, p); }
       if (k === 'astR') { q.once.astR = 1; await graveToHand(p, await pick(p, { why: 'search', title: '手札に加える基本キャラ', cards: q.grave.filter(x => card(x).kind === 'base') })); }
@@ -489,9 +530,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       44: async p => { const u = await pickUnit(p, 'pushmove', '移動させる相手キャラ', units(1 - p).filter(v => steps(v).length)); await hop(p, u, 1, 'pushmove'); },
       45: async p => { const u = await pickUnit(p, 'helpmove', '移動させる味方', units(p)); const t = await pickCell(p, 'helpmove', '移動先', cellsOf(p).filter(c => free(...c)), u); if (t) await put(u, t); add(u, { k: 'noAtk', self: 1 }, G.turn); },
       46: async p => { const u = await pickUnit(p, 'retreat', '手札に戻す味方', units(p).filter(v => !v.leader)); const k = u.awk && await opt(p, 'keepawk', '覚醒キャラカードも手札に戻しますか', [['yes', '手札に戻す'], ['no', '墓地に送る']]) === 'yes'; G.P[p].banned = { uid: u.base.uid, t: G.turn }; say(`${name(u)}を手札に戻した`, p); toHand(u, k); },
-      47: async p => { units(p).forEach(u => add(u, { atk: 5 }, G.turn + 2)); G.P[p].noAttack = G.turn; say('味方全員の攻撃力+5', p); },
-      48: async p => { units(p).forEach(u => add(u, { def: 5 }, G.turn + 1)); G.P[p].noAttack = G.turn; say('味方全員の防御力+5', p); },
-      49: async p => { const u = await pickUnit(p, 'lock', '攻撃不可にする相手キャラ', units(1 - p)); add(u, { k: 'noAtk' }, G.turn + 1); G.P[p].noMove = G.turn; say(`${name(u)}は攻撃不可`, p); },
+      47: async p => { units(p).forEach(u => add(u, { atk: 5 }, G.turn + 2)); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の攻撃力+5', p); },
+      48: async p => { units(p).forEach(u => add(u, { def: 5 }, G.turn + 1)); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の防御力+5', p); },
+      49: async p => { const u = await pickUnit(p, 'lock', '攻撃不可にする相手キャラ', units(1 - p)); add(u, { k: 'noAtk' }, G.turn + 1); G.P[p].noMove = G.turn; G.P[p].noMoveBy = 49; say(`${name(u)}は攻撃不可`, p); },
       50: async p => { const u = await pickUnit(p, 'mirror', '攻撃対象を引き受ける味方', units(p)); add(u, { def: 2 }, G.turn + 1); G.P[p].mirror = { u, until: G.turn + 1 }; say(`${name(u)}に攻撃対象が移る(防御力+2)`, p); },
       51: async p => { const k = await declare(p), q = G.P[p], cs = q.deck.splice(0, 7), n = cs.filter(x => card(x).kind === k).length; say(`「${KN[k]}」を宣言、${cs.map(x => BF.full(x.id)).join('、')}を公開(${n}枚一致)`, p); for (const w of [0, 1]) await reveal(w, `乱撃の薬瓶: 「${KN[k]}」は${n}枚`, cs); const u = await pickUnit(p, 'buffatk', `攻撃力+${n}する味方`, units(p)); add(u, { atk: n }, G.turn + 1); q.deck.push(...await order(p, cs, 'デッキの下に置く順番')); },
       53: async (p, x) => { const t = await pickCell(p, 'crystal', '伝説の結晶を置くマス', cellsOf(p).filter(c => free(...c))); if (!t) return; G.P[p].crystal = { x, g: t[0], c: t[1], n: 3 }; return true; },
@@ -506,7 +547,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       62: p => searchAwk(p),
       63: async p => { const u = await pickUnit(p, 'pushmove', '移動させる相手キャラ', units(1 - p)); const t = await pickCell(p, 'pushmove', `${name(u)}の移動先`, cellsOf(1 - p).filter(c => free(...c)), u); if (t) await put(u, t); },
       65: async p => graveToHand(p, await pick(p, { why: 'search', title: '手札に加えるカードを2枚', cards: G.P[p].grave.filter(y => card(y).kind !== 'base'), max: 2 })),
-      66: async p => { for (const q of G.P) { for (const s of ['weapon', 'armor']) if (q[s]) { q.deck.push(q[s]); q[s] = null; } q.deck.push(...q.grave.splice(0), ...q.hand.splice(0)); shuffle(q.deck); } say('お互いの装備・墓地・手札をデッキに戻した', p); await draw(p, 7); await draw(1 - p, 7); for (const q of G.P) q.noAttack = G.turn + 1; },
+      66: async p => { for (const q of G.P) { for (const s of ['weapon', 'armor']) if (q[s]) { q.deck.push(q[s]); q[s] = null; } q.deck.push(...q.grave.splice(0), ...q.hand.splice(0)); shuffle(q.deck); } say('お互いの装備・墓地・手札をデッキに戻した', p); await draw(p, 7); await draw(1 - p, 7); for (const q of G.P) { q.noAttack = G.turn + 1; q.noAttackBy = 66; } },
       67: async p => {
         const q = G.P[p], n = await dice(p, '混沌の賽');
         if (n === 1) await discard(p, q.hand.slice()); if (n === 2) { const cs = q.deck.splice(0, 5); q.grave.push(...cs); say(`デッキの上${cs.length}枚を墓地へ`, p); } if (n === 3) await draw(1 - p, 2);
@@ -521,7 +562,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     const finish = (p, x) => { (card(x).exile ? G.P[p].exile : G.P[p].grave).push(x); };
     const play = async (p, x) => {
       const q = G.P[p]; take(q.hand, x); G.limbo.push(x); if (card(x).once) q.once[x.id] = G.turn;
-      say(`${nm(p)}は「${card(x).name}」を使用`, p); await G.fx({ t: 'play', p, x }); await pay(p, x);
+      say(`${nm(p)}は「${card(x).name}」を使用`, p); await G.fx({ t: 'play', p, x }); await pay(p, x); G.by = x.id;
       const stay = await FX[x.id](p, x); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true)) finish(p, x);
     };
 
@@ -549,7 +590,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     };
     async function attack(u, t) {
       const p = u.p, q = G.P[p], d = 1 - p, foe = G.P[d]; q.attacked = true; let times = 1;
-      if (u.awk && u.awk.id === 12 && abil(u) && q.hand.length && u.used.fer !== G.turn && await opt(p, 'ferro', 'フェルロの起動効果: 手札を1枚捨て、攻撃力-3で2回攻撃しますか', [['yes', '2回攻撃する'], ['no', '1回だけ攻撃する']]) === 'yes') { u.used.fer = G.turn; await payAny(p); add(u, { atk: -3 }, G.turn); times = 2; say('フェルロは攻撃力-3で2回攻撃', p); }
+      if (u.awk && u.awk.id === 12 && abil(u) && q.hand.length && u.used.fer !== G.turn && await opt(p, 'ferro', 'フェルロの起動効果: 手札を1枚捨て、攻撃力-3で2回攻撃しますか', [['yes', '2回攻撃する'], ['no', '1回だけ攻撃する']]) === 'yes') { u.used.fer = G.turn; await payAny(p); add(u, { atk: -3, by: 12 }, G.turn); times = 2; say('フェルロは攻撃力-3で2回攻撃', p); }
       for (let i = 0; i < times; i++) {
         if (!units(p).includes(u)) break;
         if (i) { const ts = reach(u); if (!ts.length) { say('2回目の攻撃対象がいない', p); break; } t = await pickUnit(p, 'target', '2回目の攻撃対象', ts); }
@@ -572,9 +613,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
         }
         if (!list.length || forecast(A).r === 'miss') break; // 射程外になったら、これ以上の反撃は聞かない
         const r = await ask(d, { t: 'counter', title: '反撃しますか', A, list }); if (!r) break;
-        if (r.k === 'balga') { redirect(r.u, 'バルガの反応効果'); if (r.plus) add(r.u, { def: 2 }, G.turn); await G.fx({ t: 'declare', A }); continue; }
+        if (r.k === 'balga') { redirect(r.u, 'バルガの反応効果'); if (r.plus) add(r.u, { def: 2, by: 22 }, G.turn); await G.fx({ t: 'declare', A }); continue; }
         used++; const x = r.x; take(foe.hand, x); G.limbo.push(x); say(`${nm(d)}は「${card(x).name}」で反撃`, d); await G.fx({ t: 'play', p: d, x }); await pay(d, x);
-        if (x.id === 52) { const ws = rules.finAll ? units(d) : [await pickUnit(d, 'findef', '防御力+3する味方', units(d))]; ws.forEach(w => add(w, { def: 3, start: G.turn + 1 }, G.turn + 1)); say(`${ws.map(name).join('、')}の防御力+3`, d); }
+        if (x.id === 52) { const ws = rules.finAll ? units(d) : [await pickUnit(d, 'findef', '防御力+3する味方', units(d))]; ws.forEach(w => add(w, { def: 3, start: G.turn + 1, by: 52 }, G.turn + 1)); say(`${ws.map(name).join('、')}の防御力+3`, d); }
         else { const w = await pickUnit(d, 'bailout', '1マス移動するキャラ', units().filter(v => steps(v).length)); if (w) await hop(d, w, 1, 'bailout'); }
         G.limbo.splice(G.limbo.indexOf(x), 1); finish(d, x);
       }
@@ -602,17 +643,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
           if (id === 19 && G.P[p].deck.length && await opt(p, 'optdraw', 'ヴェルシアンの効果で1枚ドローしますか', [['yes', 'ドローする'], ['no', 'しない']]) === 'yes') await draw(p);
           if (id === 20) await look(p, 3, () => true, 1, '手札に加えるカード(デッキの上3枚)', 1);
         }
-        if (aid === 23 && can && alive()) { add(t, { k: 'noMove' }, T + 1); say(`${name(t)}は通常移動不可`, p); }
+        if (aid === 23 && can && alive()) { add(t, { k: 'noMove', by: 23 }, T + 1); say(`${name(t)}は通常移動不可`, p); }
         if (aid === 24 && can) { const c = await pickCell(p, 'helpmove', 'シエンの効果: 空いているマスに移動できます', cellsOf(p).filter(v => free(...v)), u, true); if (c) await put(u, c); }
       }
       if (onHit) {
-        if (aid === 24 && can && alive()) { add(t, { k: 'noMove' }, T + 1); say(`${name(t)}は通常移動不可`, p); }
+        if (aid === 24 && can && alive()) { add(t, { k: 'noMove', by: 24 }, T + 1); say(`${name(t)}は通常移動不可`, p); }
         const W = weaponX && G.P[p].weapon === weaponX && !nul(p) && units(p).includes(u) ? card(weaponX) : null;
         if (W && W.sp) {
           if (W.id === 76) { const o = ['weapon', 'armor'].filter(s => foe[s]).map(s => [s, BF.full(foe[s].id)]); if (o.length) { const s = await opt(p, 'axe', '破壊の斧のSP効果: 相手の装備を1枚墓地に送りますか(斧も墓地へ)', o.concat([['no', '使わない']])); if (s !== 'no') { await breakEquip(d, s, true); await G.fx({ t: 'break', p, slots: ['weapon'] }); G.P[p].weapon = null; G.P[p].grave.push(weaponX); say('破壊の斧は墓地へ', p); } } }
           else if (attrs(u).includes(W.el)) {
             say(`${W.name}のSP効果`, p); await G.fx({ t: 'sp', p, x: weaponX }); const peek = async w => { const z = G.P[w], cs = z.deck.splice(0, 2); if (!cs.length) return; await reveal(p, `${nm(w)}のデッキの上${cs.length}枚`, cs); const s = await order(p, cs, '戻す順番(左が上)'); if (await opt(p, w === p ? 'topbot' : 'topbotopp', 'どこに戻しますか', [['top', 'デッキの上'], ['bot', 'デッキの下']]) === 'top') z.deck.unshift(...s); else z.deck.push(...s); };
-            if (W.el === '光' && alive()) { add(t, { k: 'noMove' }, T + 1); say(`${name(t)}は通常移動不可`, p); } if (W.el === '土' && alive()) { add(t, { k: 'noAbil' }, T + 1); say(`${name(t)}はアビリティ使用不可`, p); }
+            if (W.el === '光' && alive()) { add(t, { k: 'noMove', by: W.id }, T + 1); say(`${name(t)}は通常移動不可`, p); } if (W.el === '土' && alive()) { add(t, { k: 'noAbil', by: W.id }, T + 1); say(`${name(t)}はアビリティ使用不可`, p); }
             if (W.el === '水') await peek(d); if (W.el === '風') await peek(p); if (W.el === '火') await look(p, 3, x => card(x).slot === 'armor', 1, '手札に加える防具カード(デッキの上3枚)'); if (W.el === '闇' && alive()) await hop(p, t, 1, 'pushmove', null, true);
           }
         }
@@ -622,7 +663,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
           if (R.el === '光') await hop(d, t, 1, 'helpmove', null, true); if (R.el === '土') await look(d, 2, x => card(x).kind === 'item', 1, '礫岩の精霊盾のSP効果: デッキの上2枚です。アイテムカードを1枚手札に加えられます'); if (R.el === '火') await look(d, 3, x => card(x).slot === 'weapon', 1, '手札に加える武器カード(デッキの上3枚)');
           if (R.el === '水' && foe.hand.length && foe.deck.length) { const s = await pick(d, { why: 'discard', title: 'デッキの下に置いて1枚ドロー(任意)', cards: foe.hand.slice(), min: 0, max: 1 }); if (s.length) { foe.deck.push(take(foe.hand, s[0])); await draw(d); } }
           if (R.el === '風' && G.P[p].hand.length) { const s = await pick(p, { why: 'discard', title: '陣風の精霊盾: デッキの下に置く手札', cards: G.P[p].hand.slice() }); G.P[p].deck.push(take(G.P[p].hand, s[0])); say(`${nm(p)}は手札1枚をデッキの下に置いた`, p); }
-          if (R.el === '闇' && units(p).includes(u)) { add(u, { k: 'noMove' }, T + 2); say(`${name(u)}は通常移動不可`, d); }
+          if (R.el === '闇' && units(p).includes(u)) { add(u, { k: 'noMove', by: R.id }, T + 2); say(`${name(u)}は通常移動不可`, d); }
         }
       }
     }
@@ -685,7 +726,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       } catch (e) { if (!(e instanceof GameOver)) throw e; }
       await G.fx({ t: 'over' }); return G;
     };
-    Object.assign(G, { parts, card, units, at, half, rowOf, rowG, fwd, free, cellsOf, steps, moveRange, atk, def, attrs, top, name, nul, abil, has, isBlocked, reach, inShape, forecast, between, adjacent, cantAttack, cantMove, cantPlay, cantPlace, placeCells, cantSwitch, cantAwaken, cantEquip, abilities, random: rnd });
+    Object.assign(G, { parts, marks, effects, card, units, at, half, rowOf, rowG, fwd, free, cellsOf, steps, moveRange, atk, def, attrs, top, name, nul, abil, has, isBlocked, reach, inShape, forecast, between, adjacent, cantAttack, cantMove, cantPlay, cantPlace, placeCells, cantSwitch, cantAwaken, cantEquip, abilities, random: rnd });
     return G;
   }
   Object.assign(BF, { RULES, create, checkDeck });
@@ -1130,7 +1171,9 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const row = (u, k) => `<span class="ad ${k}"><b><u>${k === 'atk' ? '攻' : '防'}</u>${G[k](u)}</b>${chips(u, k)}</span>`;
   const die = n => { const D = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [0, 2], [2, 0], [2, 2]], 5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]], 6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]] }[n] || []; return `<svg class="die" viewBox="0 0 40 40" role="img" aria-label="サイコロ ${n}"><rect x="1.5" y="1.5" width="37" height="37" rx="8"/>${D.map(([a, b]) => `<circle cx="${10 + a * 10}" cy="${10 + b * 10}" r="${n === 1 ? 6 : 4}" class="${n === 1 ? 'one' : ''}"/>`).join('')}</svg>`; };
   const bd = (u, k) => `元は${G.top(u)[k]}${Object.entries(G.parts(u)[k]).filter(x => x[1]).map(([n, v]) => `、${PART[n]}${sg(v)}`).join('')}`;
-  const stats = u => `攻撃力 <b>${G.atk(u)}</b>(${bd(u, 'atk')})<br>防御力 <b>${G.def(u)}</b>(${bd(u, 'def')})<br>${TYPE[G.top(u).at]} / ${G.attrs(u).join('・')}属性` + u.mods.map(m => `<br>${m.k ? STN[m.k] : m.attr ? `属性が${m.attr}に変化` : [m.atk && `攻撃力${m.atk > 0 ? '+' : ''}${m.atk}`, m.def && `防御力${m.def > 0 ? '+' : ''}${m.def}`].filter(Boolean).join(' ')}(${m.start ? `ターン${m.start}の開始まで` : `ターン${m.until}の終了まで`})`).join('');
+  const stats = u => `攻撃力 <b>${G.atk(u)}</b>(${bd(u, 'atk')})<br>防御力 <b>${G.def(u)}</b>(${bd(u, 'def')})<br>${TYPE[G.top(u).at]} / ${G.attrs(u).join('・')}属性` + G.effects(u.p).filter(x => x.us && x.us.includes(u) || (x.by === 56 && G.atk(u) >= 13)).map(x => `<br>${x.by ? `${esc(BF.full(x.by))}: ` : ''}${esc(x.text)}(${till(x)})`).join('') + G.marks(u).filter(x => x.always).map(x => `<br>${esc(x.text)}`).join('');
+  const till = x => { const who = t => (t === G.turn ? 'この' : t <= G.turn + 1 ? `次の${(G.active + t - G.turn) % 2 ? 'CPUの' : 'あなたの'}` : `${t - G.turn}つ先の${(G.active + t - G.turn) % 2 ? 'CPUの' : 'あなたの'}`) + 'ターン'; return x.start ? `${who(x.start)}の開始まで` : x.from ? `${who(x.from)}だけ` : `${who(x.until)}の終了まで`; };
+  const effs = p => { const L = G.turn ? G.effects(p) : []; return L.length ? `<div class="effs" aria-label="効いている効果">${L.map(x => `<button class="ef ${x.bad ? 'bad' : ''}" ${x.by ? `data-v="${x.by}"` : ''}>${x.by ? `<img src="${src(x.by)}" alt="">` : ''}<span><b>${x.who ? `${esc(x.who)}: ` : ''}${esc(x.text)}</b><small>${x.by ? esc(BF.full(x.by)) + ' / ' : ''}${till(x)}</small></span></button>`).join('')}</div>` : ''; };
   const isMain = () => pend && pend.r.t === 'main';
   function selActs() { // 選んだカード・キャラでできること
     if (pend && sel && sel.aim) return { title: 'この相手を攻撃しますか', list: [{ l: '決定して攻撃する', go: true, f: () => answer(sel.aim) }, { l: '相手を選び直す', f: () => { sel = null; render(); } }] };
@@ -1152,19 +1195,20 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (!G || G.P.length < 2) return; const r = pend && pend.r, me = G.P[0], foe = G.P[1], main = isMain(), old = $('.cards'), sc = old ? old.scrollLeft : 0, lo = $('.log') && $('.log').classList.contains('open'), acts = (pend && pend.acts) || selActs();
     const mode = main && sel && sel.mode, moves = mode === 'move' ? G.steps(sel.u, G.moveRange(sel.u)) : mode === 'place' ? G.placeCells(0, sel.x) : r && r.t === 'cell' ? r.cells : [], us = mode === 'attack' || mode === 'confirm' ? G.reach(sel.u) : mode === 'switch' ? me.units.filter(u => !u.leader) : r && r.t === 'unit' ? r.units : [];
     if (pvU && !G.units().includes(pvU)) pvU = null; const ru = cur() ? cur().u : sel && sel.u ? sel.u : pvU, can = ru && !G.attack && G.units().includes(ru) ? G.reach(ru) : [], ghosts = r && r.put ? r.put : []; let cells = '';
-    const card = (id, nm, body, tags = '', lead) => `<span class="pic"><img src="${src(id)}" alt="" draggable="false">${lead ? `<em class="crown">${CROWN}<span>リーダー</span></em>` : ''}</span><span class="inf"><span class="nm">${nm}</span>${body}${tags ? `<span class="tg">${tags}</span>` : ''}</span>`;
+    const card = (id, nm, body, tags = '', lead) => `<span class="pic"><img src="${src(id)}" alt="" draggable="false">${lead ? `<em class="crown">${CROWN}<span>リーダー</span></em>` : ''}${tags ? `<span class="tg">${tags}</span>` : ''}</span><span class="inf"><span class="nm">${nm}</span>${body}</span>`;
+    const mk = u => { const L = (G.nul(u.p) ? [{ s: '効果無効', bad: 1 }] : []).concat(G.turn ? G.marks(u) : []).sort((a, b) => (a.s === 'かばえる') - (b.s === 'かばえる')); return L.map(x => `<em class="${x.bad ? 'X' : 'G'}">${x.s}</em>`).join(''); };
     for (let g = 0; g < 6; g++) {
       if (g === 3) cells += '<div class="mid"></div>';
       for (let c = 0; c < 3; c++) {
         const u = G.at(g, c), gh = ghosts.find(([, d]) => d[0] === g && d[1] === c), cr = G.P.find(q => q.crystal && q.crystal.g === g && q.crystal.c === c), pk = u ? us.includes(u) : moves.some(m => m[0] === g && m[1] === c), lab = ['後衛', '中衛', '前衛', '前衛', '中衛', '後衛'][g];
         const rg = ru && G.top(ru).shape.some(([a, b]) => g === ru.g + a * G.fwd(ru.p) && c === ru.c + b); let h = `<span class="rk">${pk ? 'ここに置く' : lab}</span>`;
-        if (G.isBlocked(g, c)) h = '<span class="rk">封鎖中</span>'; if (cr) h = card(53, '伝説の結晶', `<span class="dieb">${die(cr.crystal.n)}<span>残り${cr.crystal.n}回</span></span>`); if (gh) h = card(gh[0].id, C[gh[0].id].name, '');
-        if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[t.at]} ${G.attrs(u).join('・')}</span>`, `${u.awk ? '<em class="A">覚醒</em>' : ''}${[...new Set(u.mods.filter(m => m.k).map(m => m.k))].map(k => `<em class="X">${STN[k]}</em>`).join('')}${G.nul(u.p) ? '<em class="X">効果無効</em>' : ''}`, u.leader); }
+        if (G.isBlocked(g, c)) { const b = G.blocked.find(b => b.g === g && b.c === c); h = `<span class="rk"><b>封鎖中</b><small>${till(b)}</small></span>`; } if (cr) h = card(53, '伝説の結晶', `<span class="dieb">${die(cr.crystal.n)}<span>残り${cr.crystal.n}回</span></span>`); if (gh) h = card(gh[0].id, C[gh[0].id].name, '');
+        if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[t.at]} ${G.attrs(u).join('・')}</span>`, `${u.awk ? '<em class="A">覚醒</em>' : ''}${mk(u)}`, u.leader); }
         cells += `<button ${u ? `data-uid="${u.uid}"` : ''} data-t="${u && can.includes(u) ? (G.atk(ru) >= G.def(u) ? '攻撃成功' : '防がれる') : ''}" class="cell ${u && u.leader ? 'lead' : ''} ${u && can.includes(u) && G.atk(ru) < G.def(u) ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p ? 'e' : ''} ${pk ? 'pick' : ''} ${ru && ru === u ? 'sel' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${rg ? 'rng' + (ru.p ? ' red' : '') : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${g < 3 ? '相手' : '自分'}の${lab}${'左中右'[c]} ${u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}</button>`;
       }
     }
-    const eq = (q, s, l) => q[s] ? `<button class="eq" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
-    const side = (q, cl) => `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b>ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b>${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && q.i ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div></div>`;
+    const eq = (q, s, l) => q[s] ? `<button class="eq" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}${q.protAll >= G.turn && G.turn || q.protOpp >= G.turn && G.turn ? '<em class="guard">破壊不可</em>' : ''}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
+    const side = (q, cl) => `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b>ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b>${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && q.i ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
     const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(0, x) || !G.cantSwitch(0, x) : k === 'awk' ? !G.cantAwaken(0, x) : k === 'equip' ? !G.cantEquip(0, x) : !G.cantPlay(0, x); };
     let msg = G.attack ? '攻撃しています' : 'CPUが考えています', btn = ''; if (!G.attack && G.active === 0 && G.turn) msg = '';
     if (r) {
