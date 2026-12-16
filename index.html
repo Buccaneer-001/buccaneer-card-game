@@ -50,6 +50,18 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
 @media(max-width:1080px){.side:has(.effs) .eq{height:auto}}
 @media(max-width:760px){.tg{gap:0}.tg em{font-size:8.5px;line-height:11.5px;padding:0 2px}.tg .A:nth-last-child(n+4){display:none}.side:has(.effs) .eq{height:68px}.effs{max-height:none}.cell.can:after{left:auto;right:1px;top:1px;bottom:auto;font-size:9px;padding:0 3px}}
 @media(max-width:760px){.pic{max-width:40px}.pic img{object-fit:cover;object-position:top}.ad b{flex:none}.ad i{padding:0}.nm{line-height:12px}}
+
+.fire{overflow:hidden}.fire>div{width:100%}.fire-b{--c:#ffd873;--g:#c98a12;position:relative;display:flex;align-items:center;justify-content:center;gap:22px;padding:14px 5vw;text-align:left;background:linear-gradient(90deg,#0000,#120d08f2 18%,#120d08f2 82%,#0000);animation:fireB .22s ease-out}.fire-b:before,.fire-b:after{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,#0000,var(--c),#0000);animation:fireL .45s ease-out}.fire-b:before{top:0}.fire-b:after{bottom:0}.fire-b.lg{--c:#d9b3ff;--g:#8a3ff0}.fire-b.ch{--c:#9ff0df;--g:#128f7c}.fire-b.cpu{--c:#ffb09c;--g:#d8321c}
+.fx .fire-b img{height:min(150px,22vh);border-radius:7px;box-shadow:0 0 26px var(--g);flex:none}.fire-b>div{max-width:620px;min-width:0}.fire-b em{font-style:normal;font-weight:700;font-size:14px;color:var(--c)}.fire-b strong{display:block;font:700 42px/1.2 var(--serif);color:#fff;text-shadow:0 0 5px var(--g),0 0 18px var(--g),0 2px 3px #000}.fire-b strong i{font-style:normal;display:inline-block;white-space:pre;animation:fireC .3s calc(var(--i)*28ms) backwards cubic-bezier(.2,1.6,.5,1)}.fire-b strong b{display:inline-block;margin-left:.35em;font-size:.72em;color:var(--c);animation:stamp .25s .3s backwards ease-out}.fx .fire-b p{margin:5px 0 0;font:700 19px/1.4 inherit;font-family:inherit;animation:fireP .25s calc(.36s + var(--i)*90ms) backwards;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes fireB{from{transform:scaleY(.1);opacity:0}}@keyframes fireL{from{transform:scaleX(0)}}@keyframes fireC{from{transform:translateY(-14px) scale(1.9);opacity:0}}@keyframes fireP{from{transform:translateX(26px);opacity:0}}
+@media(max-width:760px){.fire-b{gap:12px;padding:12px 10px;background:#120d08f2}.fx .fire-b img{height:104px}.fire-b strong{font-size:26px}.fx .fire-b p{font-size:15px}.fire-b em{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.fire-b,.fire-b *,.fire-b:before,.fire-b:after{animation:none!important}}
+
+.ord{display:inline-block;vertical-align:2px;margin-left:6px;padding:0 5px;border-radius:4px;font:700 11px/17px system-ui,sans-serif;background:#35507e;color:#fff}.ord.a{background:#a8392a}
+.fx:has(.first){background:#000b}.first{--c:#7db0ff}.first.a{--c:#ff8a70}.first strong{display:block;font:700 min(34vw,190px)/1.15 var(--serif);color:#fff;text-shadow:0 0 14px var(--c),0 0 50px var(--c);animation:stamp .35s ease-out}.fx .first p{font-size:26px}
+@media(max-width:760px){.ord{margin-left:4px;padding:0 3px;font-size:10px;line-height:14px}}@media(prefers-reduced-motion:reduce){.first strong{animation:none}}
+
+html,body{overscroll-behavior:none}
 </style></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
 <script src="cards1.js"></script><script src="cards2.js"></script>
@@ -367,7 +379,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     const lose = (p, why) => { G.winner = 1 - p; G.why = why; say(`${nm(1 - p)}の勝利(${why})`); throw new GameOver(); };
     const draw = async (p, n = 1) => { const q = G.P[p]; for (let i = 0; i < n; i++) { if (!q.deck.length) lose(p, `${nm(p)}はデッキが0枚でドローできない`); q.hand.push(q.deck.shift()); } say(`${nm(p)}は${n}枚ドロー`, p); await G.fx({ t: 'draw', p, n }); };
     const take = (arr, x) => { const i = arr.indexOf(x); if (i < 0) throw new Error('カードが見つかりません ' + x.id); arr.splice(i, 1); return x; };
-    const discard = async (p, xs, effect = true) => { const q = G.P[p]; for (const x of xs) { take(q.hand, x); q.grave.push(x); } if (xs.length) say(`${nm(p)}は${xs.map(x => BF.full(x.id)).join('、')}を捨てた`, p); if (effect) for (const x of xs) if (x.id === 33) { say('冥府の銀貨の効果', p); await draw(p); } };
+    const discard = async (p, xs, effect = true) => { const q = G.P[p]; for (const x of xs) { take(q.hand, x); q.grave.push(x); } if (xs.length) say(`${nm(p)}は${xs.map(x => BF.full(x.id)).join('、')}を捨てた`, p); if (effect) for (const x of xs) if (x.id === 33) { say('冥府の銀貨の効果', p); const n = G.log.length; await draw(p); await fire(p, 33, '捨てた時の効果', n); } };
     const pick = async (p, o) => { // カードをmin〜max枚選ぶ
       const ok = o.ok || o.cards; const max = Math.min(o.max === undefined ? 1 : o.max, ok.length), min = Math.min(o.min === undefined ? max : o.min, max);
       if (!o.cards.length) return []; if (!max && !o.show) return [];
@@ -432,8 +444,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     };
     const pay = async (p, x) => { const q = G.P[p], c = card(x).cost; if (c === 'any') await payAny(p, 1, true); if (c === 'base') await discard(p, await pick(p, { why: 'discard', title: '捨てる基本キャラカード', cards: q.hand.filter(y => card(y).kind === 'base') })); if (c === 'all') await discard(p, q.hand.slice()); };
 
+    // ---- 効果の発動を画面に知らせる。from より後の記録が、効果の内容になる
+    const NOTE = { 33: '墓地の3枚をデッキに戻した', 37: 'デッキの上のカードを並べ替えた', 38: '墓地のカードをデッキに戻した', 41: '相手の手札を見た', 45: '味方を移動した(このターン攻撃不可)', 53: 'フィールドに結晶を置いた', 63: '相手キャラを移動した' };
+    const fire = async (p, id, tag, from, always) => { if (o.silent) return; const ls = G.log.slice(from).filter(l => l.p !== undefined).map(l => l.s.replace(/^[^:「]*(登場|覚醒|反応)効果: /, '').replace(/^身代わりの鏡: /, '')); if (tag === '起動効果' && ls.length > 1 && /を捨てた$/.test(ls[0])) ls.shift(); if (!ls.length && NOTE[id] && !(id === 33 && !tag)) ls.push(NOTE[id]); if (ls.length || always) await G.fx({ t: 'fire', p, id, tag, lines: ls }); };
+
     // ---- 登場・覚醒
-    const enter = async u => {
+    const enter = async u => { const n = G.log.length, id = u.base.id; await enter0(u); await fire(u.p, id, '登場効果', n); };
+    const enter0 = async u => {
       const p = u.p, T = G.turn, id = u.base.id; G.by = id; if (!abil(u)) return;
       if (id === 3) { G.P[p].protAll = T + 1; say('リリィセアの登場効果: 装備が効果で破壊されない', p); }
       if (id === 21) { add(u, { def: 3 }, T + 1); say('バルガの登場効果: 防御力+3', p); }
@@ -442,7 +459,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       if (id === 26) { u.move2 = T; say('流浪の狩人は通常移動で2マスまで移動できる', p); }
       if (id === 27) { const w = await pickUnit(p, 'buffatk', '攻撃力+1する味方', units(p)); add(w, { atk: 1 }, T + 1); say(`${name(w)}の攻撃力+1`, p); }
     };
-    const awakened = async u => {
+    const awakened = async u => { const n = G.log.length, id = u.awk.id; await awakened0(u); await fire(u.p, id, '覚醒効果', n); };
+    const awakened0 = async u => {
       const p = u.p, id = u.awk.id, q = G.P[p]; G.by = id; if (!abil(u)) return;
       if (id === 6) { const hs = q.hand.filter(x => card(x).kind === 'awk'), ts = units(1 - p).filter(v => v.awk); if (hs.length && ts.length && await opt(p, 'amonel', 'アモネルの覚醒効果: 手札の覚醒キャラカード1枚を除外して、相手の覚醒をはがしますか', [['yes', 'はがす'], ['no', '使わない']]) === 'yes') { const [x] = await pick(p, { why: 'discard', title: '除外する覚醒キャラカード', cards: hs }); q.exile.push(take(q.hand, x)); const t = await pickUnit(p, 'strip', '覚醒をはがす相手キャラ', ts); say(`${name(t)}の覚醒がはがされた`, p); stripAwk(t); } }
       if (id === 20) await draw(p);
@@ -467,7 +485,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       if (id === 22) push('balM', '隣接する味方を1マス後ろに移動', !half(p, behind(u)[0]) || !free(...behind(u)) ? '1マス後ろが空いていません' : units(p).some(w => w !== u && adjacent(w, u)) ? null : '隣接する味方がいません');
       return r;
     };
-    const useAbility = async (u, k) => {
+    const useAbility = async (u, k) => { const n = G.log.length + 1, id = top(u).id; await useAbility0(u, k); await fire(u.p, id, '起動効果', n); };
+    const useAbility0 = async (u, k) => {
       const p = u.p, q = G.P[p], T = G.turn; G.by = top(u).id; u.used[k] = T; say(`${nm(p)}の${name(u)}がアビリティを使用`, p); await G.fx({ t: 'abil', u });
       if (k === 'cap') { const two = u.awk && q.hand.length > 1 && await opt(p, 'cap2', '捨てる枚数', [['1', '1枚(攻撃力+2)'], ['2', '2枚(攻撃力+3)']]) === '2'; await payAny(p, two ? 2 : 1); const w = await pickUnit(p, 'buffatk', '攻撃力を上げる味方', units(p)); add(w, { atk: two ? 3 : 2 }, T); say(`${name(w)}の攻撃力+${two ? 3 : 2}`, p); }
       if (k === 'capS') { q.once.capS = 1; await searchAwk(p); if (q.deck.length) { const x = q.deck.shift(); toGrave(p, x); say(`デッキの上の${BF.full(x.id)}を墓地へ`, p); } }
@@ -530,18 +549,18 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       44: async p => { const u = await pickUnit(p, 'pushmove', '移動させる相手キャラ', units(1 - p).filter(v => steps(v).length)); await hop(p, u, 1, 'pushmove'); },
       45: async p => { const u = await pickUnit(p, 'helpmove', '移動させる味方', units(p)); const t = await pickCell(p, 'helpmove', '移動先', cellsOf(p).filter(c => free(...c)), u); if (t) await put(u, t); add(u, { k: 'noAtk', self: 1 }, G.turn); },
       46: async p => { const u = await pickUnit(p, 'retreat', '手札に戻す味方', units(p).filter(v => !v.leader)); const k = u.awk && await opt(p, 'keepawk', '覚醒キャラカードも手札に戻しますか', [['yes', '手札に戻す'], ['no', '墓地に送る']]) === 'yes'; G.P[p].banned = { uid: u.base.uid, t: G.turn }; say(`${name(u)}を手札に戻した`, p); toHand(u, k); },
-      47: async p => { units(p).forEach(u => add(u, { atk: 5 }, G.turn + 2)); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の攻撃力+5', p); },
-      48: async p => { units(p).forEach(u => add(u, { def: 5 }, G.turn + 1)); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の防御力+5', p); },
+      47: async p => { units(p).forEach(u => add(u, { atk: 5 }, G.turn + 2)); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の攻撃力+5(このターンは攻撃不可)', p); },
+      48: async p => { units(p).forEach(u => add(u, { def: 5 }, G.turn + 1)); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の防御力+5(このターンは攻撃不可)', p); },
       49: async p => { const u = await pickUnit(p, 'lock', '攻撃不可にする相手キャラ', units(1 - p)); add(u, { k: 'noAtk' }, G.turn + 1); G.P[p].noMove = G.turn; G.P[p].noMoveBy = 49; say(`${name(u)}は攻撃不可`, p); },
       50: async p => { const u = await pickUnit(p, 'mirror', '攻撃対象を引き受ける味方', units(p)); add(u, { def: 2 }, G.turn + 1); G.P[p].mirror = { u, until: G.turn + 1 }; say(`${name(u)}に攻撃対象が移る(防御力+2)`, p); },
       51: async p => { const k = await declare(p), q = G.P[p], cs = q.deck.splice(0, 7), n = cs.filter(x => card(x).kind === k).length; say(`「${KN[k]}」を宣言、${cs.map(x => BF.full(x.id)).join('、')}を公開(${n}枚一致)`, p); for (const w of [0, 1]) await reveal(w, `乱撃の薬瓶: 「${KN[k]}」は${n}枚`, cs); const u = await pickUnit(p, 'buffatk', `攻撃力+${n}する味方`, units(p)); add(u, { atk: n }, G.turn + 1); q.deck.push(...await order(p, cs, 'デッキの下に置く順番')); },
       53: async (p, x) => { const t = await pickCell(p, 'crystal', '伝説の結晶を置くマス', cellsOf(p).filter(c => free(...c))); if (!t) return; G.P[p].crystal = { x, g: t[0], c: t[1], n: 3 }; return true; },
       54: p => blockCell(p),
-      55: async p => { const u = await pickUnit(p, 'buffatk', '攻撃力+5/防御力+5する味方', units(p)); add(u, { atk: 5, def: 5 }, G.turn + 1); G.P[p].noEquip = G.turn; say(`${name(u)}の攻撃力+5/防御力+5`, p); },
+      55: async p => { const u = await pickUnit(p, 'buffatk', '攻撃力+5/防御力+5する味方', units(p)); add(u, { atk: 5, def: 5 }, G.turn + 1); G.P[p].noEquip = G.turn; say(`${name(u)}の攻撃力+5/防御力+5(このターンは装備不可)`, p); },
       56: async p => { G.P[1 - p].beetle = G.turn + 1; say('攻撃力13以上の相手キャラは攻撃できない', p); },
       57: async p => { const us = units(p).slice(), put2 = []; const from = us.map(u => [u.g, u.c]); for (const u of us) u.g = -9; for (const u of us) { const t = await pickCell(p, 'shift', `${name(u)}の移動先`, cellsOf(p).filter(c => free(...c) && !put2.some(([, d]) => d[0] === c[0] && d[1] === c[1])), u); const q = t || from[us.indexOf(u)]; u.g = q[0]; u.c = q[1]; put2.push([u, q]); } say(`${nm(p)}のキャラが自由に移動`, p); await G.fx({ t: 'move' }); },
       58: async p => { const left = units(1 - p).slice(); for (;;) { const s = left.filter(u => steps(u).length); if (!s.length) break; const u = await pickUnit(p, 'pushmove', '1マス移動させる相手キャラ', s); left.splice(left.indexOf(u), 1); await hop(p, u, 1, 'pushmove'); } },
-      59: async p => { const u = await pickUnit(p, 'buffdef', '防御力+30する味方', units(p)); add(u, { def: 30 }, G.turn + 1); G.P[p].protOpp = G.turn + 1; say(`${name(u)}の防御力+30`, p); },
+      59: async p => { const u = await pickUnit(p, 'buffdef', '防御力+30する味方', units(p)); add(u, { def: 30 }, G.turn + 1); G.P[p].protOpp = G.turn + 1; say(`${name(u)}の防御力+30`, p); say('自分の装備は相手の効果で破壊されない', p); },
       60: async p => { const q = G.P[1 - p]; const s = q.weapon && q.armor ? await opt(p, 'breakeq', '墓地に送る相手の装備', [['weapon', BF.full(q.weapon.id)], ['armor', BF.full(q.armor.id)]]) : q.weapon ? 'weapon' : 'armor'; await breakEquip(1 - p, s, true); },
       61: async p => graveToHand(p, await pick(p, { why: 'search', title: '手札に加える基本キャラ', cards: G.P[p].grave.filter(y => card(y).kind === 'base') })),
       62: p => searchAwk(p),
@@ -562,8 +581,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     const finish = (p, x) => { (card(x).exile ? G.P[p].exile : G.P[p].grave).push(x); };
     const play = async (p, x) => {
       const q = G.P[p]; take(q.hand, x); G.limbo.push(x); if (card(x).once) q.once[x.id] = G.turn;
-      say(`${nm(p)}は「${card(x).name}」を使用`, p); await G.fx({ t: 'play', p, x }); await pay(p, x); G.by = x.id;
-      const stay = await FX[x.id](p, x); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true)) finish(p, x);
+      say(`${nm(p)}は「${card(x).name}」を使用`, p); await G.fx({ t: 'play', p, x }); await pay(p, x); G.by = x.id; const n = G.log.length;
+      const stay = await FX[x.id](p, x); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true)) finish(p, x); await fire(p, x.id, '', n, true);
     };
 
     // ---- 配置・装備
@@ -590,7 +609,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     };
     async function attack(u, t) {
       const p = u.p, q = G.P[p], d = 1 - p, foe = G.P[d]; q.attacked = true; let times = 1;
-      if (u.awk && u.awk.id === 12 && abil(u) && q.hand.length && u.used.fer !== G.turn && await opt(p, 'ferro', 'フェルロの起動効果: 手札を1枚捨て、攻撃力-3で2回攻撃しますか', [['yes', '2回攻撃する'], ['no', '1回だけ攻撃する']]) === 'yes') { u.used.fer = G.turn; await payAny(p); add(u, { atk: -3, by: 12 }, G.turn); times = 2; say('フェルロは攻撃力-3で2回攻撃', p); }
+      if (u.awk && u.awk.id === 12 && abil(u) && q.hand.length && u.used.fer !== G.turn && await opt(p, 'ferro', 'フェルロの起動効果: 手札を1枚捨て、攻撃力-3で2回攻撃しますか', [['yes', '2回攻撃する'], ['no', '1回だけ攻撃する']]) === 'yes') { u.used.fer = G.turn; await payAny(p); add(u, { atk: -3, by: 12 }, G.turn); times = 2; say('フェルロは攻撃力-3で2回攻撃', p); await fire(p, 12, '起動効果', G.log.length - 1); }
       for (let i = 0; i < times; i++) {
         if (!units(p).includes(u)) break;
         if (i) { const ts = reach(u); if (!ts.length) { say('2回目の攻撃対象がいない', p); break; } t = await pickUnit(p, 'target', '2回目の攻撃対象', ts); }
@@ -601,7 +620,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     async function strike(u, t) {
       const p = u.p, d = 1 - p, foe = G.P[d], A = G.attack = { u, t, far: false }; say(`${nm(p)}の${name(u)}(攻撃力${atk(u)})が${name(t)}(防御力${def(t)})に攻撃宣言`, p); await G.fx({ t: 'declare', A });
       const redirect = (w, why) => { A.t = w; A.far = rules.redirectFar; say(`${why}: 攻撃対象が${name(w)}に移った`, d); };
-      const m = foe.mirror; if (m && m.until >= G.turn && units(d).includes(m.u) && m.u !== A.t && (rules.redirectFar || inShape(u, m.u))) redirect(m.u, '身代わりの鏡');
+      const m = foe.mirror; if (m && m.until >= G.turn && units(d).includes(m.u) && m.u !== A.t && (rules.redirectFar || inShape(u, m.u))) { redirect(m.u, '身代わりの鏡'); await fire(d, 50, '', G.log.length - 1); }
       // カウンターフェイズ
       for (let used = 0; ;) {
         const list = [];
@@ -613,11 +632,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
         }
         if (!list.length || forecast(A).r === 'miss') break; // 射程外になったら、これ以上の反撃は聞かない
         const r = await ask(d, { t: 'counter', title: '反撃しますか', A, list }); if (!r) break;
-        if (r.k === 'balga') { redirect(r.u, 'バルガの反応効果'); if (r.plus) add(r.u, { def: 2, by: 22 }, G.turn); await G.fx({ t: 'declare', A }); continue; }
-        used++; const x = r.x; take(foe.hand, x); G.limbo.push(x); say(`${nm(d)}は「${card(x).name}」で反撃`, d); await G.fx({ t: 'play', p: d, x }); await pay(d, x);
+        if (r.k === 'balga') { redirect(r.u, 'バルガの反応効果'); if (r.plus) add(r.u, { def: 2, by: 22 }, G.turn); await fire(d, top(r.u).id, '反応効果', G.log.length - 1); await G.fx({ t: 'declare', A }); continue; }
+        used++; const x = r.x; take(foe.hand, x); G.limbo.push(x); say(`${nm(d)}は「${card(x).name}」で反撃`, d); await G.fx({ t: 'play', p: d, x }); await pay(d, x); const n = G.log.length;
         if (x.id === 52) { const ws = rules.finAll ? units(d) : [await pickUnit(d, 'findef', '防御力+3する味方', units(d))]; ws.forEach(w => add(w, { def: 3, start: G.turn + 1, by: 52 }, G.turn + 1)); say(`${ws.map(name).join('、')}の防御力+3`, d); }
         else { const w = await pickUnit(d, 'bailout', '1マス移動するキャラ', units().filter(v => steps(v).length)); if (w) await hop(d, w, 1, 'bailout'); }
-        G.limbo.splice(G.limbo.indexOf(x), 1); finish(d, x);
+        G.limbo.splice(G.limbo.indexOf(x), 1); finish(d, x); await fire(d, x.id, '反撃', n, true);
       }
       // 射程の再確認
       const f = forecast(A);
@@ -636,7 +655,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
           if (s === 'life') { const x = foe.life.shift(); if (aid === 8 && can) { foe.grave.push(x); say(`${nm(d)}はライフで受けた。${BF.full(x.id)}は墓地へ(残り${foe.life.length})`, d); } else { foe.hand.push(x); say(`${nm(d)}はライフで受けた(残り${foe.life.length})`, d); } }
           if (s === 'equip') { say(`${nm(d)}は装備破壊で受けた`, d); await G.fx({ t: 'break', p: d, slots: ['weapon', 'armor'] }); foe.grave.push(foe.weapon, foe.armor); foe.weapon = foe.armor = null; } if (s === 'ko') await kill(t);
         }
-        const succ = units(p).filter(w => abil(w) && w === u);
+        const n1 = G.log.length, succ = units(p).filter(w => abil(w) && w === u);
         for (const w of succ) {
           const id = (w.awk || w.base).id;
           if ((id === 5 || id === 6) && G.P[p].deck.length) { const k = await declare(p), x = G.P[p].deck.shift(); for (const z of [0, 1]) await reveal(z, `アモネルの効果: 「${KN[k]}」を宣言`, [x]); if (card(x).kind === k) { G.P[p].hand.push(x); say(`「${KN[k]}」を宣言。${BF.full(x.id)}を手札に加えた`, p); } else { G.P[p].deck.push(x); say(`「${KN[k]}」を宣言。${BF.full(x.id)}はデッキの下へ`, p); } }
@@ -645,9 +664,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
         }
         if (aid === 23 && can && alive()) { add(t, { k: 'noMove', by: 23 }, T + 1); say(`${name(t)}は通常移動不可`, p); }
         if (aid === 24 && can) { const c = await pickCell(p, 'helpmove', 'シエンの効果: 空いているマスに移動できます', cellsOf(p).filter(v => free(...v)), u, true); if (c) await put(u, c); }
+        await fire(p, aid, '攻撃成功時の効果', n1);
       }
       if (onHit) {
+        const n2 = G.log.length;
         if (aid === 24 && can && alive()) { add(t, { k: 'noMove', by: 24 }, T + 1); say(`${name(t)}は通常移動不可`, p); }
+        await fire(p, aid, '攻撃命中時の効果', n2); const n3 = G.log.length;
         const W = weaponX && G.P[p].weapon === weaponX && !nul(p) && units(p).includes(u) ? card(weaponX) : null;
         if (W && W.sp) {
           if (W.id === 76) { const o = ['weapon', 'armor'].filter(s => foe[s]).map(s => [s, BF.full(foe[s].id)]); if (o.length) { const s = await opt(p, 'axe', '破壊の斧のSP効果: 相手の装備を1枚墓地に送りますか(斧も墓地へ)', o.concat([['no', '使わない']])); if (s !== 'no') { await breakEquip(d, s, true); await G.fx({ t: 'break', p, slots: ['weapon'] }); G.P[p].weapon = null; G.P[p].grave.push(weaponX); say('破壊の斧は墓地へ', p); } } }
@@ -657,6 +679,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
             if (W.el === '水') await peek(d); if (W.el === '風') await peek(p); if (W.el === '火') await look(p, 3, x => card(x).slot === 'armor', 1, '手札に加える防具カード(デッキの上3枚)'); if (W.el === '闇' && alive()) await hop(p, t, 1, 'pushmove', null, true);
           }
         }
+        if (W) await fire(p, W.id, 'SP効果', n3 + (W.id === 76 ? 0 : 1)); const n4 = G.log.length + 1;
         const R = armorX && foe.armor === armorX && !nul(d) && alive() ? card(armorX) : null;
         if (R && R.sp && attrs(t).includes(R.el)) {
           say(`${R.name}のSP効果`, d); await G.fx({ t: 'sp', p: d, x: armorX });
@@ -664,6 +687,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
           if (R.el === '水' && foe.hand.length && foe.deck.length) { const s = await pick(d, { why: 'discard', title: 'デッキの下に置いて1枚ドロー(任意)', cards: foe.hand.slice(), min: 0, max: 1 }); if (s.length) { foe.deck.push(take(foe.hand, s[0])); await draw(d); } }
           if (R.el === '風' && G.P[p].hand.length) { const s = await pick(p, { why: 'discard', title: '陣風の精霊盾: デッキの下に置く手札', cards: G.P[p].hand.slice() }); G.P[p].deck.push(take(G.P[p].hand, s[0])); say(`${nm(p)}は手札1枚をデッキの下に置いた`, p); }
           if (R.el === '闇' && units(p).includes(u)) { add(u, { k: 'noMove', by: R.id }, T + 2); say(`${name(u)}は通常移動不可`, d); }
+          await fire(d, R.id, 'SP効果', n4);
         }
       }
     }
@@ -696,8 +720,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
       const q = G.P[p]; G.turn++; G.active = p; Object.assign(q, { moved: false, attacked: false, placed: false, switched: false, end: false });
       for (const u of units()) u.mods = u.mods.filter(m => !(m.start && m.start <= G.turn));
       say(`--- ターン${G.turn} ${nm(p)} ---`); await G.fx({ t: 'turn', p });
-      const g33 = q.grave.filter(x => x.id === 33); if (g33.length >= 3 && q.grave.length > 3 && await opt(p, 'coin', '墓地の冥府の銀貨3枚を除外して、墓地の3枚をデッキに戻しますか', [['yes', '使う'], ['no', '使わない']]) === 'yes') { g33.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); for (const x of await pick(p, { why: 'recycle', title: 'デッキに戻すカードを3枚', cards: q.grave.slice(), max: 3 })) q.deck.push(take(q.grave, x)); shuffle(q.deck); say(`${nm(p)}は墓地の冥府の銀貨の効果を使用`, p); }
-      const g32 = q.grave.filter(x => x.id === 32); if (g32.length >= 3 && q.grave.some(x => card(x).kind === 'item' && (x.id !== 32 || g32.length > 3)) && await opt(p, 'prank', '墓地の精霊の悪戯3枚を除外して、墓地のアイテムカードを1枚手札に加えますか', [['yes', '使う'], ['no', '使わない']]) === 'yes') { g32.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); await graveToHand(p, await pick(p, { why: 'search', title: '手札に加えるアイテムカード', cards: q.grave.filter(x => card(x).kind === 'item') })); }
+      const g33 = q.grave.filter(x => x.id === 33); if (g33.length >= 3 && q.grave.length > 3 && await opt(p, 'coin', '墓地の冥府の銀貨3枚を除外して、墓地の3枚をデッキに戻しますか', [['yes', '使う'], ['no', '使わない']]) === 'yes') { g33.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); for (const x of await pick(p, { why: 'recycle', title: 'デッキに戻すカードを3枚', cards: q.grave.slice(), max: 3 })) q.deck.push(take(q.grave, x)); shuffle(q.deck); say(`${nm(p)}は墓地の冥府の銀貨の効果を使用`, p); await fire(p, 33, '墓地の効果', G.log.length, true); }
+      const n32 = G.log.length, g32 = q.grave.filter(x => x.id === 32); if (g32.length >= 3 && q.grave.some(x => card(x).kind === 'item' && (x.id !== 32 || g32.length > 3)) && await opt(p, 'prank', '墓地の精霊の悪戯3枚を除外して、墓地のアイテムカードを1枚手札に加えますか', [['yes', '使う'], ['no', '使わない']]) === 'yes') { g32.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); await graveToHand(p, await pick(p, { why: 'search', title: '手札に加えるアイテムカード', cards: q.grave.filter(x => card(x).kind === 'item') })); await fire(p, 32, '墓地の効果', n32, true); }
       if (G.turn > 1) await draw(p);
       await main(p); await closeTurn(p);
     }
@@ -921,35 +945,80 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;margin:0}inpu
     };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-</script><script>// 効果音。音声ファイルは使わず、その場で音を作る。
+</script><script>// 効果音。音声ファイルは使わず、起動時に音を合成して覚えておく。
+// 作りの方針: 低い衝撃 + きらめく高音 + 広間の残響。「ピコピコ」した単音は使わない。
 (function () {
-  let ac, out, on = true;
-  const boot = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .55; out.connect(g); g.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); return true; };
-  const tone = (t, f, f2, d, v, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, s + d); g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .008); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(out); o.start(s); o.stop(s + d + .02); };
-  const noise = (t, d, v, type, f, f2) => { const n = Math.ceil(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = ac.currentTime + t, q = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); q.buffer = b; l.type = type; l.frequency.setValueAtTime(f, s); l.frequency.exponentialRampToValueAtTime(f2 || f, s + d); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0001, s + d); q.connect(l); l.connect(g); g.connect(out); q.start(s); };
-  const S = {
-    draw: () => noise(0, .16, 1.3, 'bandpass', 1800, 4200),
-    play: () => { noise(0, .1, .25, 'bandpass', 2500, 900); tone(.03, 523, 523, .35, .16, 'triangle'); tone(.1, 784, 784, .45, .14, 'triangle'); },
-    equip: () => { tone(0, 1450, 1400, .4, .12, 'triangle'); tone(.01, 2210, 2150, .3, .08, 'square'); noise(0, .06, .3, 'highpass', 3000); },
-    awaken: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(i * .08, f, f, .6, .13, 'triangle')),
-    move: () => { noise(0, .09, .45, 'lowpass', 500, 160); tone(0, 130, 80, .14, .6); },
-    declare: () => { noise(0, .45, 1.1, 'bandpass', 350, 3200); tone(0, 160, 520, .42, .25, 'sawtooth'); },
-    ok: () => { tone(0, 170, 38, .5, .75); noise(0, .28, .7, 'lowpass', 3500, 250); },
-    hit: () => { tone(0, 900, 860, .5, .2, 'square'); tone(0, 1370, 1330, .4, .16, 'triangle'); noise(0, .07, .5, 'highpass', 2500); },
-    miss: () => noise(0, .4, 1.1, 'bandpass', 2600, 300),
-    ko: () => { tone(0, 120, 28, .95, .85); noise(0, .85, .75, 'lowpass', 2400, 90); noise(.06, .3, .3, 'highpass', 2500); },
-    break: () => { noise(0, .16, .7, 'highpass', 1800); [2300, 3100, 1750, 3900, 2700].forEach((f, i) => tone(.03 + i * .05, f, f * .93, .24, .12, 'triangle')); tone(0, 240, 90, .18, .4, 'square'); },
-    life: () => { tone(0, 440, 220, .4, .25, 'triangle'); noise(0, .15, .3, 'bandpass', 1200, 500); },
-    dice: () => [0, .08, .15, .24, .36].forEach(t => noise(t, .04, .5, 'bandpass', 1700 + t * 900)),
-    turn: () => { tone(0, 587, 587, .7, .14, 'triangle'); tone(.12, 880, 880, .8, .12, 'triangle'); },
-    buff: () => [440, 587, 740, 988].forEach((f, i) => tone(i * .06, f, f * 1.02, .3, .16, 'triangle')),
-    debuff: () => [520, 415, 311].forEach((f, i) => tone(i * .08, f, f * .94, .3, .16, 'triangle')),
-    pick: () => tone(0, 880, 880, .09, .14, 'triangle'),
-    undo: () => tone(0, 660, 330, .25, .4, 'triangle'),
-    win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(i * .14, f, f, .5, .18, 'triangle')),
-    lose: () => [440, 392, 330, 262].forEach((f, i) => tone(i * .22, f, f * .98, .6, .18, 'triangle'))
+  const A = window.AudioContext || window.webkitAudioContext, OA = window.OfflineAudioContext || window.webkitOfflineAudioContext, RATE = 44100;
+  let ac, out, on = true; const buf = {}, job = {}, live = {};
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // ---- 音の部品。c:合成先 t:開始 v:音量 wet:残響の量
+  const kit = c => {
+    const dry = c.createGain(), hall = c.createConvolver(), wetG = c.createGain(), lo = c.createBiquadFilter();
+    const n = RATE * 2.4 | 0, ir = c.createBuffer(2, n, RATE); // 石造りの広間の響き
+    for (let h = 0; h < 2; h++) { const x = ir.getChannelData(h); let lp = 0; for (let i = 0; i < n; i++) { const t = i / RATE, k = Math.min(1, .25 + t * .55); lp += ((rnd() * 2 - 1) - lp) * (1 - k * .75); x[i] = t < .014 ? 0 : lp * Math.exp(-t * 3.1); } }
+    hall.buffer = ir; lo.type = 'highpass'; lo.frequency.value = 170; wetG.gain.value = 2.6; hall.connect(lo); lo.connect(wetG); wetG.connect(c.destination); dry.connect(c.destination);
+    const send = (node, wet, pan = 0) => { let o = node; if (pan && c.createStereoPanner) { o = c.createStereoPanner(); o.pan.value = pan; node.connect(o); } o.connect(dry); if (wet) { const w = c.createGain(); w.gain.value = wet; o.connect(w); w.connect(hall); } };
+    const env = (g, t, v, a, d) => { g.gain.setValueAtTime(.0001, 0); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(v * .012, t + a + d * .94); g.gain.linearRampToValueAtTime(.00001, t + a + d); };
+    const osc = (t, f, f2, a, d, v, type, wet, pan, to, fd) => { const o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + (fd || a + d)); env(g, t, v, a, d); o.connect(g); if (to) g.connect(to); else send(g, wet, pan); o.start(t); o.stop(t + a + d + .02); };
+    const air = (t, a, d, v, type, f, f2, q, wet, pan) => { // 風・摩擦・爆ぜる音
+      const L = a + d + .02, b = c.createBuffer(1, Math.ceil(RATE * L), RATE), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = rnd() * 2 - 1;
+      const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; l.type = type; l.Q.value = q; l.frequency.setValueAtTime(f, t); l.frequency.exponentialRampToValueAtTime(f2, t + a + d * .7); env(g, t, v * (type === 'highpass' ? 1.25 : 1.15), a, d); s.connect(l); l.connect(g); send(g, wet, pan); s.start(t);
+    };
+    return {
+      osc, air,
+      boom: (t, v, f = 120, d = .55, wet = .25) => { const w = c.createWaveShaper(), k = new Float32Array(513); for (let i = 0; i < 513; i++) k[i] = Math.tanh((i / 256 - 1) * 2.4); w.curve = k; const q = c.createGain(); q.gain.value = .42; w.connect(q); send(q, wet); osc(t, f, f * .38, .004, d * .7, v, 'sine', 0, 0, w, d * .4); osc(t, f * 2.6, f * .9, .003, d * .3, v * .42, 'triangle', wet); air(t, .003, .13, v * .9, 'bandpass', 1100, 260, .6, wet); },
+      bell: (t, f, v, d = 1.4, wet = .6, pan = 0) => [[1, 1, 1], [2.003, .45, .75], [2.76, .3, .5], [4.07, .2, .35], [5.43, .13, .24]].forEach(([m, a, l]) => osc(t, f * m, f * m, .006, d * l, v * a * 1.5, 'sine', wet, pan)),
+      steel: (t, v, f = 1, d = .7, wet = .45) => [1130, 1720, 2510, 3390, 4730, 6210, 7980].forEach((h, i) => osc(t, h * f, h * f * .997, .002, d * (1 - i * .1), v / (1 + i * .35), 'sine', wet, (i % 2 ? .3 : -.3))),
+      spark: (t, L, n, v, lo2 = 2600, hi = 9000, up = 0) => { for (let i = 0; i < n; i++) { const p = up ? i / n : rnd(), f = lo2 * Math.pow(hi / lo2, up ? Math.min(1, p * .8 + rnd() * .2) : rnd()); osc(t + (up ? p : Math.pow(rnd(), 1.5)) * L, f, f * .995, .003, .12 + rnd() * .3, v * 1.7 * (.4 + rnd() * .6), 'sine', .7, rnd() * 1.4 - .7); } }, // 光の粒
+      choir: (t, notes, a, d, v, cut = 1500, wet = .7) => { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.Q.value = .5; l.frequency.setValueAtTime(cut * .4, t); l.frequency.linearRampToValueAtTime(cut, t + a); l.frequency.linearRampToValueAtTime(cut * .4, t + a + d); send(l, wet); notes.forEach(f => [-7, 0, 6].forEach(ct => osc(t, f * Math.pow(2, ct / 1200), f * Math.pow(2, ct / 1200), a, d, v * 1.5 / notes.length, 'sawtooth', 0, 0, l))); } // 弦と合唱のような厚い和音
+    };
   };
-  window.BF.sound = { on: v => { on = v; if (v) boot(); }, play: k => { try { if (on && S[k] && boot()) { S[k](); window.BF.sound.last = k; } } catch (e) { console.warn(e); } } };
+
+  // ---- 場面ごとの音 [長さ(秒), 音量, 作り方]
+  const S = {
+    pick: [.5, .3, k => { k.air(0, .002, .035, .5, 'bandpass', 2600, 1500, 1.2, .3); k.osc(0, 420, 250, .002, .06, .35, 'sine', .25); k.bell(.005, 2093, .05, .3, .5); }],
+    draw: [.9, .42, k => { k.air(0, .07, .17, .9, 'bandpass', 2400, 7800, .8, .35, .3); k.air(.15, .003, .06, .8, 'highpass', 3600, 2500, .7, .3); k.osc(.15, 190, 90, .003, .09, .45, 'sine', .15); }],
+    move: [1, .5, k => { k.air(0, .09, .16, .45, 'bandpass', 500, 1500, .9, .3); k.boom(.16, .55, 115, .22, .3); k.air(.16, .002, .09, .35, 'highpass', 4500, 3000, .7, .3); }],
+    play: [1.9, .62, k => { k.air(0, .1, .16, .55, 'bandpass', 1500, 6500, .8, .4); k.boom(.17, .85, 125, .42, .4); k.air(.17, .004, .55, .5, 'highpass', 7200, 5000, .7, .6); k.spark(.18, .7, 22, .075); k.choir(.14, [146.8, 220, 293.7], .12, .85, .3, 1300); }],
+    item: [1.9, .55, k => { k.air(0, .16, .3, .4, 'bandpass', 900, 5200, 1.2, .5); k.spark(.02, .6, 34, .16, 2000, 9500, 1); k.bell(.16, 1174.7, .17, 1.2, .8, -.2); k.bell(.24, 1760, .12, 1.2, .8, .2); k.air(.16, .01, .8, .62, 'highpass', 8000, 6000, .7, .6); k.osc(.16, 150, 70, .004, .28, .5, 'sine', .3); }],
+    equip: [1.7, .6, k => { k.air(0, .05, .13, .5, 'bandpass', 2800, 7500, 2, .4); k.steel(.14, .3, 1, .9); k.steel(.2, .13, 1.31, .6); k.boom(.14, .6, 150, .22, .35); k.air(.14, .002, .16, .6, 'highpass', 5500, 4500, .7, .5); }],
+    awaken: [3.4, .85, k => { k.air(0, .62, .12, .8, 'bandpass', 350, 6500, .9, .5); k.choir(0, [73.4, 110, 146.8], .6, .5, .4, 1500); k.spark(.05, .6, 26, .06, 1500, 8500, 1); k.boom(.66, 1.1, 130, .95, .5); k.air(.66, .004, 1.25, .75, 'highpass', 6200, 4200, .7, .7); k.choir(.64, [146.8, 220, 293.7, 370, 440], .06, 1.75, .85, 2800); k.bell(.68, 587.3, .2, 2, .8); k.bell(.68, 1174.7, .1, 1.8, .8); k.spark(.7, 1.3, 40, .075); }],
+    legend: [2.8, .8, k => { k.air(0, .34, .12, .7, 'bandpass', 420, 5600, .9, .5); k.choir(0, [73.4, 110], .34, .3, .4, 1200); k.boom(.36, 1, 120, .8, .5); k.choir(.35, [110, 146.8, 174.6, 220, 293.7], .05, 1.3, .8, 2000); k.air(.36, .004, 1, .65, 'highpass', 6500, 4500, .7, .7); k.bell(.38, 440, .18, 1.7, .8); k.spark(.38, 1, 34, .075, 2200, 9000); }],
+    turn: [2.8, .6, k => { k.air(0, .3, .8, .95, 'bandpass', 1800, 7500, .7, .6); k.air(.2, .03, 1.1, .5, 'highpass', 7000, 5500, .7, .7); k.choir(0, [146.8, 220, 293.7, 440], .26, 1.25, .6, 2300); k.bell(.22, 587.3, .24, 1.9, .8, -.2); k.bell(.22, 880, .16, 1.8, .8, .2); k.boom(.22, .4, 100, .6, .5); k.spark(.2, 1.1, 40, .12, 3000, 10000); }],
+    declare: [1.3, .6, k => { k.air(0, .34, .16, .95, 'bandpass', 380, 3600, 1.1, .4); k.air(.06, .3, .13, .4, 'highpass', 4200, 7500, .7, .4); k.choir(0, [73.4, 110], .34, .22, .5, 1000, .4); k.osc(0, 62, 120, .3, .2, .5, 'sine', .1); }],
+    ok: [1.9, .95, k => { k.air(0, .02, .11, 1, 'bandpass', 6800, 1500, .9, .35); k.steel(.03, .12, 1.12, .35); k.boom(.06, 1.25, 145, .6, .4); k.air(.06, .002, .3, .85, 'lowpass', 3200, 260, .7, .4); k.air(.06, .003, .6, .6, 'highpass', 6800, 4800, .7, .55); k.spark(.08, .35, 12, .05, 3000, 9000); }],
+    hit: [1.6, .8, k => { k.boom(.02, .95, 165, .34, .4); k.steel(.02, .26, .82, .75); k.steel(.045, .12, 1.18, .5); k.air(.02, .002, .22, .8, 'highpass', 5000, 3800, .7, .45); k.air(.02, .002, .14, .6, 'bandpass', 1100, 500, .8, .4); }],
+    miss: [1.1, .42, k => { k.air(0, .1, .3, .9, 'bandpass', 3800, 700, 1.1, .45, -.3); k.air(.05, .08, .2, .3, 'highpass', 6500, 5000, .7, .4, .3); }],
+    ko: [3, 1, k => { k.air(0, .01, .16, .9, 'bandpass', 5200, 1100, .8, .4); k.boom(.05, 1.5, 135, 1.15, .5); k.boom(.2, .8, 85, .9, .5); k.air(.05, .003, 1, .95, 'lowpass', 2600, 130, .7, .5); k.air(.07, .004, 1.1, .55, 'highpass', 6500, 3800, .7, .65); k.spark(.1, 1, 30, .065, 2200, 8000); k.choir(.05, [73.4, 87.3, 110], .03, 1.1, .5, 900); }],
+    break: [1.9, .8, k => { k.boom(0, .8, 170, .25, .35); k.air(0, .002, .3, .85, 'highpass', 3600, 5200, .7, .45); k.steel(.01, .2, .74, .5); k.steel(.06, .1, 1.43, .4); for (let i = 0; i < 12; i++) { const t = .06 + Math.pow(rnd(), 1.3) * .6, f = 2400 + rnd() * 4800; k.osc(t, f, f * .98, .002, .08 + rnd() * .14, .1, 'sine', .6, rnd() * 1.4 - .7); k.air(t, .001, .03, .2, 'bandpass', f, f, 3, .4); } }],
+    life: [2, .85, k => { k.boom(0, 1.1, 110, .6, .45); k.air(0, .003, .5, .6, 'bandpass', 1900, 420, .8, .5); k.air(.02, .004, .65, .45, 'highpass', 6500, 4500, .7, .6); k.choir(0, [110, 130.8, 164.8], .02, .75, .5, 1200); k.bell(.02, 440, .13, .9, .7); }],
+    dice: [1.2, .55, k => [0, .09, .17, .27, .4, .47].forEach((t, i) => { const v = 1 - i * .12; k.air(t, .001, .035, .8 * v, 'bandpass', 1500 + (i % 3) * 420, 1200, 2.2, .3, i % 2 ? .25 : -.25); k.osc(t, 520 + (i % 3) * 70, 330, .001, .045, .45 * v, 'sine', .25); })],
+    buff: [2, .55, k => { k.air(0, .28, .6, .85, 'bandpass', 900, 8000, .9, .6); k.air(.1, .18, .7, .45, 'highpass', 6500, 7500, .7, .7); k.choir(0, [220, 293.7, 370, 440], .22, .8, .5, 2400); k.spark(.02, .65, 36, .15, 1600, 9000, 1); k.bell(.22, 880, .12, 1.2, .8); k.osc(0, 90, 180, .25, .25, .3, 'sine', .2); }],
+    debuff: [1.8, .6, k => { k.choir(0, [103.8, 146.8, 155.6], .05, .85, .7, 1100); k.osc(0, 330, 82, .03, .7, .3, 'triangle', .5); k.air(0, .04, .7, .5, 'bandpass', 3200, 260, 1, .5); k.boom(.02, .5, 90, .5, .4); }],
+    undo: [1.1, .4, k => { k.air(0, .24, .05, .7, 'bandpass', 5200, 1100, .9, .4); k.air(.27, .002, .05, .5, 'highpass', 3600, 2600, .7, .3); k.osc(.27, 200, 110, .002, .08, .4, 'sine', .2); }],
+    win: [5, .85, k => { [[0, [146.8, 220, 293.7, 370]], [.42, [196, 246.9, 293.7, 392]], [.84, [220, 277.2, 329.6, 440]], [1.26, [146.8, 220, 293.7, 370, 587.3]]].forEach(([t, n], i) => { k.choir(t, n, .05, i < 3 ? .5 : 2.6, .85, 3000); k.boom(t, i < 3 ? .5 : 1.1, 120, i < 3 ? .35 : 1, .5); k.bell(t, n[n.length - 1] * 2, .16, i < 3 ? .9 : 2.4, .8); }); k.air(1.26, .005, 1.8, .6, 'highpass', 6200, 4500, .7, .7); k.spark(1.28, 2, 55, .07); }],
+    lose: [4.2, .8, k => { [[0, [146.8, 174.6, 220]], [.6, [116.5, 146.8, 174.6]], [1.2, [73.4, 110, 146.8, 174.6]]].forEach(([t, n], i) => { k.choir(t, n, .1, i < 2 ? .7 : 2.2, .8, 1200); k.boom(t, i < 2 ? .45 : 1, 85, i < 2 ? .5 : 1.2, .5); }); k.bell(1.2, 293.7, .16, 2.2, .8); k.air(1.2, .02, 1.5, .25, 'lowpass', 1400, 200, .7, .6); }]
+  };
+
+  const make = async k => { // 合成して、音量をそろえる
+    const [L, peak, f] = S[k], c = new OA(2, Math.ceil(RATE * L), RATE); seed = 7 + k.length * 131 + k.charCodeAt(0); f(kit(c));
+    const b = await new Promise((ok, ng) => { c.oncomplete = e => ok(e.renderedBuffer); const p = c.startRendering(); if (p && p.then) p.then(ok, ng); });
+    let m = 0; const D = [b.getChannelData(0), b.getChannelData(1)]; for (const x of D) for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+    const fade = RATE * .12 | 0; for (const x of D) for (let i = 0; i < x.length; i++) x[i] *= peak / m * Math.min(1, (x.length - i) / fade);
+    return buf[k] = b;
+  };
+  const load = k => job[k] || (job[k] = make(k).catch(e => { console.warn(e); delete job[k]; }));
+  const boot = () => {
+    if (!A || !OA) return false;
+    if (!ac) { ac = new A(); out = ac.createGain(); out.gain.value = .68; const l = ac.createDynamicsCompressor(); l.threshold.value = -9; l.ratio.value = 6; out.connect(l); l.connect(ac.destination); (async () => { for (const k of ['play', 'turn', 'ok', 'hit', 'miss', 'awaken', 'win', 'lose']) await load(k); })(); }
+    if (ac.state !== 'running') ac.resume(); return true;
+  };
+  const start = k => { const s = ac.createBufferSource(), g = ac.createGain(), p = live[k], t = ac.currentTime; if (p) { p.gain.cancelScheduledValues(t); p.gain.setTargetAtTime(0, t, .04); } s.buffer = buf[k]; s.playbackRate.value = /win|lose|turn|awaken/.test(k) ? 1 : .97 + Math.random() * .06; s.connect(g); g.connect(out); live[k] = g; s.start(); };
+  window.BF.sound = {
+    on: v => { on = v; if (v) boot(); }, keys: Object.keys(S), make: load,
+    play: k => { try { if (!on || !S[k] || !boot()) return; window.BF.sound.last = k; if (buf[k]) return start(k); const t = Date.now(); load(k).then(() => { if (on && buf[k] && Date.now() - t < 250) start(k); }); } catch (e) { console.warn(e); } }
+  };
 })();
 </script><script>// 最初から入っているデッキ(2026-12-16に作者が送った共有画像から登録)
 window.BF = window.BF || {}; BF.DECKS = [
@@ -1046,7 +1115,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
 
   // ---------- 対戦
   // 対戦は「乱数の種 + 選んだ内容の記録」で再現できる。やり直しとキャンセルは、途中までの記録で最初から再現して戻る。
-  let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const wide = () => innerWidth > 760, snd = k => BF.sound.play(k);
+  let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const wide = () => innerWidth > 760, USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose']), snd = k => { if (USE.has(k)) BF.sound.play(k); }; // 鳴らすのは大事な場面だけ
   const wait = ms => new Promise(r => setTimeout(r, ms)), sp = ms => wait(opt.fast ? ms * .35 : ms);
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const enc = (v, r) => {
@@ -1057,8 +1126,19 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const U = i => G.units().find(u => u.uid === i); if (v === null) return null; if (r.t === 'cards' || r.t === 'order') return v.map(i => r.cards.find(x => x.uid === i)); if (r.t === 'unit') return U(v); if (r.t === 'counter') return r.list[v]; if (r.t !== 'main') return v;
     const o = { ...v }; if (o.x) o.x = G.P[r.p].hand.find(x => x.uid === o.x); if (o.u) o.u = U(o.u); if (o.t) o.t = U(o.t); return o;
   };
+  // ---- 対戦の自動保存。ルールのプログラムが同じなら選択の記録で寸前まで再現し、変わっていたら最後に保存した盤面から続ける
+  const VER = (t => { let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return 'a' + (h >>> 0).toString(36); })(String(BF.create) + JSON.stringify(C)); let snap = null;
+  const shot = () => JSON.stringify({ P: G.P, turn: G.turn, active: G.active, blocked: G.blocked, first: G.first, log: G.log.slice(-400) }, (k, v) => (k === 'mirror' || k === 'balga') && v && v.u ? { ...v, u: { ref: v.u.uid } } : v);
+  const thaw = t => { const s = JSON.parse(t); for (const q of s.P) for (const k of ['mirror', 'balga']) if (q[k]) q[k].u = s.P.flatMap(w => w.units).find(u => u.uid === q[k].u.ref) || null; return s; };
+  const keep = () => { try { localStorage.setItem('bf.game', JSON.stringify({ ver: VER, match, hist, undo, snap })); } catch (e) { } }, forget = () => { try { localStorage.removeItem('bf.game'); } catch (e) { } };
+  function fromSnap(g) { match = { ...g.match, seed: Math.floor(Math.random() * 2 ** 31), state: g.snap || g.match.state }; undo = { turn: 0, n: 0 }; boot([], true); }
+  function resume() {
+    const g = load('game', null); if (!g || !g.match || !g.hist) return false;
+    try { if (g.ver === VER) { match = g.match; undo = g.undo || { turn: 0, n: 0 }; boot(g.hist, true, g); } else fromSnap(g); } catch (e) { console.error(e); run++; G = BF.G = null; forget(); return false; }
+    addEventListener('pointerdown', () => BF.sound.on(!opt.mute), { once: true }); toast('対戦の続きから再開しました'); return true;
+  }
   function start() { const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [P('my'), P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first }; undo = { turn: 0, n: 0 }; boot([], false); }
-  function boot(past, quiet) {
+  function boot(past, quiet, saved) {
     const my = ++run, replay = past.slice(), never = () => new Promise(() => {}); let mute = quiet; last = null; hist = []; mains = []; point = null; pend = sel = null; pvId = pvU = null; closeDlg(); document.querySelectorAll('.fx,.fly').forEach(x => x.remove());
     const tick = () => new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); });
     const ai = BF.makeSmartAI({ ms: () => opt.fast ? 350 : 900, pause: tick, alive: () => my === run }), cpu = async (r, g) => { if (r.t === 'info') return true; render(); await settle(); if (my !== run) return never(); return ai(r, g); };
@@ -1067,12 +1147,13 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const ctl = async (r, g) => {
       if (my !== run) return never();
       if (r.p === 0 && (r.t === 'main' || r.t === 'counter' || (r.why === 'setup' && !r.put.length))) point = { len: hist.length, clean: true }; else if (point && hidden(r)) point.clean = false;
-      if (r.p === 0 && r.t === 'main') mains.push({ turn: G.turn, len: hist.length }); let v;
-      if (replay.length) v = dec(replay.shift(), r); else { mute = false; v = await (r.p ? cpu(r, g) : human(r)); if (my !== run) return never(); }
-      hist.push(enc(v, r)); return v;
+      if (r.t === 'main') snap = shot(); if (r.p === 0 && r.t === 'main') mains.push({ turn: G.turn, len: hist.length }); let v;
+      if (replay.length) v = dec(replay.shift(), r); else { mute = false; saved = null; keep(); v = await (r.p ? cpu(r, g) : human(r)); if (my !== run) return never(); }
+      hist.push(enc(v, r)); if (!replay.length) keep(); return v;
     };
-    G = BF.G = BF.create({ decks: match.decks, names: ['あなた', 'CPU'], first: match.first, random: rng(match.seed), ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; await fx(e); if (my !== run) return never(); } });
-    G.run().catch(e => { if (my !== run) return; console.error(e); choose('エラーで対戦が止まりました', [['copy', '記録をコピーする'], ['home', 'ホームに戻る']], '「記録をコピーする」で内容をスレッドに貼ってもらえれば直します。').then(async k => { if (k === 'copy') await copyLog(String(e.stack || e)); leave(); }); });
+    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ decks: match.decks, state: st, names: ['あなた', 'CPU'], first: match.first, random: rng(match.seed), ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; await fx(e); if (my !== run) return never(); } });
+    if (st) G.log.push(...st.log);
+    G.run().then(() => { if (my === run && mute) { forget(); over(); } }).catch(e => { if (my !== run) return; console.error(e); if (saved && (saved.snap || saved.match.state)) return fromSnap(saved); forget(); choose('エラーで対戦が止まりました', [['copy', '記録をコピーする'], ['home', 'ホームに戻る']], '「記録をコピーする」で内容をスレッドに貼ってもらえれば直します。').then(async k => { if (k === 'copy') await copyLog(String(e.stack || e)); leave(); }); });
   }
   const canCancel = () => point && point.clean && hist.length > point.len;
   const cancel = () => { snd('undo'); boot(hist.slice(0, point.len), true); };
@@ -1105,21 +1186,24 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
 
   // ---------- 演出
-  const SND = { base: 'move', awk: 'awaken', equip: 'equip', item: 'play', legend: 'play' };
+  const SND = { base: 'play', awk: 'awaken', equip: 'play', item: 'play', legend: 'play' };
   async function fx(e) {
     if (e.t === 'declare') lastAtk = e.A.u; if (e.t === 'result' && G.attack) G.attack.done = e.r; if (e.t === 'declare' && G.attack) G.attack.done = null; if (e.t === 'turn') { sel = null; pvU = null; calmStats = true; }
-    render(); if (e.t === 'ng') return toast(e.s); if (e.t === 'over') { snd(G.winner ? 'lose' : 'win'); return over(); }
-    if (e.t === 'turn') { snd('turn'); return flash(`<p>${e.p ? 'CPUのターン' : 'あなたのターン'}</p>`, 750); } if (e.t === 'start') { snd('draw'); last.w.forEach((o, k) => { if (o.z === 'hand') last.w.set(k, { ...o, z: 'deck' }); }); motion(); return flash(`<p>先攻は${G.first ? 'CPU' : 'あなた'}です</p>`, 1300); }
+    if (e.t === 'fire') { if (/反応|成功時|命中時/.test(e.tag)) snd('item'); await flash(fireHtml(e), opt.fast ? 2700 : 2000, 'clear fire'); render(); return settle(); }
+    render(); if (e.t === 'ng') return toast(e.s); if (e.t === 'over') { forget(); snd(G.winner ? 'lose' : 'win'); return over(); }
+    if (e.t === 'turn') { if (!e.p) snd('turn'); return flash(`<p>${e.p ? 'CPUのターン' : 'あなたのターン'}</p>`, 750); } if (e.t === 'start') { snd('draw'); last.w.forEach((o, k) => { if (o.z === 'hand') last.w.set(k, { ...o, z: 'deck' }); }); motion(); return flash(`<div class="first ${G.first ? 'b' : 'a'}" role="status"><p>あなたは</p><strong>${G.first ? '後攻' : '先攻'}</strong><p>CPUは${G.first ? '先攻' : '後攻'}です</p></div>`, opt.fast ? 5200 : 2400); }
     if (e.t === 'dice') { snd('dice'); return flash(`<div class="roll">${die(e.n)}</div><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p>`, 1500); } if (e.t === 'play') { snd(SND[C[e.x.id].kind]); if (e.p) return flash(`${img(e.x.id)}<p>CPU: ${esc(BF.full(e.x.id))}</p>`, 1500); return settle(); }
     if (e.t === 'show') { if (e.p) { snd('draw'); return flash(`<div class="clash">${e.cards.map(x => img(x.id)).join('')}</div><p>CPUがこのカードを手札に加えました</p>`, 1800); } return settle(); }
     if (e.t === 'sp') { snd('equip'); return flash(`${img(e.x.id)}<p>${who(e.p)}の「${esc(BF.full(e.x.id))}」のSP効果が発動</p>`, 1300); }
-    if (e.t === 'abil') { snd('play'); if (e.u.p) return flash(`${face(e.u)}<p>CPU: ${esc(G.name(e.u))}のアビリティ</p>`, 1300); return; }
+    if (e.t === 'abil') { snd('item'); if (e.u.p) return flash(`${face(e.u)}<p>CPU: ${esc(G.name(e.u))}のアビリティ</p>`, 1300); return; }
     if (e.t === 'declare') { snd('declare'); return flash('', 1600, 'clear'); }
     if (e.t === 'result') { snd(e.r); return flash(`<p class="stamp ${e.r}">${{ ok: '攻撃成功', hit: '防いだ', miss: '外れた' }[e.r]}</p>`, 1300, 'clear'); }
     if (e.t === 'ko') { snd('ko'); broke = true; return shatter([app.querySelector(`.cell[data-g="${e.u.g}"][data-c="${e.u.c}"]`)], 'ko'); }
     if (e.t === 'break') { snd('break'); broke = true; return shatter(e.slots.map(s => app.querySelector(`[data-eq="${e.p}${s}"]`)), 'eqb'); }
     if (e.t === 'move') snd('move'); if (e.t === 'draw') snd('draw'); await settle();
   }
+  // 効果が発動した時の文字の演出
+  const fireHtml = e => { const k = C[e.id], kd = k.kind === 'legend' ? 'lg' : k.kind === 'item' ? 'it' : 'ch', nm = BF.full(e.id); return `<div class="fire-b ${kd} ${e.p ? 'cpu' : ''}" role="status"><img src="${src(e.id)}" alt=""><div><em>${who(e.p)}${e.tag ? ` / ${e.tag}` : ''}</em><strong aria-label="${esc(nm)} 発動">${[...nm].map((c, i) => `<i style="--i:${i}">${esc(c)}</i>`).join('')}<b>発動!</b></strong>${e.lines.slice(-3).map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div></div>`; };
   function flash(h, ms, cl = '') { return new Promise(res => { const d = document.createElement('div'); d.className = 'fx ' + cl; d.innerHTML = `<div>${h}</div>`; const end = () => { if (d.parentNode) { d.remove(); clearTimeout(t); res(); } }; d.onclick = end; document.body.append(d); const t = setTimeout(end, opt.fast ? ms * .35 : ms); }); }
   // 前回の表示と比べて、カードの移動と能力値の変化を動きで見せる
   let last = null, broke = false, calmStats = false, busy = 0; const settle = async () => { const n = busy - Date.now(); if (n > 0) await wait(n); };
@@ -1131,6 +1215,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     app.querySelectorAll('.hc').forEach(e => put('h' + e.dataset.uid, e)); app.querySelectorAll('.cell').forEach(e => put('c' + e.dataset.g + e.dataset.c, e.querySelector('.pic') || e)); for (const p of [0, 1]) { for (const [k, a] of [['deck', 'dk'], ['life', 'lf'], ['grave', 'gr'], ['exile', 'ex'], ['hand', 'hd']]) put(k + p, app.querySelector(`[data-${a}="${p}"]`)); for (const z of ['weapon', 'armor']) put(z + p, app.querySelector(`[data-eq="${p}${z}"]`)); } put('limbo', $('.board'));
     const w = places(), st = new Map(G.units().map(u => [u.uid, [G.atk(u), G.def(u)]])), cry = G.P.map(q => q.crystal ? q.crystal.n : 0), was = last, calm = matchMedia('(prefers-reduced-motion:reduce)').matches; last = { w, R, st, cry }; const skip = broke, quiet = calmStats; broke = calmStats = false; if (!was) return;
     const key = (o, uid) => o.z === 'cell' ? 'c' + o.g + o.c : o.z === 'hand' && o.p === 0 ? 'h' + uid : o.z === 'limbo' ? 'limbo' : o.z + o.p, open = o => o.z === 'cell' || o.z === 'weapon' || o.z === 'armor' || o.z === 'grave' || o.z === 'limbo' || (o.z === 'hand' && o.p === 0);
+    if (!quiet && [...w].some(([i, b]) => { const o = was.w.get(i); return o && o.z === 'life' && b.z !== 'life'; })) snd('life');
     let n = 0, total = 0; const T = opt.fast ? 230 : 430, gapT = opt.fast ? 35 : 80;
     if (!calm) for (const [uid, b] of w) {
       const a = was.w.get(uid); if (!a || a.z === 'setup' || b.z === 'setup' || n > 13) continue; if (a.z === b.z && a.p === b.p && a.g === b.g && a.c === b.c) continue; if (skip && (b.z === 'grave' || b.z === 'exile') && ['cell', 'weapon', 'armor'].includes(a.z)) continue; if (['deck', 'life'].includes(a.z) && ['deck', 'life'].includes(b.z) && a.z === b.z) continue;
@@ -1160,7 +1245,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (!calm && B) B.animate([0, -7, 6, -4, 3, 0].map(x => ({ transform: `translate(${x}px,${-x / 2}px)` })), { duration: 340 }); await wait(ms);
   }
   async function over() { render(); const k = await choose(G.winner === 0 ? 'あなたの勝ちです' : 'あなたの負けです', [['again', 'もう一度対戦する'], ['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']], `${G.why}(${G.turn}ターン目)`); if (k === 'again') return start(); if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
-  function leave() { run++; G = BF.G = null; document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
+  function leave() { forget(); run++; G = BF.G = null; document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
   async function copyLog(ex) { const s = G.log.map(l => l.s).join('\n') + `\n[再現用 ${JSON.stringify({ ...match, hist })}]` + (ex ? '\n' + ex : ''); try { await navigator.clipboard.writeText(s); toast('記録をコピーしました'); } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast(ok ? '記録をコピーしました' : 'コピーできませんでした'); } }
 
   // ---------- 左の欄(カードの説明とできること)
@@ -1208,7 +1293,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       }
     }
     const eq = (q, s, l) => q[s] ? `<button class="eq" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}${q.protAll >= G.turn && G.turn || q.protOpp >= G.turn && G.turn ? '<em class="guard">破壊不可</em>' : ''}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
-    const side = (q, cl) => `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b>ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b>${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && q.i ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
+    const side = (q, cl) => `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b>ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b>${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && q.i ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
     const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(0, x) || !G.cantSwitch(0, x) : k === 'awk' ? !G.cantAwaken(0, x) : k === 'equip' ? !G.cantEquip(0, x) : !G.cantPlay(0, x); };
     let msg = G.attack ? '攻撃しています' : 'CPUが考えています', btn = ''; if (!G.attack && G.active === 0 && G.turn) msg = '';
     if (r) {
@@ -1238,7 +1323,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const id = (u.awk || u.base).id; if (cur() || (pend && pend.acts)) return zoomIn(id, u); if (pvU === u && !(isMain() && u.p === 0) && !wide()) return zoomIn(id, u);
     pvId = id; pvU = u; sel = isMain() && u.p === 0 ? { u } : isMain() ? null : sel; render();
   }
-  BF.ui = { importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; home();
+  BF.ui = { importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!resume()) home();
 })();
 </script>
 </body></html>
