@@ -125,9 +125,31 @@ body:has(#layer>*) #vfx{opacity:.15}
 @media(min-width:761px){.inf.has .ad{gap:2px}.inf.has .ad i{padding:0 2px}.inf.has .ad i svg{width:9px;height:9px}}
 /* 配置中の相手のキャラ。背面だけを見せる */
 .cell.fdn{justify-content:center}
+/* タイトル画面 */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ttl{position:relative;height:100vh;height:100dvh;min-height:420px;overflow:hidden;background:#0b0907;isolation:isolate}
+/* 四隅の飾りをつぶさないように、角はそのままの比率で、間だけを画面に合わせて伸ばす */
+.tbg{position:absolute;inset:0;border-style:solid;border-width:17vw;border-image:var(--m) 220 fill stretch}@media(min-aspect-ratio:1/1){.tbg{border-width:min(8.6vw,15vh);border-image:var(--p) 220 fill stretch}}
+.tfog{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;opacity:.62;-webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}.tfog i{position:absolute;top:-10%;left:0;height:120%;width:calc(100% + 1100px);background:var(--fog) 0 0/1100px 1100px;animation:fog 46s linear infinite}.tfog i+i{background-size:700px 700px;width:calc(100% + 700px);opacity:.6;animation:fog2 34s linear infinite}
+@keyframes fog{to{transform:translateX(-1100px)}}@keyframes fog2{from{transform:translateX(-700px)}}
+.tsp i{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 9px 2px var(--c);opacity:0;animation:spk var(--t) linear var(--d) infinite}@keyframes spk{0%{transform:none;opacity:0}12%{opacity:.75}65%{opacity:.4}100%{transform:translate(var(--x),-92vh);opacity:0}}
+.tart{position:absolute;inset:0 0 250px;container-type:size;display:grid;place-items:center}.tlg{position:relative;width:min(80cqw,178cqh);aspect-ratio:1024/481;margin-bottom:2cqh}@media(min-aspect-ratio:1/1){.tlg{width:min(46cqw,165cqh)}}
+.tgm{position:absolute;left:39.06%;top:0;width:21.88%;animation:flt 6s ease-in-out infinite alternate}.tgm img,.tnm img{display:block;width:100%}.tnm{position:absolute;left:0;bottom:0;width:100%}
+.tgm i{position:absolute;inset:-14% -42%;background:radial-gradient(closest-side,#ffe1b0a6,#ff7a4d40 42%,#5a6bff12 70%,transparent);animation:glw 3.6s ease-in-out infinite alternate}@keyframes flt{from{transform:translateY(1.5%)}to{transform:translateY(-4%)}}@keyframes glw{from{opacity:.3;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+.tgm b,.tnm b{position:absolute;inset:0;background:linear-gradient(112deg,transparent 42%,#fffc 50%,transparent 58%) 130% 0/300% 100% no-repeat;-webkit-mask:var(--gem) 0 0/100% 100%;mask:var(--gem) 0 0/100% 100%;animation:shn 7s ease-in-out infinite}.tnm b{background-image:linear-gradient(112deg,transparent 44%,#ffcf5c 50%,transparent 56%);-webkit-mask-image:var(--logo);mask-image:var(--logo);animation-delay:.5s}@keyframes shn{0%,45%{background-position:130% 0}80%,100%{background-position:-30% 0}}
+.ttl nav{position:absolute;z-index:1;left:50%;bottom:max(5vh,calc(env(safe-area-inset-bottom) + 22px));transform:translateX(-50%);width:min(380px,calc(100% - 48px));display:grid;gap:10px}
+.tm{display:grid;place-content:center;justify-items:center;min-height:54px;padding:8px 14px;text-align:center;text-decoration:none;font:700 17px/1.35 var(--serif);letter-spacing:.06em;color:var(--ink);background:#14110ecc;border:1px solid #b99a5a;border-radius:4px;cursor:pointer}.tm small{font:400 11.5px/1.4 var(--sans);letter-spacing:0;color:var(--dim)}.tm:hover:not(:disabled){border-color:var(--gold);background:#2c251de6}.tm:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.tm.main{min-height:62px;font-size:21px;color:#211a05;background:linear-gradient(#f7dc6b,#d9ad2c);border-color:#f7dc6b}.tm.main:hover{background:linear-gradient(#ffe98b,#e6bb39)}
+@media(max-height:560px){.ttl nav{width:min(760px,calc(100% - 32px));grid-template-columns:repeat(3,1fr);bottom:14px}.tm,.tm.main{font-size:15px;min-height:54px}.tart{bottom:74px}.ttl{min-height:260px}}
+.home header{position:relative}#tb{position:absolute;right:0;top:0}@media(max-width:560px){#tb{position:static;margin:4px 0 0 -8px}}
+/* このアプリについて(羊皮紙) */
+.pov{background:#000c;overflow:auto}.pch{width:min(560px,100%);filter:drop-shadow(0 14px 26px #000c);animation:pch .34s ease-out}@keyframes pch{from{transform:scaleY(.12)}}
+.ppr{padding:clamp(34px,8vw,56px) clamp(28px,8vw,60px) clamp(28px,6vw,44px);color:#38210f;font:500 clamp(16px,4.2vw,18px)/1.95 var(--serif);clip-path:polygon(1.00% 0.58%,3.88% 0.79%,6.76% 0.11%,9.65% 0.08%,12.53% 0.11%,15.41% 0.19%,18.29% 0.68%,21.18% 0.20%,24.06% 0.51%,26.94% 0.88%,29.82% 0.29%,32.71% 1.52%,35.59% 1.24%,38.47% 0.12%,41.35% 0.09%,44.24% 0.23%,47.12% 0.28%,50.00% 1.02%,52.88% 0.28%,55.76% 1.23%,58.65% 0.25%,61.53% 1.34%,64.41% 0.83%,67.29% 0.27%,70.18% 1.11%,73.06% 0.44%,75.94% 0.65%,78.82% 0.32%,81.71% 0.43%,84.59% 0.09%,87.47% 1.17%,90.35% 0.52%,93.24% 0.48%,96.12% 0.07%,99.38% 1.00%,99.62% 3.45%,99.25% 5.90%,99.72% 8.35%,98.65% 10.80%,99.56% 13.25%,99.47% 15.70%,98.46% 18.15%,99.88% 20.60%,99.51% 23.05%,99.72% 25.50%,99.55% 27.95%,99.58% 30.40%,99.52% 32.85%,99.43% 35.30%,99.64% 37.75%,99.28% 40.20%,99.04% 42.65%,99.92% 45.10%,99.63% 47.55%,99.72% 50.00%,99.43% 52.45%,99.26% 54.90%,99.38% 57.35%,99.02% 59.80%,99.44% 62.25%,99.44% 64.70%,98.97% 67.15%,99.79% 69.60%,99.76% 72.05%,99.80% 74.50%,98.99% 76.95%,99.67% 79.40%,99.19% 81.85%,98.66% 84.30%,99.67% 86.75%,98.33% 89.20%,99.56% 91.65%,99.90% 94.10%,99.53% 96.55%,99.00% 99.33%,96.12% 99.47%,93.24% 99.66%,90.35% 99.81%,87.47% 99.74%,84.59% 99.92%,81.71% 99.93%,78.82% 99.10%,75.94% 99.88%,73.06% 99.20%,70.18% 99.71%,67.29% 99.71%,64.41% 99.52%,61.53% 99.46%,58.65% 99.04%,55.76% 99.29%,52.88% 99.67%,50.00% 99.90%,47.12% 99.70%,44.24% 99.72%,41.35% 99.93%,38.47% 98.94%,35.59% 99.63%,32.71% 99.89%,29.82% 99.41%,26.94% 99.90%,24.06% 99.54%,21.18% 99.76%,18.29% 99.72%,15.41% 98.96%,12.53% 99.71%,9.65% 99.67%,6.76% 99.16%,3.88% 99.78%,0.72% 99.00%,0.13% 96.55%,0.49% 94.10%,0.34% 91.65%,0.48% 89.20%,0.52% 86.75%,0.36% 84.30%,0.08% 81.85%,0.26% 79.40%,0.86% 76.95%,1.58% 74.50%,1.01% 72.05%,0.59% 69.60%,0.12% 67.15%,0.13% 64.70%,0.46% 62.25%,1.00% 59.80%,0.94% 57.35%,0.36% 54.90%,0.37% 52.45%,0.92% 50.00%,0.11% 47.55%,0.39% 45.10%,0.08% 42.65%,0.95% 40.20%,0.32% 37.75%,1.70% 35.30%,0.51% 32.85%,0.31% 30.40%,0.20% 27.95%,0.44% 25.50%,1.50% 23.05%,0.28% 20.60%,0.36% 18.15%,0.20% 15.70%,0.26% 13.25%,0.35% 10.80%,0.42% 8.35%,0.97% 5.90%,0.13% 3.45%);background:radial-gradient(120% 110% at 50% 48%,transparent 52%,#6b3d1499 84%,#3d1f08e6),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .018' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .24 0 0 0 0 .07 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0/cover no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .12' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .05 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0/900px 900px,linear-gradient(168deg,#ecd6a4,#dfc289 55%,#d2b075)}
+.ppr h2{font-size:clamp(21px,5.6vw,26px);text-align:center;letter-spacing:.08em;color:#5c1d12;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid #6b3d1480}.ppr p{margin:0 0 16px;text-wrap:pretty}.ppr p:last-of-type{font-size:.9em;line-height:1.85}.ppr button{display:block;margin:24px auto 0;min-width:150px;font:700 16px/1 var(--serif);color:#38210f;background:#fff3;border:1px solid #6b3d14;border-radius:3px}.ppr button:hover:not(:disabled){background:#fff6;border-color:#38210f}.ppr button:focus-visible{outline-color:#5c1d12}
+@media(prefers-reduced-motion:reduce){.pch,.ttl *{animation:none!important}.tsp{display:none}}
+.tbgm{min-height:36px;padding:4px 12px;font-size:13px;background:#14110ecc;color:var(--ink)}.ttl .tbgm{position:absolute;z-index:1;right:max(62px,9vw);top:max(30px,calc(env(safe-area-inset-top) + 20px));border-color:#b99a5a}.home .tbgm{position:absolute;right:130px;top:3px}@media(max-width:560px){.home .tbgm{position:static;margin-left:8px}}
 </style></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
-<script src="cards1.js"></script><script src="cards2.js"></script>
+<script src="cards3.js"></script><script src="cards1.js"></script><script src="cards2.js"></script>
 <script>// カード104種のデータ。idはデッキサイト(ABYSS CODEX)のカードidと同じ番号。
 (function (root) {
   const C = {};
@@ -1106,9 +1128,9 @@ body:has(#layer>*) #vfx{opacity:.15}
     play: k => { try { if (!on || document.hidden || !SND[k] || !boot()) return; window.BF.sound.last = k; if (buf[k]) return start(k); const t = Date.now(); load(k).then(() => { if (on && !document.hidden && buf[k] && Date.now() - t < 250) start(k); }); } catch (e) { console.warn(e); } }
   };
 })();
-</script><script>// 対戦中のBGM。曲は bgm.m4a、自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a(1ファイル版では BF.BGM、BF.BGM2〜BF.BGM6 に埋め込み)。終わりまで流れたら最初に戻る。
+</script><script>// 対戦中のBGM。曲は bgm.m4a、自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a、タイトル画面と最初のページは bgm7.m4a(1ファイル版では BF.BGM、BF.BGM2〜BF.BGM7 に埋め込み)。終わりまで流れたら最初に戻る。
 (function () {
-  let el = null, want = false, fade = 0, no = 0; const pos = [0, 0, 0, 0, 0, 0], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a`; };
+  let el = null, want = false, fade = 0, no = 0; const pos = [0, 0, 0, 0, 0, 0, 0], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a`; };
   const get = () => { if (!el) { el = new Audio(); el.loop = true; el.preload = 'auto'; el.src = src(no); } return el; };
   const halt = () => { clearInterval(fade); fade = 0; if (el) { el.pause(); el.volume = 1; } };
   // 曲を替える。スマホは触らずに2つ目の再生を始められないので、同じ再生機の中身を入れ替える。1曲目は戻った時に続きから、ほかは毎回頭から
@@ -1122,7 +1144,7 @@ body:has(#layer>*) #vfx{opacity:.15}
     if (!v) want = false; if (!el || el.paused) return; if (!soft || document.hidden) return halt(); if (fade) return; fade = setInterval(() => { const n = el.volume - .05; if (n <= 0) halt(); else el.volume = n; }, 60);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else if (want) set(true); }); // 画面を見ていない間は止め、戻ったら続きから
-  addEventListener('pagehide', halt); document.addEventListener('click', () => { if (want) set(true); });
+  addEventListener('pagehide', halt); for (const k of ['click', 'touchend']) document.addEventListener(k, () => { if (want) set(true); }); // iPhoneは絵の部分を触っても click が来ないので touchend も見る
   window.BF.bgm = { set, pick, top: () => { pos[0] = 0; if (el) { halt(); if (no) { no = 0; el.src = src(0); } else el.currentTime = 0; } else no = 0; }, el: get, no: () => no };
 })();
 </script><script>// 光・煙・火の粉の演出。画面全体に重ねた1枚の canvas に描き、動くものがない時は止まる。
@@ -1205,7 +1227,7 @@ window.BF = window.BF || {}; BF.DECKS = [
 (function () {
   const BF = window.BF, C = BF.C, $ = s => document.querySelector(s), app = $('#app'), layer = $('#layer');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const src = k => (BF.IMG && BF.IMG[k]) || `img/${k}.jpg`; document.documentElement.style.setProperty('--back', `url(${src('back')})`);
+  const src = k => (BF.IMG && BF.IMG[k]) || `img/${k}.${/gem|logo/.test(k) ? 'webp' : 'jpg'}`; document.documentElement.style.setProperty('--back', `url(${src('back')})`);
   const img = id => `<img src="${src(id)}" alt="${esc(BF.full(id))}" draggable="false">`;
   const mem = {}; const load = (k, d) => { try { const v = localStorage.getItem('bf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return k in mem ? mem[k] : d; } };
   const save = (k, v) => { mem[k] = v; try { localStorage.setItem('bf.' + k, JSON.stringify(v)); } catch (e) { toast('このブラウザでは保存できません。閉じるとデッキが消えます'); } };
@@ -1219,10 +1241,24 @@ window.BF = window.BF || {}; BF.DECKS = [
   const num = d => d.cards.reduce((a, c) => a + c[1], 0);
 
   // ---------- ホーム
+  // ---------- タイトル画面。画像は タイトル画像を作る.py で作る。背景(縦長・横長)、霧、宝石、ロゴを重ねて動かす
+  const bgBtn = () => `<button class="tbgm" aria-pressed="${!opt.mute && !!opt.bgm}">BGM: ${!opt.mute && opt.bgm ? 'あり' : 'なし'}</button>`, bgOn = () => { const b = $('.tbgm'); b.onclick = () => { if (!opt.mute && opt.bgm) opt.bgm = false; else { opt.bgm = true; opt.mute = false; BF.sound.on(true); } save('opt', opt); music(); b.outerHTML = bgBtn(); bgOn(); $('.tbgm').focus({ preventScroll: true }); }; }; // 対戦前の画面でBGMを切り替える
+  const ABOUT = ['現在開発中のアプリなので日々アップデートしていきます。', 'このカードゲームは実物のカードを購入することができます。', '※カードのデザインにはAIは使用しておらず、全て実物をカメラで撮影した写真を使用しています。'];
+  function title() {
+    closeDlg(); scrollTo(0, 0); const R = (a, b) => (a + Math.random() * (b - a)).toFixed(1), sparks = Array.from({ length: 22 }, (_, i) => `<i style="left:${R(3, 97)}%;--s:${R(2, 5)}px;--c:${['#ff6a4d', '#ffd27a', '#9be36b', '#6f8bff'][i % 4]};--x:${R(-50, 50)}px;--t:${R(9, 18)}s;--d:-${R(0, 18)}s"></i>`).join('');
+    app.innerHTML = `<main class="ttl" style="${['m', 'p', 'fog', 'gem', 'logo'].map(k => `--${k}:url(${src('title-' + k)})`).join(';')}"><div class="tbg" aria-hidden="true"></div><div class="tfog" aria-hidden="true"><i></i><i></i></div><div class="tsp" aria-hidden="true">${sparks}</div><div class="tart" aria-hidden="true"><div class="tlg"><div class="tgm"><i></i><img src="${src('title-gem')}" alt=""><b></b></div><div class="tnm"><img src="${src('title-logo')}" alt=""><b></b></div></div></div><h1 class="vh">THE BUCCANEER FANTASY</h1>
+${bgBtn()}<nav aria-label="メニュー"><button id="tg" class="tm main">ゲームを始める</button><a id="tw" class="tm" href="https://www.buccaneer-fantasy.com/" target="_blank" rel="noopener">このカードゲームについて<small>ホームページを別のタブで開きます</small></a><button id="ta" class="tm">このアプリについて</button></nav></main>`;
+    $('#tg').onclick = () => { scrollTo(0, 0); home(); }; $('#ta').onclick = about; bgOn(); music();
+  }
+  function about() {
+    layer.innerHTML = `<div class="ov pov"><div class="pch" role="dialog" aria-modal="true" aria-labelledby="pch"><div class="ppr"><h2 id="pch">このアプリについて</h2>${ABOUT.map(t => `<p>${t}</p>`).join('')}<button id="pcl">閉じる</button></div></div></div>`;
+    const shut = () => { removeEventListener('keydown', key); closeDlg(); const b = $('#ta'); if (b) b.focus({ preventScroll: true }); }, key = e => { if (!$('.pov')) return removeEventListener('keydown', key); if (e.key === 'Escape') shut(); if (e.key === 'Tab') { e.preventDefault(); $('#pcl').focus(); } }; addEventListener('keydown', key);
+    $('#pcl').onclick = shut; $('.pov').onclick = e => { if (e.target === e.currentTarget) shut(); }; $('#pcl').focus({ preventScroll: true });
+  }
   function home() {
     closeDlg(); const ok = decks.filter(d => !BF.checkDeck(d).length); if (!ok.some(d => d.id === opt.my)) opt.my = ok[0] && ok[0].id; if (!ok.some(d => d.id === opt.cpu)) opt.cpu = ok[0] && ok[0].id;
     const sel = k => `<select data-o="${k}">${ok.map(d => `<option value="${d.id}" ${opt[k] === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`;
-    app.innerHTML = `<div class="home"><header><h1>THE BUCCANEER FANTASY</h1><p>CPU対戦(ルール確認版)</p></header>
+    app.innerHTML = `<div class="home"><header><h1>THE BUCCANEER FANTASY</h1><p>CPU対戦(ルール確認版)</p><button id="tb" class="txt">タイトルに戻る</button>${bgBtn()}</header>
 <section><h2>対戦する</h2><div class="vs"><label>あなたのデッキ${sel('my')}</label><label>CPUのデッキ${sel('cpu')}</label></div>
 <div class="row"><label>CPUの難易度 <select data-o="level"><option value="normal">ノーマル(考える時間が短い)</option><option value="hard">ハード(じっくり考えて強い)</option></select></label><label>先攻 <select data-o="first"><option value="r">サイコロで決める</option><option value="0">あなた</option><option value="1">CPU</option></select></label>
 <label>使ったカードの表示 <select data-o="show"><option value="tap">タップするまで消えない</option><option value="quick">瞬間表示(慣れた人向け)</option></select></label>
@@ -1231,7 +1267,7 @@ window.BF = window.BF || {}; BF.DECKS = [
 <div class="decks">${decks.map((d, i) => { const e = BF.checkDeck(d); return `<div class="deck">${img(d.leader || d.base[0] || 1)}<div><b>${esc(d.name)}</b><small>リーダー: ${d.leader ? C[d.leader].name : 'なし'}<br>デッキ ${num(d)}枚${e.length ? '<br>このままでは使えません' : ''}</small><div class="row"><button data-ed="${i}">見る・直す</button><button data-del="${i}">消す</button></div></div></div>`; }).join('')}</div></section></div>`;
     app.querySelector('[data-o=first]').value = opt.first; app.querySelector('[data-o=show]').value = opt.show; app.querySelector('[data-o=level]').value = THINK[opt.level] ? opt.level : 'normal';
     app.querySelectorAll('[data-o]').forEach(e => e.onchange = () => { opt[e.dataset.o] = e.type === 'checkbox' ? e.checked : e.value; save('opt', opt); });
-    $('#go').onclick = () => { BF.sound.on(!opt.mute); start(); }; $('#pickimg').onclick = () => $('#file').click(); $('#file').onchange = e => e.target.files[0] && importImg(e.target.files[0]);
+    bgOn(); $('#tb').onclick = title; $('#go').onclick = () => { BF.sound.on(!opt.mute); start(); }; $('#pickimg').onclick = () => $('#file').click(); $('#file').onchange = e => e.target.files[0] && importImg(e.target.files[0]);
     const z = $('.drop'); z.ondragover = e => { e.preventDefault(); z.classList.add('over'); }; z.ondragleave = () => z.classList.remove('over'); z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); e.dataTransfer.files[0] && importImg(e.dataTransfer.files[0]); };
     app.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => edit(JSON.parse(JSON.stringify(decks[b.dataset.ed])), false));
     app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const d = decks[b.dataset.del]; if (await choose('デッキを消しますか', [['yes', `「${d.name}」を消す`], ['no', 'やめる']], '消すと元に戻せません。') === 'yes') { decks.splice(b.dataset.del, 1); save('decks', decks); home(); } });
@@ -1287,7 +1323,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (opt.mute || !b || b.disabled || b.id === 'mu' || (b.matches('.cell') && !b.matches('.pick,.can,.rng') && !b.querySelector('img'))) return; BF.sound.play('tap'); }, true);
   let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const wide = () => innerWidth > 760, USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose']), snd = k => { if (USE.has(k)) BF.sound.play(k); }; // 鳴らすのは大事な場面だけ
   const wait = ms => new Promise(r => setTimeout(r, ms)), sp = ms => wait(opt.fast ? ms * .35 : ms);
-  const music = () => { if (G && G.winner !== null) BF.bgm.pick(G.winner ? 2 : 3); else if (G && G.turn) { const a = !G.P[0].life.length, b = !G.P[1].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : 0); } BF.bgm.set(G && !opt.mute && opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
+  const music = () => { if (!G) BF.bgm.pick(6); else if (G.winner !== null) BF.bgm.pick(G.winner ? 2 : 3); else if (G && G.turn) { const a = !G.P[0].life.length, b = !G.P[1].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : 0); } BF.bgm.set(!opt.mute && opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const enc = (v, r) => {
     if (v === null || v === undefined) return null; if (r.t === 'cards' || r.t === 'order') return v.map(x => x.uid); if (r.t === 'unit') return v.uid; if (r.t === 'counter') return r.list.indexOf(v); if (r.t !== 'main') return v;
@@ -1587,7 +1623,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   document.addEventListener('pointermove', e => { if (!dg || e.pointerId !== dg.id) return; dg.last = e; if (dg.on) return follow(e); if (Math.hypot(e.clientX - dg.x, e.clientY - dg.y) > 9) { if (e.pointerType === 'mouse') grab(e); else letGo(); } });
   document.addEventListener('pointerup', e => { if (!dg || e.pointerId !== dg.id) return; if (!dg.on) { clearTimeout(dg.t); dg = null; return; } eat = Date.now() + 120; const b = under(e), u = dg.u, q = box(dg.im); if (last) last.R.set('c' + u.g + u.c, { x: q.left, y: q.top, w: q.width, h: q.height, e: dg.b }); if (!b) return letGo(); dg.im.remove(); dg = null; askMove(u, [+b.dataset.g, +b.dataset.c]); });
   document.addEventListener('pointercancel', letGo); document.addEventListener('contextmenu', e => { if (dg || e.target.closest('.cell')) e.preventDefault(); });
-  BF.ui = { importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (opt.mute) BF.sound.on(false); if (!resume()) home();
+  BF.ui = { title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (opt.mute) BF.sound.on(false); if (!resume()) title();
 })();
 </script>
 </body></html>
