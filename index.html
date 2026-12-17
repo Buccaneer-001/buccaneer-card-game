@@ -228,7 +228,26 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
 @keyframes wk{0%{transform:scale(.9)}55%{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.wk{animation:none!important}}
 @media(max-width:760px){.vd.wk{padding:6px 8px;gap:3px}.wk b{font-size:15px}.wkn em{font-size:14px;padding:3px 7px}}
 .battle:has(.pop .wk) .pane .wk{display:none}@media(max-width:760px){.cell.can.weak:after{content:attr(data-s)}}
-</style></head>
+.lp{text-align:center;font-size:12.5px;color:var(--dim);margin:0 0 8px}.pc,.pc img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pc img{pointer-events:none}.zc1{display:block;text-align:center;margin-top:6px;font-size:12.5px;color:#d8cdb8}
+</style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
+// 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
+(function () {
+  const W = 1280, H = 720, st = [...document.querySelectorAll('style')].find(s => s.textContent.includes('.battle')), R = document.documentElement, F = window.FIT = { on: false, u: 1 }; if (!st) return;
+  const src = st.textContent, fine = matchMedia('(pointer:fine)');
+  const test = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a); return { 'min-width': W >= n, 'max-width': W <= n, 'min-height': H >= n, 'max-height': H <= n, 'min-aspect-ratio': W / H >= n, 'max-aspect-ratio': W / H <= n }[k]; };
+  const media = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const m = p.trim().match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!test(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
+  const K = { px: 1, vw: W / 100, vh: H / 100, dvh: H / 100, svh: H / 100 };
+  const conv = t => t.split(/(@media[^{]*\{)/).map((x, i) => i % 2 ? x.replace(/@media([^{]*)\{/, media) : x.replace(/url\("[^"]*"\)|url\([^)]*\)|"[^"]*"|\/\*[\s\S]*?\*\/|(?<![\w#-])([+-]?(?:\d+\.?\d*|\.\d+))(px|vw|vh|dvh|svh)\b/g, (m, n, k) => k ? (+n ? `calc(${+(n * K[k]).toFixed(3)}*var(--u))` : '0px') : m)).join('');
+  const own = `html.fit{overflow-x:hidden}html.fit #app{width:calc(${W}*var(--u));max-width:100%;margin:0 auto}html.fit #app:has(>.battle),html.fit #app:has(>.ttl){max-width:none;margin:var(--oy) 0 0 var(--ox);height:calc(${H}*var(--u));position:relative}html.fit:has(.battle),html.fit:has(.ttl){overflow:hidden}`;
+  let css = null;
+  const fit = () => {
+    const w = innerWidth, h = innerHeight, on = w > 0 && h > 0 && (fine.matches ? w > 760 || (w > 480 && w > h * 1.2) : w > 760 && h >= 600 && w > h), u = on ? Math.min(w / W, h / H) : 1; F.u = u;
+    if (on !== F.on) { F.on = on; st.textContent = on ? (css = css || conv(src) + own) : src; R.classList.toggle('fit', on); }
+    if (on) { R.style.setProperty('--u', u.toFixed(5) + 'px'); R.style.setProperty('--ox', Math.max(0, (w - W * u) / 2).toFixed(1) + 'px'); R.style.setProperty('--oy', Math.max(0, (h - H * u) / 2).toFixed(1) + 'px'); }
+  };
+  addEventListener('resize', fit); fit();
+})();
+</script></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
 <script src="cards3.js"></script><script src="cards1.js"></script><script src="cards2.js"></script>
 <script>// カード104種のデータ。idはデッキサイト(ABYSS CODEX)のカードidと同じ番号。
@@ -1412,19 +1431,25 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     return new Promise(res => {
       const sel = [], ord = r.t === 'order', info = r.t === 'info', need = ord ? r.cards.length : r.max, ok = r.ok || r.cards, bot = r.to === 'bot';
       const guide = ord ? `<div class="odg"><p>最初に選んだ<b>1番</b>のカードが、デッキの<b>いちばん${bot ? '下' : '上'}</b>になります。</p><div class="ods">${bot ? '<span>残りの<br>デッキ</span>' : '<span class="k">いちばん上<br>(次に引く)</span>'}${r.cards.map((x, i) => `<i data-n="${bot ? need - i : i + 1}"></i>`).join('')}${bot ? '<span class="k">いちばん<br>下</span>' : '<span>残りの<br>デッキ</span>'}</div></div>` : '';
-      dlg(r.title, `${guide}${!info && !ord && !ok.length ? '<p>選べるカードがありません。</p>' : r.show && !info && !ord && ok.length < r.cards.length ? '<p>黄色の枠のカードを選べます。</p>' : ''}<div class="pg">${r.cards.map((x, i) => `<button class="pc ${info || ok.includes(x) ? (r.show && !info && !ord ? 'yes' : '') : r.show ? 'no see' : 'no'}" data-i="${i}">${img(x.id)}</button>`).join('')}</div>`, `<button class="pri act" id="ok">${info ? '確認した' : '決定'}</button>${ord ? '<button class="act" id="asis">左から順に1番、2番…にする</button>' : ''}${o.cancel ? '<button class="act" id="cc">キャンセル</button>' : ''}<span id="cn"></span>`, { min: true, atk: o.atk }); if (o.cancel) $('#cc').onclick = () => { closeDlg(); o.cancel(); };
+      dlg(r.title, `${guide}${!info && !ord && !ok.length ? '<p>選べるカードがありません。</p>' : r.show && !info && !ord && ok.length < r.cards.length ? '<p>黄色の枠のカードを選べます。</p>' : ''}${r.cards.length ? '<p class="lp">カードを長押しすると、拡大して読めます。</p>' : ''}<div class="pg">${r.cards.map((x, i) => `<button class="pc ${info || ok.includes(x) ? (r.show && !info && !ord ? 'yes' : '') : r.show ? 'no see' : 'no'}" data-i="${i}">${img(x.id)}</button>`).join('')}</div>`, `<button class="pri act" id="ok">${info ? '確認した' : '決定'}</button>${ord ? '<button class="act" id="asis">左から順に1番、2番…にする</button>' : ''}${o.cancel ? '<button class="act" id="cc">キャンセル</button>' : ''}<span id="cn"></span>`, { min: true, atk: o.atk }); if (o.cancel) $('#cc').onclick = () => { closeDlg(); o.cancel(); };
       const up = () => { layer.querySelectorAll('.pc').forEach((b, i) => { const k = sel.indexOf(r.cards[i]); b.classList.toggle('on', k >= 0); b.querySelectorAll('u,.od1').forEach(u => u.remove()); if (k >= 0 && (ord || need > 1)) b.insertAdjacentHTML('beforeend', `<u>${k + 1}</u>${ord && !k ? `<em class="od1">いちばん${bot ? '下' : '上'}</em>` : ''}`); }); layer.querySelectorAll('.ods i').forEach(e => { const x = sel[e.dataset.n - 1]; e.innerHTML = `${x ? img(x.id) : ''}<b>${e.dataset.n}</b>`; }); if (info) return; $('#ok').disabled = sel.length < (ord ? need : Math.min(r.min, ok.length)); $('#cn').textContent = ord ? `1番から順に選んでください(${sel.length}/${need})` : r.min === need ? `${need}枚選んでください(${sel.length}/${need})` : `${need}枚まで選べます(${sel.length}/${need})`; };
-      layer.querySelectorAll('.pc').forEach((b, i) => { const x = r.cards[i]; b.oncontextmenu = e => { e.preventDefault(); zoomIn(x.id); }; b.onclick = () => { if (info || !ok.includes(x)) return zoomIn(x.id); const k = sel.indexOf(x); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= need) { if (need === 1) sel.length = 0; else return; } sel.push(x); } up(); }; });
+      layer.querySelectorAll('.pc').forEach((b, i) => { const x = r.cards[i]; b.oncontextmenu = e => { e.preventDefault(); if (!$('.zoom')) zoomIn(x.id); }; hold(b, () => zoomIn(x.id)); b.onclick = () => { if (info || !ok.includes(x)) return zoomIn(x.id); const k = sel.indexOf(x); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= need) { if (need === 1) sel.length = 0; else return; } sel.push(x); } up(); }; });
       $('#ok').onclick = () => { closeDlg(); res(info ? true : sel); }; if (ord) $('#asis').onclick = () => { closeDlg(); res(r.cards); }; up();
     });
   }
-  const zoomIn = (id, u) => { const d = document.createElement('div'); d.className = 'ov zoom'; d.style.zIndex = 20; d.innerHTML = `<div>${img(id)}${u ? `<p>${stats(u)}</p>` : ''}${BF.ERRATA[id] ? `<p>エラッタ: ${esc(BF.ERRATA[id])}</p>` : ''}</div>`; d.onclick = () => d.remove(); document.body.append(d); };
+  // 長押しで拡大。指を離した時の「選ぶ」は取り消す。動かした時(スクロール)は長押しにしない
+  function hold(b, f) {
+    let t = 0, x = 0, y = 0, hit = false; const stop = () => clearTimeout(t);
+    b.addEventListener('pointerdown', e => { if (e.button) return; hit = false; x = e.clientX; y = e.clientY; stop(); t = setTimeout(() => { if (!b.isConnected) return; hit = true; if (!$('.zoom')) f(); const up = () => { eat = Date.now() + 400; removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); }, 450); });
+    b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop));
+  }
+  const zoomIn = (id, u) => { const d = document.createElement('div'); d.className = 'ov zoom'; d.style.zIndex = 20; d.innerHTML = `<div>${img(id)}${u ? `<p>${stats(u)}</p>` : ''}${BF.ERRATA[id] ? `<p>エラッタ: ${esc(BF.ERRATA[id])}</p>` : ''}<small class="zc1">画面を押すと閉じます</small></div>`; d.onclick = () => d.remove(); document.body.append(d); };
 
   // ---------- 対戦
   // 対戦は「乱数の種 + 選んだ内容の記録」で再現できる。やり直しとキャンセルは、途中までの記録で最初から再現して戻る。
   // 選択肢やカードを押した時の音。何も起きない空きマスでは鳴らさない
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!opt.se || !b || b.disabled || b.id === 'se' || (b.matches('.cell') && !b.matches('.pick,.can,.rng') && !b.querySelector('img'))) return; BF.sound.play('tap'); }, true);
-  let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const wide = () => innerWidth > 760, pcv = () => innerWidth > 1080, USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose']), snd = k => { if (USE.has(k)) BF.sound.play(k); }; // 鳴らすのは大事な場面だけ
+  let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const FT0 = window.FIT || { on: false, u: 1 }, wide = () => FT0.on || innerWidth > 760, pcv = () => FT0.on || innerWidth > 1080, USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose']), snd = k => { if (USE.has(k)) BF.sound.play(k); }; // 鳴らすのは大事な場面だけ
   const wait = ms => new Promise(r => setTimeout(r, ms)), sp = ms => wait(opt.fast ? ms * .35 : ms);
   const music = () => { if (!G) BF.bgm.pick(6); else if (G.winner !== null) BF.bgm.pick(G.winner ? 2 : 3); else if (G && G.turn) { const a = !G.P[0].life.length, b = !G.P[1].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : 0); } BF.bgm.set(opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -1602,7 +1627,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // カードが燃えて煙になる
   async function burn(els, eq) {
     let ms = 0; for (const el of els) {
-      const im = el && el.querySelector('img'); if (!im) continue; const q = box(im), h = Math.max(q.height, eq ? 96 : 130), w = h * .7156, x = Math.max(4, Math.min(innerWidth - w - 4, q.left + q.width / 2 - w / 2)), r = { left: x, top: Math.max(4, Math.min(innerHeight - h - 4, q.top + q.height / 2 - h / 2)), width: w, height: h }, d = vf.dissolve(im, r, eq ? 'blue' : 'red', opt.fast ? .5 : 1.05); ms = Math.max(ms, d ? d * 1000 : 300);
+      const im = el && el.querySelector('img'); if (!im) continue; const q = box(im), h = Math.max(q.height, (eq ? 96 : 130) * FT0.u), w = h * .7156, x = Math.max(4, Math.min(innerWidth - w - 4, q.left + q.width / 2 - w / 2)), r = { left: x, top: Math.max(4, Math.min(innerHeight - h - 4, q.top + q.height / 2 - h / 2)), width: w, height: h }, d = vf.dissolve(im, r, eq ? 'blue' : 'red', opt.fast ? .5 : 1.05); ms = Math.max(ms, d ? d * 1000 : 300);
       if (d) { vf.burst(r.left + w / 2, r.top + h / 2, eq ? 'blue' : 'red', eq ? 30 : 60, eq ? .8 : 1.2); if (!eq) vf.shake($('.board'), 1.1); } im.style.visibility = 'hidden'; const inf = el.querySelector('.inf'); if (inf) inf.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
     } await wait(ms);
   }
@@ -1671,9 +1696,9 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   const popAt = r => { const e = $('.pop'); if (e) place(e, anchor(r)); };
   // 中央に出ていた窓(ダメージの受け方、カード選び、移動確定など)も、カードのそばへ動かす
-  function near(at, n) { const e = layer.querySelector('.dlg'); if (!e || !wide()) return; e.classList.add('nr'); if (n) e.style.width = `${Math.max(400, Math.min(760, 40 + n * 150))}px`; nearBy = () => { if (e.isConnected) place(e, at()); }; nearBy(); if (window.ResizeObserver) new ResizeObserver(nearBy).observe(e); }
+  function near(at, n) { const e = layer.querySelector('.dlg'); if (!e || !wide()) return; e.classList.add('nr'); if (n) e.style.width = `${Math.max(400, Math.min(760, 40 + n * 150)) * FT0.u}px`; nearBy = () => { if (e.isConnected) place(e, at()); }; nearBy(); if (window.ResizeObserver) new ResizeObserver(nearBy).observe(e); }
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('.pop') && sel && !layer.firstChild) deselect(); });
-  function preview(id) { if (sel || cur() || (pend && pend.acts) || !wide()) return; pvId = id; pvU = null; const e = $('.pane'); if (!e) return; e.innerHTML = paneHtml(null); $('#zm').onclick = () => zoomIn(id); app.querySelectorAll('.rng,.can').forEach(c => c.classList.remove('rng', 'can', 'near', 'far', 'mag')); }
+  function preview(id) { if ($('.stp') || sel || cur() || (pend && pend.acts) || !wide()) return; pvId = id; pvU = null; const e = $('.pane'); if (!e) return; e.innerHTML = paneHtml(null); $('#zm').onclick = () => zoomIn(id); app.querySelectorAll('.rng,.can').forEach(c => c.classList.remove('rng', 'can', 'near', 'far', 'mag')); }
 
   // ---------- 最初の配置。カードを大きく見せ、初期配置効果の条件を満たすマスに印を付ける
   const INIT = { 11: ['後衛に置くと発動', '相手の手札をすべて見られます。'], 17: ['味方2体の隣で発動', '1枚ドローします。隣は縦と横だけです。'], 19: ['前衛に置くと発動', '手札をすべてデッキの下に戻し、7枚引き直せます。'] }; let pick = null;
@@ -1757,7 +1782,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   function grab(e) {
     clearTimeout(dg.t); if (!isMain() || !dg.b.isConnected || layer.firstChild) { dg = null; return; } const no = G.cantMove(dg.u); if (no) { toast(no); dg = null; return; }
     dg.on = true; dg.cells = G.steps(dg.u, G.moveRange(dg.u)); app.querySelectorAll('.cell').forEach(b => { b.classList.remove('rng', 'can', 'near', 'far', 'mag', 'sel'); if (dg.cells.some(m => m[0] === +b.dataset.g && m[1] === +b.dataset.c)) { b.classList.add('pick', 'dz'); b.querySelector('.rk').textContent = 'ここへ移動'; } }); dg.b.classList.add('lift');
-    const q = box(dg.b.querySelector('.pic')); dg.h = Math.max(96, q.height * 1.2); dg.w = dg.h * .7156; dg.im = document.createElement('img'); dg.im.src = src((dg.u.awk || dg.u.base).id); dg.im.className = 'drag'; dg.im.style.cssText = `width:${dg.w}px;height:${dg.h}px`; document.body.append(dg.im); follow(e);
+    const q = box(dg.b.querySelector('.pic')); dg.h = Math.max(96 * FT0.u, q.height * 1.2); dg.w = dg.h * .7156; dg.im = document.createElement('img'); dg.im.src = src((dg.u.awk || dg.u.base).id); dg.im.className = 'drag'; dg.im.style.cssText = `width:${dg.w}px;height:${dg.h}px`; document.body.append(dg.im); follow(e);
   }
   const letGo = () => { if (!dg) return; clearTimeout(dg.t); if (dg.im) dg.im.remove(); const on = dg.on; dg = null; if (on && G) render(); };
   document.addEventListener('pointerdown', e => {
