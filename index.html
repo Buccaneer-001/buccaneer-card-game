@@ -269,6 +269,7 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
   // エラッタで文章が変わったカード(画像は修正前の文章)
   const ERRATA = {
     73: '自分のライフを全て見て、1枚を選び手札に加えたならば、デッキの上1枚を伏せたままライフに置く。ライフ0枚の時は使用できない。',
+    33: '単独では使用できない。他のカードの「手札を1枚捨てる」で墓地に捨てたとき、デッキから1枚ドローする。',
     68: '使用条件は、自分のフィールドのキャラの属性が3種類「以上」のとき。',
     12: '攻撃力-3は「自ターン終了時まで」。',
     100: '手札に加えられるのは1枚まで。残りは任意の順番でデッキの下に置く。',
@@ -670,6 +671,7 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
     };
     // ---- アイテム・伝説の使用可否
     const cantPlay = (p, x) => {
+      if (x.id === 33) return '単独では使えません。他のカードの効果で手札から捨てると、1枚ドローします';
       const q = G.P[p], k = card(x), T = G.turn, foe = G.P[1 - p];
       if (k.counter) return '相手の攻撃宣言後にのみ使えます'; if (k.kind !== 'item' && k.kind !== 'legend') return '使用するカードではありません';
       if (k.kind === 'legend' && nul(p)) return '「白夜の箱」で伝説カードが無効です'; if (k.once && q.once[x.id] === T) return '1ターンに1枚だけ使えます';
@@ -707,7 +709,7 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
       30: async p => { await discard(1 - p, await pick(1 - p, { why: 'discard', title: 'リスの仕業: 捨てる手札を1枚選んでください', cards: G.P[1 - p].hand.slice() })); await draw(p); await draw(1 - p); },
       31: async p => { shuffle(G.P[p].deck); await draw(p); },
       32: async p => { for (const [w, n] of [[p, 1], [1 - p, 2]]) { const q = G.P[w], s = await pick(w, { why: 'discard', title: `デッキの下に置く手札を${Math.min(n, q.hand.length)}枚選んでください`, cards: q.hand.slice(), max: n }); for (const x of s) q.deck.push(take(q.hand, x)); } say('お互いに手札をデッキの下に置いた', p); await draw(p, 2); await draw(1 - p, 2); },
-      33: async () => {}, 34: p => look(p, 5, x => card(x).kind === 'legend', 1, '手札に加える伝説カード(デッキの上5枚)'),
+      34: p => look(p, 5, x => card(x).kind === 'legend', 1, '手札に加える伝説カード(デッキの上5枚)'),
       35: p => look(p, 7, x => card(x).kind === 'equip', 1, '手札に加える装備カード(デッキの上7枚)'), 36: p => look(p, 7, x => card(x).kind === 'item', 1, '手札に加えるアイテムカード(デッキの上7枚)'),
       37: async p => { const q = G.P[p], cs = q.deck.splice(0, 5); await reveal(p, 'デッキの上のカード', cs); const to = await opt(p, 'topbot', 'どこに置きますか', [['top', 'デッキの上'], ['bot', 'デッキの下']]), s = await order(p, cs, to); if (to === 'top') q.deck.unshift(...s); else q.deck.push(...s); },
       38: async p => { const q = G.P[p]; for (const x of await pick(p, { why: 'recycle', title: 'デッキに戻すカードを2枚', cards: q.grave.filter(y => ['item', 'equip'].includes(card(y).kind) && y.id !== 38), max: 2 })) q.deck.push(take(q.grave, x)); shuffle(q.deck); },
