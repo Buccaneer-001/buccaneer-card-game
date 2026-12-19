@@ -282,6 +282,9 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
 .log .row{display:grid;grid-template-columns:1fr 1fr}
 .log .row button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .log .row button{padding-left:2px;padding-right:2px;letter-spacing:-.02em}
+/* 装備のアイコンが付く選択肢は、アイコンとカードを左に固定し、装備名だけを右へ伸ばす */
+.acts .opts button:has(>.aic){justify-content:flex-start;text-align:left}
+.acts .opts button:has(>.aic)>span{flex:1;min-width:0;text-align:left}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
