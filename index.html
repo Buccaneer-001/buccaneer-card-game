@@ -303,6 +303,19 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
 .acm.ok{color:#9fe0b0}
 .acu{font-size:16px;font-weight:700;color:#ffe2a0;word-break:break-all}
 #acct.in{border-color:#ffd77a;color:#ffe9b0}
+.onl .onb{width:100%;min-height:42px;margin-top:10px}
+.onk{font-size:34px;font-weight:800;letter-spacing:.18em;text-align:center;color:#ffe2a0;margin:14px 0!important;font-family:ui-monospace,Menlo,monospace}
+#onc{text-transform:uppercase;letter-spacing:.15em}
+#tmr{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#3a0d0d;border:2px solid #ff6b5a;box-shadow:0 4px 18px #000a;color:#fff;font-weight:800}
+#tmr[hidden]{display:none}
+#tmr b{font-size:18px;color:#ffd0c8;animation:tmb 1s steps(2) infinite}
+#tmr button{min-height:36px;padding:4px 12px;border-radius:6px;background:#ffd77a;color:#2a1a08;border:0;font-weight:800}
+#tmr button:disabled{opacity:.45}
+@keyframes tmb{50%{opacity:.55}}
+.acrow2{display:flex;gap:8px;margin-top:4px}
+.acrow2 input{margin-top:0!important;flex:1;min-width:0}
+.acrow2 button{flex:none;min-width:72px}
+.acu2{font-size:12px;color:#b8a888;margin-top:6px!important;word-break:break-all}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1432,7 +1445,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     await new Promise(ok => { let first = true; a.onAuthStateChanged(auth, async u => { user = u; if (u) { try { await pull(); } catch (e) { console.warn(e); } } hooks.change(u); if (first) { first = false; ok(); } }); });
   })().catch(e => { ready = null; throw e; }));
   const ref = () => F.doc(db, 'users', user.uid);
-  const parse = d => { const o = {}; for (const k of ['decks', 'opt', 'recs']) if (typeof d[k] === 'string') try { o[k] = JSON.parse(d[k]); } catch (e) { } return o; };
+  const parse = d => { const o = {}; for (const k of ['decks', 'opt', 'recs', 'nick']) if (typeof d[k] === 'string') try { o[k] = JSON.parse(d[k]); } catch (e) { } return o; };
   async function pull() { const s = await F.getDoc(ref()); hooks.pull(s.exists() ? parse(s.data()) : null, user); }
   // 変更をまとめて少し後に送る。now:すぐ送る
   function push(data, now) {
@@ -1449,7 +1462,19 @@ window.BF = window.BF || {}; BF.DECKS = [
   const out = async () => { await boot(); await push({}, true); await A.signOut(auth); };
   // 失敗の理由を日本語にする
   const why = e => ({ 'auth/invalid-credential': 'メールアドレスかパスワードが違います。', 'auth/wrong-password': 'メールアドレスかパスワードが違います。', 'auth/user-not-found': 'このメールアドレスのアカウントはありません。', 'auth/invalid-email': 'メールアドレスの形が正しくありません。', 'auth/email-already-in-use': 'このメールアドレスは登録済みです。「ログイン」を押してください。', 'auth/weak-password': 'パスワードは6文字以上にしてください。', 'auth/missing-password': 'パスワードを入れてください。', 'auth/too-many-requests': '何度も失敗したので、しばらく待ってからやり直してください。', 'auth/network-request-failed': 'インターネットにつながっていません。', 'auth/popup-closed-by-user': 'ログインの窓が閉じられました。', 'auth/cancelled-popup-request': 'ログインの窓が閉じられました。', 'auth/unauthorized-domain': 'このページの場所(ドメイン)がFirebaseで許可されていません。', 'auth/operation-not-allowed': 'このログイン方法がFirebaseで有効になっていません。' }[e && e.code] || (e && /api-key/.test(e.code || '') ? 'Firebaseの設定の値(apiKey)が正しくありません。' : '') || `ログインできませんでした(${(e && (e.code || e.message)) || '不明なエラー'})`);
-  window.BF.cloud = { on, boot, hooks, push, google, mail, signup, reset, out, why, user: () => user };
+  // ---------- 対人戦の部屋。rooms/{合言葉} に2人のデッキと乱数の種、rooms/{合言葉}/moves/{番号} に選んだ操作を置く
+  const R = c => F.doc(db, 'rooms', c), M = (c, n) => F.doc(db, 'rooms', c, 'moves', String(n).padStart(5, '0'));
+  const code = () => { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; };
+  const room = {
+    async make(d) { await boot(); for (let i = 0; i < 5; i++) { const c = code(), s = await F.getDoc(R(c)).catch(() => null); if (s && s.exists()) continue; await F.setDoc(R(c), { ...d, host: user.uid, guest: null, state: 'wait', at: F.serverTimestamp() }); return c; } throw new Error('部屋を作れませんでした'); },
+    async join(c, d) { await boot(); return F.runTransaction(db, async t => { const s = await t.get(R(c)); if (!s.exists()) throw new Error('nf'); const v = s.data(); if (v.host === user.uid) throw new Error('self'); if (v.guest && v.guest !== user.uid) throw new Error('full'); if (!v.guest) t.update(R(c), { ...d, guest: user.uid, state: 'ready' }); return { ...v, ...(v.guest ? {} : d), guest: user.uid }; }); },
+    watch(c, f) { return F.onSnapshot(R(c), s => f(s.exists() ? s.data() : null), e => console.warn(e)); },
+    moves(c, f) { return F.onSnapshot(F.collection(db, 'rooms', c, 'moves'), s => s.docChanges().forEach(x => { const v = x.doc.data(); f(v.n, JSON.parse(v.v)); }), e => console.warn(e)); },
+    put(c, n, v) { return F.setDoc(M(c, n), { n, v: JSON.stringify(v === undefined ? null : v), by: user.uid }); },
+    set(c, p) { return F.updateDoc(R(c), p); },
+    async drop(c) { try { await F.deleteDoc(R(c)); } catch (e) { } }
+  };
+  window.BF.cloud = { on, boot, hooks, push, google, mail, signup, reset, out, why, room, user: () => user };
 })();
 </script><script>// 画面。ルール処理(engine.js)からの要求をPromiseで受けて、操作の結果を返す。
 (function () {
@@ -1458,7 +1483,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   const src = k => (BF.IMG && BF.IMG[k]) || `img/${k}.${/gem|logo/.test(k) ? 'webp' : 'jpg'}`; document.documentElement.style.setProperty('--back', `url(${src('back')})`); document.documentElement.style.setProperty('--mat', `url(${src('title-p')})`); document.documentElement.style.setProperty('--matm', `url(${src('title-m')})`);
   const img = id => `<img src="${src(id)}" alt="${esc(BF.full(id))}" draggable="false">`;
   const mem = {}; const load = (k, d) => { try { const v = localStorage.getItem('bf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return k in mem ? mem[k] : d; } };
-  const save = (k, v, quiet) => { mem[k] = v; if (!quiet && ['decks', 'opt', 'recs'].includes(k) && BF.cloud && BF.cloud.user()) BF.cloud.push({ [k]: v }); try { localStorage.setItem('bf.' + k, JSON.stringify(v)); } catch (e) { toast('このブラウザでは保存できません。閉じるとデッキが消えます'); } };
+  const save = (k, v, quiet) => { mem[k] = v; if (!quiet && ['decks', 'opt', 'recs', 'nick'].includes(k) && BF.cloud && BF.cloud.user()) BF.cloud.push({ [k]: v }); try { localStorage.setItem('bf.' + k, JSON.stringify(v)); } catch (e) { toast('このブラウザでは保存できません。閉じるとデッキが消えます'); } };
   let tt; const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
   const SAMPLE = { id: 'sample', name: 'フィジカルネクロフェルロ', leader: 7, base: [7, 3, 11, 15, 19], cards: [[4, 1], [8, 2], [12, 1], [16, 1], [20, 1], [29, 4], [32, 4], [33, 4], [44, 4], [53, 4], [57, 2], [58, 3], [59, 3], [60, 4], [61, 2], [62, 4], [63, 2], [65, 2], [69, 4], [72, 2], [78, 3], [80, 3], [93, 2], [101, 3]] };
   const SAMPLE2 = { id: 'sample2', name: 'フィジカルキャプネクロ', leader: 1, base: [1, 3, 7, 13, 15], cards: [[2, 1], [4, 1], [8, 1], [14, 1], [16, 1], [29, 4], [32, 4], [33, 4], [44, 4], [53, 4], [57, 2], [58, 3], [59, 2], [60, 4], [61, 2], [62, 3], [63, 2], [65, 2], [69, 4], [72, 2], [79, 2], [80, 3], [85, 2], [94, 2], [100, 2], [101, 3]] };
@@ -1477,13 +1502,14 @@ window.BF = window.BF || {}; BF.DECKS = [
   const sndOn = () => { const ab = $('#acct'); if (ab) ab.onclick = account; sndOn2(); };
   const sndOn2 = () => ['bgm', 'se'].forEach(k => { const b = $('#' + k); if (b) b.onclick = () => { const n = (lvl(k) + 1) % 4; opt[k] = n > 0; if (n) opt[k + 'v'] = n; save('opt', opt); vols(); if (k === 'se') { BF.sound.on(opt.se); if (opt.se) BF.sound.play('tap'); } else music(); b.setAttribute('aria-pressed', opt[k]); b.textContent = `${k === 'se' ? 'SE' : 'BGM'}: ${VN[n]}`; }; }); vols();
   // ---------- アカウント。ログインすると、デッキ・設定・対戦の記録をサーバーに保存し、ほかの端末と同じデータで遊べる(js/cloud.js)
-  const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? 'アカウント' : 'ログイン'}</button>` : '';
-  const acctLabel = () => { const b = $('#acct'); if (b) { b.textContent = CL.user() ? 'アカウント' : 'ログイン'; b.classList.toggle('in', !!CL.user()); } };
-  const local = () => ({ decks, opt, recs: load('recs', []) });
+  const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? esc(load('nick', '') || 'アカウント') : 'ログイン'}</button>` : '';
+  const acctLabel = () => { const b = $('#acct'); if (b) { b.textContent = CL.user() ? load('nick', '') || 'アカウント' : 'ログイン'; b.classList.toggle('in', !!CL.user()); } };
+  const local = () => ({ decks, opt, recs: load('recs', []), nick: load('nick', '') });
   // サーバーの中身をこの端末に入れる。対戦の記録は両方を合わせる
   function applyCloud(d) {
     if (Array.isArray(d.decks) && d.decks.length) { decks = d.decks; save('decks', decks, true); }
     if (d.opt && typeof d.opt === 'object') { Object.assign(opt, d.opt); save('opt', opt, true); vols(); }
+    if (typeof d.nick === 'string' && d.nick) { save('nick', d.nick, true); acctLabel(); }
     if (Array.isArray(d.recs)) { const m = new Map(); for (const x of load('recs', []).concat(d.recs)) m.set(x.at, x); const L = [...m.values()].sort((a, b) => b.at - a.at).slice(0, 300); save('recs', L, true); if (L.length !== d.recs.length) CL.push({ recs: L }); }
     if (!decks.some(x => x.id === opt.my)) opt.my = decks[0] && decks[0].id; if ($('.prep') && !layer.firstChild) home();
   }
@@ -1491,14 +1517,15 @@ window.BF = window.BF || {}; BF.DECKS = [
     const was = load('cloud', null); if (!d || !d.decks) { save('cloud', u.uid, true); return CL.push(local(), true); }
     if (was === u.uid) return applyCloud(d);
     const k = await choose('どちらのデータを使いますか', [['acc', 'アカウントのデータを使う'], ['here', 'この端末のデータを使う']], `アカウントには、デッキ${d.decks.length}個と対戦の記録${(d.recs || []).length}件が保存されています。「この端末のデータを使う」を選ぶと、アカウントのデッキと設定はこの端末の内容で上書きされます(対戦の記録は合わせます)。`);
-    save('cloud', u.uid, true); if (k === 'here') { const r = d.recs; await CL.push({ decks, opt }, true); applyCloud({ recs: r || [] }); } else applyCloud(d);
+    save('cloud', u.uid, true); if (k === 'here') { const r = d.recs; await CL.push({ decks, opt, nick: load('nick', '') }, true); applyCloud({ recs: r || [] }); } else applyCloud(d);
   }
   if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.change = u => { acctLabel(); if (!u) save('cloud', null, true); if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
   function account() {
     const u = CL.user(), busy = v => layer.querySelectorAll('.acw button,.acw input').forEach(b => b.disabled = v), msg = (s, ok) => { const e = $('#acm'); if (e) { e.textContent = s; e.className = ok ? 'acm ok' : 'acm'; } };
     if (u) {
-      dlg('アカウント', `<div id="acw" class="acw"><p class="acu">${esc(u.email || u.displayName || 'ログイン中')}</p><p>デッキ・設定・対戦の記録は、このアカウントに保存されています。ほかの端末でも同じアカウントでログインすると、同じデータで遊べます。</p><p id="acm" class="acm"></p></div>`, '<button class="pri" id="acx">閉じる</button><button id="aco">ログアウト</button>');
+      dlg('アカウント', `<div id="acw" class="acw"><label>ハンドルネーム(12文字まで。オンライン対戦の相手に見えます。空のときは「Unknown」)<span class="acrow2"><input id="acnk" maxlength="12" value="${esc(load('nick', ''))}" placeholder="Unknown"><button id="acns">保存</button></span></label><p class="acu2">ログイン中: ${esc(u.email || u.displayName || '')}</p><p>デッキ・設定・対戦の記録・ハンドルネームは、このアカウントに保存されています。ほかの端末でも同じアカウントでログインすると、同じデータで遊べます。</p><p id="acm" class="acm" role="status"></p></div>`, '<button class="pri" id="acx">閉じる</button><button id="aco">ログアウト</button>');
       layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg;
+      const nk = () => { const v = $('#acnk').value.trim().slice(0, 12); save('nick', v); acctLabel(); msg(v ? '保存しました。' : '空にしました。相手には「Unknown」と表示されます。', true); }; $('#acns').onclick = nk; $('#acnk').onkeydown = e => { if (e.key === 'Enter') nk(); };
       $('#aco').onclick = async () => { busy(true); try { await CL.out(); closeDlg(); toast('ログアウトしました。この端末のデータはそのまま残ります'); } catch (e) { busy(false); msg(CL.why(e)); } };
       return;
     }
@@ -1512,6 +1539,52 @@ window.BF = window.BF || {}; BF.DECKS = [
     $('#acup').onclick = need(() => CL.signup(em(), pw()));
     $('#acrs').onclick = () => em() ? run(() => CL.reset(em()), 'パスワードを決め直すメールを送りました。メールのリンクから新しいパスワードを決めてください。') : msg('先にメールアドレスを入れてください。');
     $('#acpw').onkeydown = e => { if (e.key === 'Enter') $('#acin').click(); };
+  }
+  // ---------- 対人戦(合言葉の部屋)。両方の端末で同じルール処理を動かし、選んだ操作だけを送り合う(js/cloud.js の room)
+  const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  function mkNet(code, seat, foe) {
+    const got = new Map(), wt = new Map(), q = new Map(); let un = [];
+    const N = { code, seat, foe, over: false,
+      take(n, v) { got.set(n, v); const f = wt.get(n); if (f) { wt.delete(n); f(v); } },
+      async wait(r, n) { if (r.t === 'info') return true; N.mine = false; const my = run; render(); await settle(); const v = got.has(n) ? got.get(n) : await new Promise(f => wt.set(n, f)); if (my !== run) return new Promise(() => {}); return dec(v, r); },
+      send(n, v) { if (!got.has(n)) q.set(n, v); },
+      trim(len) { for (const k of [...q.keys()]) if (k >= len) q.delete(k); },
+      flush() { const L = [...q].sort((a, b) => a[0] - b[0]); q.clear(); for (const [n, v] of L) CL.room.put(code, n, v).catch(e => { console.warn(e); toast('通信に失敗しました。インターネットを確かめてください'); }); },
+      stop() { un.forEach(f => f()); un = []; }
+    };
+    un.push(CL.room.moves(code, (n, v) => N.take(n, v)));
+    un.push(CL.room.watch(code, d => { if (!d || NET !== N) return; const k = 'ext' + (1 - seat); if (d[k] && d[k] !== N.fx) { N.fx = d[k]; toast(`${N.foe}は長考中です(延長 残り${2 - d[k]}回)`); } if (d.quit !== undefined && d.quit !== null && d.quit !== seat && !N.over) foeQuit(); }));
+    return N;
+  }
+  function foeQuit() { if (!G || G.winner !== null) return; run++; G.winner = ME; G.why = `${FOE()}が対戦をやめました`; record(); forget(); music(); over(); }
+  async function netResume(g) {
+    try { await CL.boot(); if (!CL.user()) throw new Error('login'); const n = g.match.net; NET = mkNet(n.code, n.seat, n.foe); ME = n.seat; OP = 1 - ME; match = g.match; undo = { turn: 0, n: 0 }; boot(g.hist, true, g); toast('対人戦の続きから再開しました'); }
+    catch (e) { console.warn(e); NET = null; ME = 0; OP = 1; forget(); title(); }
+  }
+  function netBegin(rm, seat, code) {
+    closeDlg(); const foe = (seat ? rm.hostName : rm.guestName) || 'Unknown'; if (NET) NET.stop();
+    NET = mkNet(code, seat, foe); ME = seat; OP = 1 - seat;
+    match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '対人戦', net: { code, seat, foe } };
+    scrollTo(0, 0); BF.sound.on(opt.se); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music();
+  }
+  async function online() {
+    if (!CL.on) return toast('このページでは対人戦を使えません。公開版のページを開いてください');
+    if (!CL.user()) { try { await CL.boot(); } catch (e) { } if (!CL.user()) { toast('対人戦にはログインが必要です'); return account(); } }
+    const d = decks.find(x => x.id === opt.my); if (!d || BF.checkDeck(d).length) return toast('先に、使えるデッキを選んでください');
+    const nick = load('nick', '');
+    dlg('オンライン対戦', `<div id="acw" class="acw onl"><p>友達と合言葉で対戦します。<br>あなたのデッキ: <b>${esc(d.name)}</b></p><label>あなたの名前(相手に見えます)<input id="onn" maxlength="12" value="${esc(nick)}" placeholder="Unknown"></label><button id="onm" class="pri onb">部屋を作る</button><div class="acor"><span>または、相手の合言葉で入る</span></div><label>合言葉(6文字)<input id="onc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="onj" class="onb">部屋に入る</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="onx">閉じる</button>');
+    layer.querySelector('.dlg').classList.add('acd'); let stop = null, made = null; const msg = (s, ok) => { const e = $('#acm'); if (e) { e.textContent = s; e.className = ok ? 'acm ok' : 'acm'; } }, busy = v => layer.querySelectorAll('.onl button,.onl input').forEach(b => b.disabled = v);
+    const name = () => { const v = $('#onn').value.trim().slice(0, 12); save('nick', v); return v || 'Unknown'; };
+    $('#onx').onclick = () => { if (stop) stop(); if (made) CL.room.drop(made); closeDlg(); };
+    $('#onm').onclick = async () => { busy(true); msg('部屋を作っています…', true); try {
+      const nm = name(), dj = JSON.stringify(d), salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); made = await CL.room.make({ hostName: nm, hostHash: await sha(salt + dj), seed: Math.floor(Math.random() * 2 ** 31) }); // 相手が自分のデッキを決めるまで、デッキの中身は置かない(ハッシュだけ)
+      layer.querySelector('.onl').innerHTML = `<p>相手にこの合言葉を伝えてください。相手が入ると対戦が始まります。</p><p class="onk">${made}</p><p class="acm ok">相手を待っています…</p>`;
+      stop = CL.room.watch(made, async rm => { if (rm && rm.guest && rm.guestDeck && stop) { stop(); stop = null; const c = made; made = null; await CL.room.set(c, { hostDeck: dj, hostSalt: salt, state: 'play' }); netBegin({ ...rm, hostDeck: dj }, 0, c); } });
+    } catch (e) { console.warn(e); busy(false); msg('部屋を作れませんでした。' + (e.code === 'permission-denied' ? 'Firebaseのルールに部屋の設定がまだありません。' : 'インターネットを確かめてください。')); } };
+    $('#onj').onclick = async () => { const c = $('#onc').value.trim().toUpperCase(); if (c.length !== 6) return msg('合言葉は6文字です。'); busy(true); msg('部屋に入っています…', true); try {
+      await CL.room.join(c, { guestName: name(), guestDeck: JSON.stringify(d) }); msg('相手の準備を待っています…', true);
+      stop = CL.room.watch(c, async rm => { if (!rm || !rm.hostDeck || !stop) return; stop(); stop = null; if (await sha(rm.hostSalt + rm.hostDeck) !== rm.hostHash) { busy(false); return msg('相手のデッキが部屋を作った時と違うため、対戦を始められませんでした。'); } netBegin(rm, 1, c); });
+    } catch (e) { console.warn(e); busy(false); msg({ nf: 'その合言葉の部屋はありません。', self: '自分で作った部屋には入れません。', full: 'その部屋は、もう対戦が始まっています。' }[e.message] || (e.code === 'permission-denied' ? 'Firebaseのルールに部屋の設定がまだありません。' : '部屋に入れませんでした。インターネットを確かめてください。')); } };
   }
   const ABOUT = ['現在開発中のアプリなので日々アップデートしていきます。', 'このカードゲームは実物のカードを購入することができます。', '※カードのデザインにはAIは使用しておらず、全て実物をカメラで撮影した写真を使用しています。'];
   function title() {
@@ -1530,14 +1603,14 @@ window.BF = window.BF || {}; BF.DECKS = [
     const D = k => decks.find(d => d.id === opt[k]), seg = (k, t, o) => `<div class="pset" role="group" aria-label="${t}"><span>${t}</span><div class="pseg">${o.map(([v, l]) => `<button data-set="${k}" data-val="${v}" aria-pressed="${String(opt[k]) === String(v)}">${l}</button>`).join('')}</div></div>`;
     const side = (k, t) => { const d = D(k); return `<div class="pside ${k}"><button class="pcard" data-pick="${k}" aria-label="${t}のデッキを変える">${d ? img(d.leader) : `<img src="${src('back')}" alt="">`}</button><small>${t}</small><b>${d ? esc(d.name) : 'デッキがありません'}</b><button class="pch2" data-pick="${k}">デッキを変える</button></div>`; };
     app.innerHTML = `<main class="prep"><div class="pbg" aria-hidden="true"></div><div class="pfr" aria-hidden="true">${['tl', 'tr', 'bl', 'br'].map(k => ORN.replace('%', k)).join('')}</div><div class="pnav"><button id="tb" class="txt">‹ タイトルに戻る</button><div class="tsnd">${acctBtn()}<button id="recs" class="tbgm">対戦の記録</button>${sndBtns()}</div></div><h1>対戦の準備</h1><div class="prule"></div>
-<section class="pduel" aria-label="対戦するデッキ">${side('my', 'あなた')}<div class="pmid"><img class="pgem" src="${src('title-gem')}" alt=""><button class="pgo" id="go" ${ok.length ? '' : 'disabled'}>対戦を始める</button><div class="pgo2s"><button class="pgo2" id="rnd" ${ok.length ? '' : 'disabled'}>ランダム対戦<small>CPUのデッキをランダムに選んで開始</small></button><button class="pgo2" id="mir" ${ok.some(d => d.id === opt.my) ? '' : 'disabled'}>ミラーデッキ対戦<small>CPUもあなたと同じデッキで開始</small></button></div></div>${side('cpu', 'CPU')}</section>
+<section class="pduel" aria-label="対戦するデッキ">${side('my', 'あなた')}<div class="pmid"><img class="pgem" src="${src('title-gem')}" alt=""><button class="pgo" id="go" ${ok.length ? '' : 'disabled'}>対戦を始める</button><div class="pgo2s"><button class="pgo2" id="rnd" ${ok.length ? '' : 'disabled'}>ランダム対戦<small>CPUのデッキをランダムに選んで開始</small></button><button class="pgo2" id="onl">オンライン対戦<small>友達と合言葉で対戦</small></button><button class="pgo2" id="mir" ${ok.some(d => d.id === opt.my) ? '' : 'disabled'}>ミラーデッキ対戦<small>CPUもあなたと同じデッキで開始</small></button></div></div>${side('cpu', 'CPU')}</section>
 <section class="psets" aria-label="対戦の設定">${seg('level', 'CPUの難易度', [['normal', 'ノーマル'], ['hard', 'ハード']])}${seg('first', '先攻', [['r', 'サイコロ'], ['0', 'あなた'], ['1', 'CPU']])}${seg('show', '使ったカード', [['tap', 'タップで消す'], ['quick', '瞬間表示']])}${seg('open', 'CPUの手札', [[false, '隠す'], [true, '見せる']])}${seg('undo', '「1つ戻す」の回数', [[0, 'なし'], [1, '1回'], [2, '2回']])}</section>
 <section class="pdecks"><div class="pdh"><h2>デッキ</h2><div class="pdb2"><a id="build" class="pdbl" href="https://deck.buccaneer-fantasy.com/" target="_blank" rel="noopener">デッキを構築する<small>別のタブで開きます</small></a><button id="pickimg">＋ 画像からデッキを登録</button></div><input type="file" accept="image/*" id="file" hidden></div><p class="pnote">デッキ構築アプリの「画像を共有」で作った画像を選ぶと、カードと枚数を読み取ります。<button id="howto" class="lnk">登録のやり方を見る</button></p>
 <div class="pgrid">${decks.map((d, i) => `<button class="pdk ${d.id === opt.my ? 'pme' : ''} ${d.id === opt.cpu ? 'pcp' : ''}" data-dk1="${i}"><span class="pim">${img(d.leader || d.base[0] || 1)}${d.id === opt.my || d.id === opt.cpu ? `<i>${[d.id === opt.my && 'あなた', d.id === opt.cpu && 'CPU'].filter(Boolean).join('・')}</i>` : ''}${BF.checkDeck(d).length ? '<i class="ng">使えません</i>' : ''}</span><span class="pnm">${esc(d.name)}</span></button>`).join('')}</div></section></main>`;
     const keep = (k, v) => { opt[k] = v; save('opt', opt); const y = scrollY; home(); scrollTo(0, y); };
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.val; if (k === 'level' && v === 'hard' && opt.level !== 'hard') { opt.show = 'quick'; opt.open = false; } keep(k, k === 'open' ? v === 'true' : k === 'undo' ? +v : v); const e = $(`[data-set="${k}"][data-val="${v}"]`); if (e) e.focus({ preventScroll: true }); });
     app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pickDeck(b.dataset.pick, ok, keep));
-    sndOn(); $('#tb').onclick = title; $('#go').onclick = () => { scrollTo(0, 0); BF.sound.on(opt.se); start(); }; $('#rnd').onclick = () => { const L = ok.filter(d => d.id !== opt.my), d = (L.length ? L : ok)[Math.floor(Math.random() * (L.length || ok.length))]; scrollTo(0, 0); BF.sound.on(opt.se); start(d, 'ランダム'); }; $('#mir').onclick = () => { scrollTo(0, 0); BF.sound.on(opt.se); start(D('my'), 'ミラー'); }; $('#howto').onclick = howto; $('#recs').onclick = records; $('#pickimg').onclick = () => $('#file').click(); $('#file').onchange = e => e.target.files[0] && importImg(e.target.files[0]);
+    sndOn(); $('#tb').onclick = title; $('#go').onclick = () => { scrollTo(0, 0); BF.sound.on(opt.se); start(); }; $('#rnd').onclick = () => { const L = ok.filter(d => d.id !== opt.my), d = (L.length ? L : ok)[Math.floor(Math.random() * (L.length || ok.length))]; scrollTo(0, 0); BF.sound.on(opt.se); start(d, 'ランダム'); }; $('#mir').onclick = () => { scrollTo(0, 0); BF.sound.on(opt.se); start(D('my'), 'ミラー'); }; $('#onl').onclick = online; $('#howto').onclick = howto; $('#recs').onclick = records; $('#pickimg').onclick = () => $('#file').click(); $('#file').onchange = e => e.target.files[0] && importImg(e.target.files[0]);
     const z = $('.pdecks'); z.ondragover = e => { e.preventDefault(); z.classList.add('over'); }; z.ondragleave = () => z.classList.remove('over'); z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); e.dataTransfer.files[0] && importImg(e.dataTransfer.files[0]); };
     app.querySelectorAll('[data-dk1]').forEach(b => b.onclick = async () => {
       const i = +b.dataset.dk1, d = decks[i], bad = BF.checkDeck(d).length; const r = await choose(d.name, (bad ? [] : [['my', '自分のデッキにする'], ['cpu', 'CPUのデッキにする']]).concat([['ed', '見る・直す'], ['del', '消す'], ['no', '閉じる']]), deckSum(d, bad), { html: true });
@@ -1561,7 +1634,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     dlg('対戦の記録', L.length ? `<p class="rsum">${L.length}戦 ${w}勝 ${L.length - w}敗</p><ul class="recs">${L.map(x => `<li class="${x.win ? 'w' : 'l'}"><b class="rr">${x.win ? '勝利' : '敗北'}</b><div><p class="rd"><span>あなた</span>${esc(x.my)}</p><p class="rd"><span>CPU</span>${esc(x.cpu)}</p><p class="rm">${dt(x.at)} / ${x.turn}ターン / ${hm(x.ms)} / ${LV[x.lv] || ''}${x.how ? ` / ${esc(x.how)}` : ''}</p></div></li>`).join('')}</ul>` : '<p>まだ記録がありません。対戦が終わると、ここに記録します。</p>', `<button class="pri" id="rcx">閉じる</button>${L.length ? '<button id="rcd">記録を消す</button>' : ''}`);
     layer.querySelector('.dlg').classList.add('rcw'); $('#rcx').onclick = closeDlg; const d = $('#rcd'); if (d) d.onclick = async () => { if (await choose('記録を消しますか', [['yes', 'すべて消す'], ['no', 'やめる']], '消すと元に戻せません。') === 'yes') { save('recs', []); } records(); };
   }
-  const record = () => { if (!match || match.rec || G.winner === null) return; match.rec = 1; tick(); const L = load('recs', []); L.unshift({ at: Date.now(), my: match.decks[0].name, cpu: match.decks[1].name, win: G.winner === 0, turn: G.turn, ms: match.ms || 0, lv: match.lv, how: match.how }); save('recs', L.slice(0, 300)); keep(); };
+  const record = () => { if (NET) { NET.over = true; NET.flush(); } if (!match || match.rec || G.winner === null) return; match.rec = 1; tick(); const L = load('recs', []); L.unshift({ at: Date.now(), my: match.decks[ME].name, cpu: match.decks[OP].name, win: G.winner === ME, turn: G.turn, ms: match.ms || 0, lv: match.lv, how: match.how }); save('recs', L.slice(0, 300)); keep(); };
   // 準備ページの四隅の金の飾り
   const ORN = '<svg class="orn %" viewBox="0 0 90 90" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.4" d="M4 88V34C4 16 16 4 34 4H88"/><path stroke-width="1.1" d="M11 88V40C11 22 22 11 40 11H88"/><path stroke-width="2" d="M11 40c14 2 22-6 20-15-2-7-11-6-11 0 0 4 5 5 7 2M40 11c2 14-6 22-15 20M31 25c10 10 24 8 27-1 2-7-6-11-10-6-2 4 2 7 5 5M25 31c10 10 8 24-1 27-7 2-11-6-6-10 4-2 7 2 5 5M58 24c7 2 13-1 17-7M24 58c2 7-1 13-7 17"/></svg>';
   function pickDeck(k, ok, keep) { // 絵を見ながらデッキを選ぶ
@@ -1624,9 +1697,10 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // 対戦は「乱数の種 + 選んだ内容の記録」で再現できる。やり直しとキャンセルは、途中までの記録で最初から再現して戻る。
   // 選択肢やカードを押した時の音。何も起きない空きマスでは鳴らさない
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!opt.se || !b || b.disabled || b.id === 'se' || (b.matches('.cell') && !b.matches('.pick,.can,.rng') && !b.querySelector('img'))) return; BF.sound.play('tap'); }, true);
+  let ME = 0, OP = 1, NET = null; const FOE = () => NET ? NET.foe || '相手' : 'CPU'; // 対人戦(NET)では自分の席が1のこともある
   let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const FT0 = window.FIT || { on: false, u: 1 }, wide = () => FT0.on || innerWidth > 760, pcv = () => FT0.on || innerWidth > 1080, USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose']), snd = k => { if (USE.has(k)) BF.sound.play(k); }; // 鳴らすのは大事な場面だけ
   const wait = ms => new Promise(r => setTimeout(r, ms)), sp = ms => wait(opt.fast ? ms * .35 : ms);
-  const music = () => { if (!G) BF.bgm.pick(6); else if (G.winner !== null) BF.bgm.pick(G.winner ? 2 : 3); else if (G && G.turn) { const a = !G.P[0].life.length, b = !G.P[1].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : 0); } BF.bgm.set(opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
+  const music = () => { if (!G) BF.bgm.pick(6); else if (G.winner !== null) BF.bgm.pick(G.winner !== ME ? 2 : 3); else if (G && G.turn) { const a = !G.P[ME].life.length, b = !G.P[OP].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : 0); } BF.bgm.set(opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const enc = (v, r) => {
     if (v === null || v === undefined) return null; if (r.t === 'cards' || r.t === 'order') return v.map(x => x.uid); if (r.t === 'unit') return v.uid; if (r.t === 'counter') return r.list.indexOf(v); if (r.t !== 'main') return v;
@@ -1643,28 +1717,29 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   let tk = 0; const tick = () => { const n = Date.now(); if (match) match.ms = (match.ms || 0) + Math.max(0, Math.min(n - (tk || n), 300000)); tk = n; }; const keep = () => { tick(); try { localStorage.setItem('bf.game', JSON.stringify({ ver: VER, match, hist, undo, snap })); } catch (e) { } }, forget = () => { try { localStorage.removeItem('bf.game'); } catch (e) { } };
   function fromSnap(g) { match = { ...g.match, seed: Math.floor(Math.random() * 2 ** 31), state: g.snap || g.match.state }; undo = { turn: 0, n: 0 }; boot([], true); }
   function resume() {
-    const g = load('game', null); if (!g || !g.match || !g.hist) return false;
+    const g = load('game', null); if (!g || !g.match || !g.hist) return false; if (g.match.net) { netResume(g); return true; }
     try { if (g.ver === VER) { match = g.match; undo = g.undo || { turn: 0, n: 0 }; boot(g.hist, true, g); } else fromSnap(g); } catch (e) { console.error(e); run++; G = BF.G = null; forget(); return false; }
     addEventListener('pointerdown', () => { BF.sound.on(opt.se); music(); }, { once: true }); toast('対戦の続きから再開しました'); return true;
   }
-  function start(cd, how) { const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '' }; tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
+  function start(cd, how) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '' }; tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
   let back = null; // 直前に動かす・選んだキャラ。続く質問の間だけ選び直せる
   function boot(past, quiet, saved) {
-    tk = Date.now(); const my = ++run, replay = past.slice(), never = () => new Promise(() => {}); let mute = quiet; last = null; hist = []; mains = []; point = back = null; pend = sel = null; pvId = pvU = pick = null; closeDlg(); document.querySelectorAll('.fx,.fly').forEach(x => x.remove());
+    if (NET) NET.trim(past.length); tk = Date.now(); const my = ++run, replay = past.slice(), never = () => new Promise(() => {}); let mute = quiet; last = null; hist = []; mains = []; point = back = null; pend = sel = null; pvId = pvU = pick = null; closeDlg(); document.querySelectorAll('.fx,.fly').forEach(x => x.remove());
     const tick = () => new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); });
-    const ai = BF.makeSmartAI({ ms: () => THINK[opt.level] || THINK.normal, pause: tick, alive: () => my === run }), cpu = async (r, g) => { if (r.t === 'info') return true; render(); await settle(); if (my !== run) return never(); return ai(r, g); };
+    const ai = BF.makeSmartAI({ ms: () => NET ? 300 : THINK[opt.level] || THINK.normal, pause: tick, alive: () => my === run }), cpu = async (r, g) => { if (r.t === 'info') return true; render(); await settle(); if (my !== run) return never(); return ai(r, g); };
     // 隠れた情報(引いたカードや相手の手札など)を見た後は、キャンセルで戻れない
-    const hidden = r => r.p === 1 || r.t === 'info' || r.show || (r.cards && r.cards.some(x => [G.P[0].deck, G.P[0].life, G.P[1].hand].some(a => a.includes(x))));
+    const hidden = r => r.p === OP || r.t === 'info' || r.show || (r.cards && r.cards.some(x => [G.P[ME].deck, G.P[ME].life, G.P[OP].hand].some(a => a.includes(x))));
     const ctl = async (r, g) => {
       if (my !== run) return never();
-      if (r.p === 0 && (r.t === 'main' || r.t === 'counter' || (r.why === 'setup' && !r.put.length))) point = { len: hist.length, clean: true }; else if (point && (hidden(r) || (!G.turn && r.why !== 'setup'))) point.clean = false; // 相手のキャラが表になった後は、配置をやり直せない
-      if (r.p === 0 && r.why === 'mulligan') pvId = 19;
-      if (r.why === 'shift' && r.p === 0 && r.list.length === r.all.length) shiftAt = hist.length; if (r.p === 0 && r.t === 'unit') back = { len: hist.length, units: r.units }; else if (r.p || r.t === 'main') back = null;
-      if (r.t === 'main') snap = shot(); if (r.p === 0 && r.t === 'main') mains.push({ turn: G.turn, len: hist.length }); let v;
-      if (replay.length) v = dec(replay.shift(), r); else { mute = false; saved = null; keep(); v = await (r.p ? cpu(r, g) : human(r)); if (my !== run) return never(); }
+      if (r.p === ME && (r.t === 'main' || r.t === 'counter' || (r.why === 'setup' && !r.put.length))) point = { len: hist.length, clean: true }; else if (point && (hidden(r) || (!G.turn && r.why !== 'setup'))) point.clean = false; // 相手のキャラが表になった後は、配置をやり直せない
+      if (r.p === ME && r.why === 'mulligan') pvId = 19;
+      if (r.why === 'shift' && r.p === ME && r.list.length === r.all.length) shiftAt = hist.length; if (r.p === ME && r.t === 'unit') back = { len: hist.length, units: r.units }; else if (r.p !== ME || r.t === 'main') back = null;
+      if (r.t === 'main') snap = shot(); if (r.p === ME && r.t === 'main') mains.push({ turn: G.turn, len: hist.length }); let v;
+      if (NET && !replay.length && (r.p !== ME || (point && point.len === hist.length))) NET.flush(); // 対人戦: キャンセルで戻れる所まで来たら、ためた操作を相手に送る
+      if (replay.length) { const e = replay.shift(); v = dec(e, r); if (NET && r.p === ME && r.t !== 'info') NET.send(hist.length, e); } else { mute = false; saved = null; keep(); autoA = r2 => ai(r2, g); v = await (r.p === ME ? (BF.autoMe ? cpu(r, g) : NET ? timed(r) : human(r)) : NET ? NET.wait(r, hist.length) : cpu(r, g)); if (my !== run) return never(); if (NET && r.p === ME && r.t !== 'info') NET.send(hist.length, enc(v, r)); if (my !== run) return never(); }
       hist.push(enc(v, r)); if (!replay.length) keep(); return v;
     };
-    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ decks: match.decks, state: st, names: ['あなた', 'CPU'], first: match.first, random: rng(match.seed), ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; await fx(e); if (my !== run) return never(); } });
+    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ decks: match.decks, state: st, names: NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; await fx(e); if (my !== run) return never(); } });
     if (st) G.log.push(...st.log);
     G.run().then(() => { if (my === run && mute) { forget(); over(); } }).catch(e => { if (my !== run) return; console.error(e); if (saved && (saved.snap || saved.match.state)) return fromSnap(saved); forget(); choose('エラーで対戦が止まりました', [['copy', '記録をコピーする'], ['home', 'ホームに戻る']], '「記録をコピーする」で内容をスレッドに貼ってもらえれば直します。').then(async k => { if (k === 'copy') await copyLog(String(e.stack || e)); leave(); }); });
   }
@@ -1675,6 +1750,29 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const umax = () => match.undoMax === undefined ? 2 : match.undoMax, undoLeft = () => undo.turn === G.turn ? umax() - undo.n : umax(), undoTo = () => { const a = mains[mains.length - 2]; return a && a.turn === G.turn ? a : null; };
   const doUndo = () => { const to = undoTo(); if (!to || undoLeft() < 1) return; undo = { turn: G.turn, n: undo.turn === G.turn ? undo.n + 1 : 1 }; snd('undo'); boot(hist.slice(0, to.len), true); };
 
+  // ---------- 対人戦の持ち時間。1手60秒。確定した操作(メイン)と相手の後の最初の選択で60秒に戻る。残り10秒で延長ボタン(+60秒、1対戦2回)。3回続けて時間切れで負け
+  let autoA = null, tmr = null;
+  const T60 = 60000, tmEl = () => $('#tmr') || (document.body.insertAdjacentHTML('beforeend', '<div id="tmr" role="timer" hidden><b></b><button id="tmx">延長 +60秒</button></div>'), $('#tmr'));
+  const tmHide = () => { const e = $('#tmr'); if (e) e.hidden = true; };
+  function timed(r) {
+    const N = NET, fresh = r.t === 'main' || !N.mine; N.mine = true; if (fresh || !N.dl) { N.dl = Date.now() + T60; N.auto = false; } if (N.auto) return autoPick(r);
+    const h = human(r); let done = false;
+    const auto = new Promise(res => {
+      const step = () => { if (done || NET !== N) return; const left = N.dl - Date.now(), e = tmEl(); if (left <= 10000) { e.hidden = false; e.querySelector('b').textContent = `残り ${Math.max(0, Math.ceil(left / 1000))}秒`; const x = e.querySelector('#tmx'); x.textContent = `延長 +60秒(残り${2 - (N.ext || 0)}回)`; x.disabled = (N.ext || 0) >= 2; x.onclick = () => { if ((N.ext || 0) >= 2) return; N.ext = (N.ext || 0) + 1; N.dl = Math.max(N.dl, Date.now()) + T60; CL.room.set(N.code, { ['ext' + ME]: N.ext, ['extAt' + ME]: Date.now() }).catch(() => {}); tmHide(); }; } else e.hidden = true;
+        if (left <= 0) { done = true; tmHide(); res(timeUp(r)); return; } tmr = setTimeout(step, 250); };
+      step();
+    });
+    return Promise.race([h.then(v => { done = true; clearTimeout(tmr); tmHide(); N.to = 0; return v; }), auto]);
+  }
+  async function timeUp(r) {
+    const N = NET; N.to = (N.to || 0) + 1; closeDlg(); pend = sel = null; render();
+    if (N.to >= 3 && G.winner === null) { toast('3回続けて時間切れになりました'); setTimeout(() => { if (NET !== N) return; run++; G.winner = OP; G.why = '3回続けて時間切れになりました'; CL.room.set(N.code, { quit: ME }).catch(() => {}); record(); forget(); music(); over(); }); return new Promise(() => {}); }
+    toast(`時間切れです(${N.to}回目。3回続けると負けになります)`); N.auto = true; return autoPick(r);
+  }
+  function autoPick(r) {
+    if (r.t === 'info') return true; if (r.t === 'main') return { a: 'end' }; if (r.t === 'counter') return null; if (r.why === 'damage') return ['life', 'equip', 'ko'].find(k => r.opts.some(o => o.k === k)) || r.opts[0].k;
+    if (r.opt) return null; return autoA(r);
+  }
   const human = r => {
     if (r.t === 'cards' || r.t === 'order' || r.t === 'info') { render(); const v = pickCards(r, { cancel: canCancel() && cancel, atk: strip() }); near(() => anchor(r), r.cards.length); return v; }
     if (r.why === 'damage') { render(); const v = damage(r); near(() => anchor(r)); return v; }
@@ -1688,11 +1786,11 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   };
   // ダメージの受け方は画面の中央で選ぶ
   const damage = r => new Promise(res => {
-    const q = G.P[0], t = G.attack.t, n = q.life.length, D = { life: [`<img src="${src('back')}" alt="">`, 'ライフで受ける', o => `ライフ ${n}枚 → ${n - 1}枚<br>上の1枚は${/墓地/.test(o.l) ? '墓地へ' : '手札へ'}`], equip: [`${q.weapon ? img(q.weapon.id) : ''}${q.armor ? img(q.armor.id) : ''}`, '装備破壊で受ける', () => '武器と防具の<br>両方が墓地へ'], ko: [face(t), '戦闘不能で受ける', () => `${esc(G.name(t))}が<br>墓地へ`] };
+    const q = G.P[ME], t = G.attack.t, n = q.life.length, D = { life: [`<img src="${src('back')}" alt="">`, 'ライフで受ける', o => `ライフ ${n}枚 → ${n - 1}枚<br>上の1枚は${/墓地/.test(o.l) ? '墓地へ' : '手札へ'}`], equip: [`${q.weapon ? img(q.weapon.id) : ''}${q.armor ? img(q.armor.id) : ''}`, '装備破壊で受ける', () => '武器と防具の<br>両方が墓地へ'], ko: [face(t), '戦闘不能で受ける', () => `${esc(G.name(t))}が<br>墓地へ`] };
     dlg('ダメージの受け方を選んでください', `<div class="dmg">${r.opts.map(o => `<button data-k="${o.k}" class="${o.k}"><span class="im">${D[o.k][0]}</span><b>${D[o.k][1]}</b><small>${D[o.k][2](o)}</small></button>`).join('')}</div>`, '', { min: true, atk: strip() }); layer.querySelector('.dlg').classList.add('dmw'); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); });
   });
   const answer = v => { const q = pend; pend = sel = pvU = null; render(); q.res(v); };
-  const who = p => p ? 'CPU' : 'あなた', face = u => img((u.awk || u.base).id);
+  const who = p => p === ME ? 'あなた' : FOE(), face = u => img((u.awk || u.base).id);
 
   // ---------- 攻撃中の表示
   const cur = () => G.attack || (sel && sel.t && (sel.mode === 'confirm' ? { u: sel.u, t: sel.t, pre: true } : null)) || (sel && sel.aim ? { u: lastAtk, t: sel.aim, pre: true } : null); let lastAtk = null;
@@ -1709,7 +1807,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const A = cur(), B = $('.board'); if (!A || !B) return; const at = u => app.querySelector(`.cell[data-g="${u.g}"][data-c="${u.c}"]`), a = at(A.u), b = at(A.t); if (!a || !b) return;
     const m = e => [e.offsetLeft + e.offsetWidth * (wide() ? .82 : .75), e.offsetTop + e.offsetHeight / 2], [x1, y1] = m(a), [x2, y2] = m(b), L = Math.hypot(x2 - x1, y2 - y1) || 1, w = wide() ? 1.35 : 1, miss = A.done ? A.done === 'miss' : G.forecast(A).r === 'miss', up = x1 + x2 > B.offsetWidth ? 1 : -1, k = Math.min(.24, 46 / L + .06) * up * (y2 < y1 ? -1 : 1);
     const X = (x1 + x2) / 2 - (y2 - y1) * k, Y = (y1 + y2) / 2 + (x2 - x1) * k, th = Math.atan2(y2 - Y, x2 - X), hd = 24 * w, ex = x2 - Math.cos(th) * hd * .8, ey = y2 - Math.sin(th) * hd * .8, d = `M${x1} ${y1}Q${X} ${Y} ${ex} ${ey}`, line = (c, n) => `<path class="${c}" d="${d}" stroke-width="${n * w}"/>`;
-    B.insertAdjacentHTML('beforeend', `<svg class="arrow ${miss ? 'miss' : A.u.p ? 'foeA' : 'meA'}" width="${B.offsetWidth}" height="${B.offsetHeight}" aria-hidden="true">${line('edge', 17)}${line('halo', 15)}${line('beam', 8)}${line('core', 2.6)}${line('flow', 4)}<path class="tip" transform="translate(${x2} ${y2}) rotate(${th * 180 / Math.PI}) scale(${w})" d="M0 0L-27 -15L-20 0L-27 15Z"/></svg>`);
+    B.insertAdjacentHTML('beforeend', `<svg class="arrow ${miss ? 'miss' : A.u.p !== ME ? 'foeA' : 'meA'}" width="${B.offsetWidth}" height="${B.offsetHeight}" aria-hidden="true">${line('edge', 17)}${line('halo', 15)}${line('beam', 8)}${line('core', 2.6)}${line('flow', 4)}<path class="tip" transform="translate(${x2} ${y2}) rotate(${th * 180 / Math.PI}) scale(${w})" d="M0 0L-27 -15L-20 0L-27 15Z"/></svg>`);
   }
 
   // ---------- 演出
@@ -1721,26 +1819,26 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   async function fx(e) {
     if (e.t === 'declare') lastAtk = e.A.u; if (e.t === 'result' && G.attack) G.attack.done = e.r; if (e.t === 'declare' && G.attack) G.attack.done = null; if (e.t === 'turn') { sel = null; pvU = null; calmStats = true; }
     if (e.t === 'play') return showcase(e);
-    if (e.t === 'fire') { if (/反応|成功時|命中時/.test(e.tag)) snd('item'); await flash(fireHtml(e), HOLD() ? (opt.fast ? 1700 : 1350) : opt.fast ? 1100 : 850, 'clear fire', d => { const fb = d.querySelector('.fire-b'); fb.style.animation = 'none'; const q = box(fb), im = box(d.querySelector('img')); fb.style.animation = ''; const c = C[e.id].kind === 'legend' ? '闇' : e.p ? 'red' : hue(e.id); vf.flare(q.left + q.width / 2, q.top, q.width * .55, c, .8); vf.flare(q.left + q.width / 2, q.bottom, q.width * .55, c, .8); vf.rim(im, c, opt.fast ? .8 : 1.8); vf.burst(im.left + im.width / 2, im.top + im.height / 2, c, 34, .8); }, null, HOLD() && (e.p || ['item', 'legend'].includes(C[e.id].kind))); render(); return HOLD() ? settle() : undefined; }
-    render(); if (e.t === 'ng') return toast(e.s); if (e.t === 'over') { record(); forget(); music(); snd(G.winner ? 'lose' : 'win'); await finale(!G.winner); return over(); }
-    if (e.t === 'turn') { if (!e.p) snd('turn'); const T = opt.fast ? 800 : 1150; return flash(`<div class="turnb ${e.p ? 'b' : ''}" role="status" style="--T:${T}ms"><strong>${e.p ? '相手のターン' : 'あなたのターン'}</strong></div>`, opt.fast ? T / FAST : T, 'clear top', d => { const q = box(d.querySelector('.turnb')), w = Math.min(innerWidth * .62, 620), c = e.p ? 'blue' : 'gold'; vf.flare(innerWidth / 2, q.top, w, c, T / 1000 * .8); vf.flare(innerWidth / 2, q.bottom, w, c, T / 1000 * .8); }); } if (e.t === 'start') { snd('draw'); last.w.forEach((o, k) => { if (o.z === 'hand') last.w.set(k, { ...o, z: 'deck' }); }); if (match.first === undefined) await duel(); motion(); return flash(`<div class="first ${G.first ? 'b' : 'a'}" role="status"><p>あなたは</p><strong>${G.first ? '後攻' : '先攻'}</strong><p>CPUは${G.first ? '先攻' : '後攻'}です</p><p class="cpd">CPUのデッキ: ${esc(match.decks[1].name)}</p></div>`, opt.fast ? 2600 : 1800, '', d => { const q = box(d.querySelector('strong')); setTimeout(() => vf.flare(innerWidth / 2, q.bottom - 4, Math.min(innerWidth * .7, 620), G.first ? 'blue' : 'gold', 1.5), 160); }); }
+    if (e.t === 'fire') { if (/反応|成功時|命中時/.test(e.tag)) snd('item'); await flash(fireHtml(e), HOLD() ? (opt.fast ? 1700 : 1350) : opt.fast ? 1100 : 850, 'clear fire', d => { const fb = d.querySelector('.fire-b'); fb.style.animation = 'none'; const q = box(fb), im = box(d.querySelector('img')); fb.style.animation = ''; const c = C[e.id].kind === 'legend' ? '闇' : e.p !== ME ? 'red' : hue(e.id); vf.flare(q.left + q.width / 2, q.top, q.width * .55, c, .8); vf.flare(q.left + q.width / 2, q.bottom, q.width * .55, c, .8); vf.rim(im, c, opt.fast ? .8 : 1.8); vf.burst(im.left + im.width / 2, im.top + im.height / 2, c, 34, .8); }, null, HOLD() && (e.p !== ME || ['item', 'legend'].includes(C[e.id].kind))); render(); return HOLD() ? settle() : undefined; }
+    render(); if (e.t === 'ng') return toast(e.s); if (e.t === 'over') { record(); forget(); music(); snd(G.winner !== ME ? 'lose' : 'win'); await finale(G.winner === ME); return over(); }
+    if (e.t === 'turn') { if (e.p === ME) snd('turn'); const T = opt.fast ? 800 : 1150; return flash(`<div class="turnb ${e.p !== ME ? 'b' : ''}" role="status" style="--T:${T}ms"><strong>${e.p !== ME ? '相手のターン' : 'あなたのターン'}</strong></div>`, opt.fast ? T / FAST : T, 'clear top', d => { const q = box(d.querySelector('.turnb')), w = Math.min(innerWidth * .62, 620), c = e.p !== ME ? 'blue' : 'gold'; vf.flare(innerWidth / 2, q.top, w, c, T / 1000 * .8); vf.flare(innerWidth / 2, q.bottom, w, c, T / 1000 * .8); }); } if (e.t === 'start') { snd('draw'); last.w.forEach((o, k) => { if (o.z === 'hand') last.w.set(k, { ...o, z: 'deck' }); }); if (match.first === undefined) await duel(); motion(); return flash(`<div class="first ${G.first !== ME ? 'b' : 'a'}" role="status"><p>あなたは</p><strong>${G.first !== ME ? '後攻' : '先攻'}</strong><p>${FOE()}は${G.first !== ME ? '先攻' : '後攻'}です</p><p class="cpd">${FOE()}のデッキ: ${esc(match.decks[OP].name)}</p></div>`, opt.fast ? 2600 : 1800, '', d => { const q = box(d.querySelector('strong')); setTimeout(() => vf.flare(innerWidth / 2, q.bottom - 4, Math.min(innerWidth * .7, 620), G.first !== ME ? 'blue' : 'gold', 1.5), 160); }); }
     if (e.t === 'dice') { snd('dice'); return flash(`<div class="roll">${die(e.n)}</div><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p>`, 1050); }
-    if (e.t === 'show') { if (e.p) { snd('draw'); return flash(`<div class="clash">${e.cards.map(x => img(x.id)).join('')}</div><p>CPUがこのカードを手札に加えました</p>`, 2000); } return settle(); }
+    if (e.t === 'show') { if (e.p !== ME) { snd('draw'); return flash(`<div class="clash">${e.cards.map(x => img(x.id)).join('')}</div><p>${FOE()}がこのカードを手札に加えました</p>`, 2000); } return settle(); }
     if (e.t === 'sp') { snd('equip'); return flash(`${img(e.x.id)}<p>${who(e.p)}の「${esc(BF.full(e.x.id))}」のSP効果が発動</p>`, 850); }
-    if (e.t === 'abil') { snd('item'); if (e.u.p) return flash(`${face(e.u)}<p>CPU: ${esc(G.name(e.u))}のアビリティ</p>`, 850); return; }
-    if (e.t === 'declare') { snd('declare'); const a = cellOf(e.A.u); if (a) vf.rim(box(a), e.A.u.p ? 'red' : 'blue', opt.fast ? .6 : 1.5); return flash('', 900, 'clear'); }
+    if (e.t === 'abil') { snd('item'); if (e.u.p !== ME) return flash(`${face(e.u)}<p>${FOE()}: ${esc(G.name(e.u))}のアビリティ</p>`, 850); return; }
+    if (e.t === 'declare') { snd('declare'); const a = cellOf(e.A.u); if (a) vf.rim(box(a), e.A.u.p !== ME ? 'red' : 'blue', opt.fast ? .6 : 1.5); return flash('', 900, 'clear'); }
     if (e.t === 'result') { await strike(e); return flash(`<p class="stamp ${e.r}">${{ ok: '攻撃成功', hit: '防いだ', miss: '外れた' }[e.r]}</p>`, 800, 'clear top'); }
     if (e.t === 'ko') { snd('ko'); broke = true; return burn([cellOf(e.u)]); }
     if (e.t === 'break') { snd('break'); broke = true; return burn(e.slots.map(s => app.querySelector(`[data-eq="${e.p}${s}"]`)), true); }
-    if (e.t === 'put') { G.units(e.p).filter(u => u.hide).forEach(u => { const q = cellOf(u); if (q) vf.slam(box(q), 'gold', .8); }); if (e.p && G.first === 0) await sp(900); } // 裏向きで置いたところ。色で属性がわからないようにする
-    if (e.t === 'open') G.units(1).filter(u => !u.leader).forEach(u => { const q = cellOf(u), m = q && q.querySelector('.pic'); if (m) m.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 320, easing: 'ease-out' }); });
+    if (e.t === 'put') { G.units(e.p).filter(u => u.hide).forEach(u => { const q = cellOf(u); if (q) vf.slam(box(q), 'gold', .8); }); if (e.p !== ME && G.first === ME) await sp(900); } // 裏向きで置いたところ。色で属性がわからないようにする
+    if (e.t === 'open') G.units(OP).filter(u => !u.leader).forEach(u => { const q = cellOf(u), m = q && q.querySelector('.pic'); if (m) m.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 320, easing: 'ease-out' }); });
     if (e.t === 'open') G.units().forEach((u, i) => setTimeout(() => { const q = cellOf(u); if (q) vf.slam(box(q), G.top(u).el, .8); }, i * 70));
     if (e.t === 'move') snd('move'); if (e.t === 'draw') snd('draw'); await settle();
   }
   let castAt = 0;
   // 使ったカードを画面の中央に大きく見せ、装備は装備欄へ、キャラは置いたマスへ縮みながら入る
   async function showcase(e) {
-    const x = e.x, id = x.id, K = C[id].kind, c = hue(id), gone = K === 'item' || K === 'legend', T = FT(), calm = vf.calm(), hold = HOLD() && (e.p || !gone), r0 = box(app.querySelector(e.p ? '[data-hd="1"]' : `.hc[data-uid="${x.uid}"]`));
+    const x = e.x, id = x.id, K = C[id].kind, c = hue(id), gone = K === 'item' || K === 'legend', T = FT(), calm = vf.calm(), hold = HOLD() && (e.p !== ME || !gone), r0 = box(app.querySelector(e.p !== ME ? `[data-hd="${OP}"]` : `.hc[data-uid="${x.uid}"]`));
     const dest = () => { if (gone) return null; if (K === 'equip') return app.querySelector(`[data-eq="${e.p}${C[id].slot}"]`); const a = cellOf(G.units().find(u => u.base === x || u.awk === x)); return a && a.querySelector('.pic'); };
     castUid = x.uid; render(); castUid = null; let im, at, t = dest(); if (t && !calm) t.style.opacity = 0; snd(SND[K]);
     await flash(`<div class="cast in">${img(id)}</div><p>${who(e.p)}: ${esc(BF.full(id))}</p>`, !HOLD() ? 420 : 520, 'use', d => {
@@ -1762,12 +1860,12 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (e.r === 'ok') { vf.slash(q, c); vf.burst(q.left + q.width / 2, q.top + q.height / 2, c, 70, 1.2); vf.shake($('.board'), 1); b.animate([{ filter: 'brightness(3.2)' }, { filter: 'none' }], { duration: 320 }); } if (e.r === 'hit') { vf.guard(q, p); vf.shake(b, .5); }
   }
   // 先攻・後攻を決めるサイコロ。2人が同時に振り、大きい目が先攻。押すと飛ばせる
-  const duel = () => { const R = () => 1 + Math.floor(Math.random() * 6); let a = R(), b = R(); while (a === b) b = R(); if ((a > b) !== (G.first === 0)) [a, b] = [b, a]; snd('dice');
-    return flash(`<div class="duel"><div class="dz me"><span>あなた</span><i class="dd">${die(R())}</i><b></b></div><em>VS</em><div class="dz cpu"><span>CPU</span><i class="dd">${die(R())}</i><b></b></div></div><small class="tapn">タップで飛ばす</small>`, vf.calm() ? 900 : 1700, 'clear duelx', d => { const z = [...d.querySelectorAll('.dz')], n = [a, b]; let k = 0; const t = setInterval(() => { if (!d.isConnected) return clearInterval(t); z.forEach(e => e.querySelector('.dd').innerHTML = die(R())); if (++k >= (vf.calm() ? 1 : 8)) { clearInterval(t); z.forEach((e, i) => { e.querySelector('.dd').innerHTML = die(n[i]); e.querySelector('b').textContent = n[i] > n[1 - i] ? '先攻' : '後攻'; e.classList.add('done', n[i] > n[1 - i] ? 'win' : 'lose'); }); } }, 75); }); };
+  const duel = () => { const R = () => 1 + Math.floor(Math.random() * 6); let a = R(), b = R(); while (a === b) b = R(); if ((a > b) !== (G.first === ME)) [a, b] = [b, a]; snd('dice');
+    return flash(`<div class="duel"><div class="dz me"><span>あなた</span><i class="dd">${die(R())}</i><b></b></div><em>VS</em><div class="dz cpu"><span>${esc(FOE())}</span><i class="dd">${die(R())}</i><b></b></div></div><small class="tapn">タップで飛ばす</small>`, vf.calm() ? 900 : 1700, 'clear duelx', d => { const z = [...d.querySelectorAll('.dz')], n = [a, b]; let k = 0; const t = setInterval(() => { if (!d.isConnected) return clearInterval(t); z.forEach(e => e.querySelector('.dd').innerHTML = die(R())); if (++k >= (vf.calm() ? 1 : 8)) { clearInterval(t); z.forEach((e, i) => { e.querySelector('.dd').innerHTML = die(n[i]); e.querySelector('b').textContent = n[i] > n[1 - i] ? '先攻' : '後攻'; e.classList.add('done', n[i] > n[1 - i] ? 'win' : 'lose'); }); } }, 75); }); };
   // 勝敗が決まった時の大きな表示
   const finale = win => flash(`<div class="fin ${win ? '' : 'lose'}" role="status"><i></i><strong>${win ? '勝利' : '敗北'}</strong></div>`, opt.fast ? 4000 : 2600, 'dark', () => { const x = innerWidth / 2, y = innerHeight / 2, w = Math.min(innerWidth * .75, 760); if (win) { vf.flare(x, y + 58, w, 'gold', 2.2); setTimeout(() => { vf.burst(x, y, 'gold', 120, 1.7); vf.flare(x, y + 58, w, 'gold', 2); }, 1240); } else { vf.smoke({ left: x - w / 2, top: y - 90, width: w, height: 180 }, '30,30,46', 34); vf.flare(x, y + 58, w * .7, 'blue', 2.4); } });
   // 効果が発動した時の文字の演出
-  const fireHtml = e => { const k = C[e.id], kd = k.kind === 'legend' ? 'lg' : k.kind === 'item' ? 'it' : 'ch', nm = BF.full(e.id); return `<div class="fire-b ${kd} ${e.p ? 'cpu' : ''}" role="status"><img src="${src(e.id)}" alt=""><div><em>${who(e.p)}${e.tag ? ` / ${e.tag}` : ''}</em><strong aria-label="${esc(nm)} 発動">${[...nm].map((c, i) => `<i style="--i:${i}">${esc(c)}</i>`).join('')}<b>発動!</b></strong>${e.lines.slice(-3).map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div></div>`; };
+  const fireHtml = e => { const k = C[e.id], kd = k.kind === 'legend' ? 'lg' : k.kind === 'item' ? 'it' : 'ch', nm = BF.full(e.id); return `<div class="fire-b ${kd} ${e.p !== ME ? 'cpu' : ''}" role="status"><img src="${src(e.id)}" alt=""><div><em>${who(e.p)}${e.tag ? ` / ${e.tag}` : ''}</em><strong aria-label="${esc(nm)} 発動">${[...nm].map((c, i) => `<i style="--i:${i}">${esc(c)}</i>`).join('')}<b>発動!</b></strong>${e.lines.slice(-3).map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div></div>`; };
   // hold: タップするまで消さない
   function flash(h, ms, cl = '', then, bye, hold) { return new Promise(res => { const d = document.createElement('div'); d.className = 'fx ' + cl; d.innerHTML = `<div>${h}${hold ? '<small class="tapn">タップで進む</small>' : ''}</div>`; const key = ev => { if (!d.isConnected) return removeEventListener('keydown', key, true); if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); d.onclick(); } }; const end = () => { removeEventListener('keydown', key, true); if (d.parentNode) { if (bye) bye(d); d.remove(); clearTimeout(t); if (/fire|use/.test(cl)) vf.clear(); res(); } }; d.onclick = () => { vf.clear(); end(); }; document.body.append(d); const t = hold ? addEventListener('keydown', key, true) : setTimeout(end, opt.fast ? ms * FAST : ms); if (then) then(d); }); }
   // 前回の表示と比べて、カードの移動と能力値の変化を動きで見せる
@@ -1780,13 +1878,13 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const R = new Map(), put = (k, e) => { if (e) { const q = e.getBoundingClientRect(); if (q.width) R.set(k, { x: q.left, y: q.top, w: q.width, h: q.height, e }); } };
     app.querySelectorAll('.hc').forEach(e => put('h' + e.dataset.uid, e)); app.querySelectorAll('.cell').forEach(e => put('c' + e.dataset.g + e.dataset.c, e.querySelector('.pic') || e)); for (const p of [0, 1]) { for (const [k, a] of [['deck', 'dk'], ['life', 'lf'], ['grave', 'gr'], ['exile', 'ex'], ['hand', 'hd']]) put(k + p, app.querySelector(`[data-${a}="${p}"]`)); for (const z of ['weapon', 'armor']) put(z + p, app.querySelector(`[data-eq="${p}${z}"]`)); } put('limbo', $('.board'));
     const w = places(), st = new Map(G.units().map(u => [u.uid, [G.atk(u), G.def(u)]])), cry = G.P.map(q => q.crystal ? q.crystal.n : 0), was = last, calm = matchMedia('(prefers-reduced-motion:reduce)').matches; last = { w, R, st, cry }; const skip = broke, quiet = calmStats; broke = calmStats = false; if (!was) return;
-    const key = (o, uid) => o.z === 'cell' ? 'c' + o.g + o.c : o.z === 'hand' && o.p === 0 ? 'h' + uid : o.z === 'limbo' ? 'limbo' : o.z + o.p, open = o => o.z === 'cell' || o.z === 'weapon' || o.z === 'armor' || o.z === 'grave' || o.z === 'limbo' || (o.z === 'hand' && o.p === 0);
+    const key = (o, uid) => o.z === 'cell' ? 'c' + o.g + o.c : o.z === 'hand' && o.p === ME ? 'h' + uid : o.z === 'limbo' ? 'limbo' : o.z + o.p, open = o => o.z === 'cell' || o.z === 'weapon' || o.z === 'armor' || o.z === 'grave' || o.z === 'limbo' || (o.z === 'hand' && o.p === ME);
     if (!quiet && [...w].some(([i, b]) => { const o = was.w.get(i); return o && o.z === 'life' && b.z !== 'life'; })) { snd('life'); for (const [i, b] of w) { const o = was.w.get(i); if (o && o.z === 'life' && b.z !== 'life') { const q = box(app.querySelector(`[data-lf="${o.p}"]`)); if (q) vf.burst(q.left + q.width / 2, q.top + q.height / 2, 'red', 30, .6); break; } } }
     let n = 0, total = 0; const T = FT(), gapT = opt.fast ? 30 : 60;
     if (!calm) for (const [uid, b] of w) {
       const a = was.w.get(uid); if (uid === castUid || (a && a.z === 'limbo' && (b.z === 'grave' || b.z === 'exile'))) continue; // 使ったカードは燃えて消えた後なので飛ばさない
       if (!a || a.z === 'setup' || b.z === 'setup' || n > 13) continue; if (a.z === b.z && a.p === b.p && a.g === b.g && a.c === b.c) continue; if (skip && (b.z === 'grave' || b.z === 'exile') && ['cell', 'weapon', 'armor'].includes(a.z)) continue; if (['deck', 'life'].includes(a.z) && ['deck', 'life'].includes(b.z) && a.z === b.z) continue;
-      const f = was.R.get(key(a, uid)) || was.R.get(a.z + a.p), t = R.get(key(b, uid)) || R.get(b.z + b.p) || R.get('grave' + b.p); if (!f || !t) continue; const turn = b.z === 'hand' && b.p === 0 && (a.z === 'deck' || a.z === 'life'); fly(f, t, !turn && (open(a) || open(b)) ? src(b.id) : src('back'), n * gapT, T, b.z === 'limbo', ['cell', 'weapon', 'armor'].includes(b.z) || (b.z === 'hand' && b.p === 0), land(a, b, t), turn && src(b.id)); total = n * gapT + T + (turn ? 200 : 0); n++;
+      const f = was.R.get(key(a, uid)) || was.R.get(a.z + a.p), t = R.get(key(b, uid)) || R.get(b.z + b.p) || R.get('grave' + b.p); if (!f || !t) continue; const turn = b.z === 'hand' && b.p === ME && (a.z === 'deck' || a.z === 'life'); fly(f, t, !turn && (open(a) || open(b)) ? src(b.id) : src('back'), n * gapT, T, b.z === 'limbo', ['cell', 'weapon', 'armor'].includes(b.z) || (b.z === 'hand' && b.p === ME), land(a, b, t), turn && src(b.id)); total = n * gapT + T + (turn ? 200 : 0); n++;
     }
     let fl = 0; if (!quiet) for (const [uid, v] of st) {
       const o = was.st.get(uid), p = w.get(uid); if (!o || !p) continue; const d = [v[0] - o[0], v[1] - o[1]]; if (!d[0] && !d[1]) continue; const cell = app.querySelector(`.cell[data-g="${p.g}"][data-c="${p.c}"]`); if (!cell) continue;
@@ -1814,8 +1912,8 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     } await wait(ms);
   }
   async function over() { vf.clear(); G.attack = null; pend = sel = pvU = null; render(); // 攻撃の途中で決着すると攻撃中の画面のままになり、戻るボタンが隠れていた
-    const k = await choose(G.winner === 0 ? 'あなたの勝ちです' : 'あなたの負けです', [['again', 'もう一度対戦する'], ['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']], `${G.why}(${G.turn}ターン目)`); if (k === 'again') return start(match.decks[1], match.how); if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
-  function leave() { forget(); run++; G = BF.G = null; music(); document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
+    const k = await choose(G.winner === ME ? 'あなたの勝ちです' : 'あなたの負けです', (NET ? [] : [['again', 'もう一度対戦する']]).concat([['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), `${G.why}(${G.turn}ターン目)`); if (k === 'again') return start(match.decks[1], match.how); if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
+  function leave() { tmHide(); clearTimeout(tmr); if (NET) { if (G && G.winner === null && !NET.over) CL.room.set(NET.code, { quit: ME }).catch(() => {}); NET.stop(); NET = null; ME = 0; OP = 1; } forget(); run++; G = BF.G = null; music(); document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
   async function copyLog(ex) { const s = G.log.map(l => l.s).join('\n') + `\n[再現用 ${JSON.stringify({ ...match, hist })}]` + (ex ? '\n' + ex : ''); try { await navigator.clipboard.writeText(s); toast('記録をコピーしました'); } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast(ok ? '記録をコピーしました' : 'コピーできませんでした'); } }
 
   // ---------- 左の欄(カードの説明とできること)
@@ -1833,7 +1931,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const die = n => { const D = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [0, 2], [2, 0], [2, 2]], 5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]], 6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]] }[n] || []; return `<svg class="die" viewBox="0 0 40 40" role="img" aria-label="サイコロ ${n}"><rect x="1.5" y="1.5" width="37" height="37" rx="8"/>${D.map(([a, b]) => `<circle cx="${10 + a * 10}" cy="${10 + b * 10}" r="${n === 1 ? 6 : 4}" class="${n === 1 ? 'one' : ''}"/>`).join('')}</svg>`; };
   const bd = (u, k) => `元は${G.top(u)[k]}${Object.entries(G.parts(u)[k]).filter(x => x[1]).map(([n, v]) => `、${PART[n]}${sg(v)}`).join('')}`;
   const stats = u => `攻撃力 <b>${G.atk(u)}</b>(${bd(u, 'atk')})<br>防御力 <b>${G.def(u)}</b>(${bd(u, 'def')})<br>${TYPE[G.top(u).at]} / ${G.attrs(u).join('・')}属性` + (G.stuck(u) ? `<br><b class="nat">攻撃不可</b>(${G.stuck(u)})` : '') + G.effects(u.p).filter(x => x.us && x.us.includes(u) || (x.by === 56 && G.atk(u) >= 13)).map(x => `<br>${ico(x.i, x.bad)}${x.by ? `${esc(BF.full(x.by))}: ` : ''}${esc(x.text)}(${till(x)})`).join('') + G.marks(u).filter(x => x.always).map(x => `<br>${ico(x.i, x.bad)}${esc(x.text)}`).join('');
-  const till = x => { const who = t => (t === G.turn ? 'この' : t <= G.turn + 1 ? `次の${(G.active + t - G.turn) % 2 ? 'CPUの' : 'あなたの'}` : `${t - G.turn}つ先の${(G.active + t - G.turn) % 2 ? 'CPUの' : 'あなたの'}`) + 'ターン'; return x.start ? `${who(x.start)}の開始まで` : x.from ? `${who(x.from)}だけ` : `${who(x.until)}の終了まで`; };
+  const till = x => { const who = t => (t === G.turn ? 'この' : t <= G.turn + 1 ? `次の${(G.active + t - G.turn) % 2 !== ME ? FOE() + 'の' : 'あなたの'}` : `${t - G.turn}つ先の${(G.active + t - G.turn) % 2 !== ME ? FOE() + 'の' : 'あなたの'}`) + 'ターン'; return x.start ? `${who(x.start)}の開始まで` : x.from ? `${who(x.from)}だけ` : `${who(x.until)}の終了まで`; };
   const effs = p => { const L = G.turn ? G.effects(p) : []; return L.length ? `<div class="effs" aria-label="効いている効果">${L.map(x => `<button class="ef ${x.bad ? 'bad' : ''}" ${x.by ? `data-v="${x.by}"` : ''}>${x.by ? `<img src="${src(x.by)}" alt="">` : ''}<span><b>${ico(x.i, x.bad)}${x.who ? `${esc(x.who)}: ` : ''}${esc(x.text)}</b><small>${x.by ? esc(BF.full(x.by)) + ' / ' : ''}${till(x)}</small></span></button>`).join('')}</div>` : ''; };
   const isMain = () => pend && pend.r.t === 'main';
   function selActs() { // 選んだカード・キャラでできること
@@ -1841,8 +1939,8 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (isMain() && sel && sel.mode === 'confirm') return { title: 'この相手を攻撃しますか', list: [{ l: weak() ? 'それでも攻撃する' : '決定して攻撃する', go: true, wk: !!weak(), f: () => answer({ a: 'attack', u: sel.u, t: sel.t }) }, { l: '相手を選び直す', f: () => { sel = { u: sel.u, mode: 'attack' }; render(); } }, { l: '攻撃をやめる', f: () => { sel = { u: sel.u }; render(); } }], own: true };
     if (!isMain() || !sel || sel.mode) return null; const mode = m => () => { sel.mode = m; render(); }, go = v => () => answer(v);
     if (sel.u) { const u = sel.u; return { title: G.name(u), list: [{ l: '攻撃する', no: G.cantAttack(u), f: mode('attack') }, { l: '移動する', no: G.cantMove(u), f: mode('move') }].concat(G.abilities(u).map(b => ({ l: b.l, no: b.no, f: go({ a: 'ability', u, k: b.k }) }))) }; }
-    const x = sel.x, k = C[x.id], a = []; if (k.kind === 'base') a.push({ l: '配置する', no: G.cantPlace(0, x), f: mode('place') }, { l: '場のキャラとスイッチする', no: G.cantSwitch(0, x), f: mode('switch') }); if (k.kind === 'awk') a.push({ l: '覚醒させる', no: G.cantAwaken(0, x), f: go({ a: 'awaken', x }) });
-    if (k.kind === 'equip') { const o = G.P[0][k.slot]; a.push({ l: o ? `装備する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(0, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(0, x), f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
+    const x = sel.x, k = C[x.id], a = []; if (k.kind === 'base') a.push({ l: '配置する', no: G.cantPlace(ME, x), f: mode('place') }, { l: '場のキャラとスイッチする', no: G.cantSwitch(ME, x), f: mode('switch') }); if (k.kind === 'awk') a.push({ l: '覚醒させる', no: G.cantAwaken(ME, x), f: go({ a: 'awaken', x }) });
+    if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `装備する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(ME, x), f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
   }
   const EQB = w => w === 'axe' || w === 'breakeq'; // 相手の装備を選んで破壊する質問(破壊の斧のSP、60番のカード)
   const deselect = () => { sel = null; pvU = null; render(); };
@@ -1863,8 +1961,8 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     let e = null; const A = G.attack, w = r && r.why;
     if (sel) e = sel.x ? $('.hc.sel') : unitEl(sel.aim || (sel.mode === 'confirm' && sel.t) || sel.u);
     else if (w === 'damage' || (r && r.t === 'counter')) e = A && unitEl(A.t);
-    else if (w === 'coin' || w === 'prank') e = $('[data-gr="0"]'); else if (w === 'axe') e = $('[data-eq="0weapon"]');
-    else if (w === 'crystal' && r.t === 'opt') { const c = G.P[0].crystal; e = c && $(`.cell[data-g="${c.g}"][data-c="${c.c}"]`); }
+    else if (w === 'coin' || w === 'prank') e = $(`[data-gr="${ME}"]`); else if (w === 'axe') e = $(`[data-eq="${ME}weapon"]`);
+    else if (w === 'crystal' && r.t === 'opt') { const c = G.P[ME].crystal; e = c && $(`.cell[data-g="${c.g}"][data-c="${c.c}"]`); }
     else if (['ferro', 'optdraw', 'target'].includes(w)) e = unitEl((A && A.u) || lastAtk); else if (r && r.t === 'cell' && r.unit) e = unitEl(r.unit);
     const q = seen(e); if (q) lastQ = q; return q || lastQ || seen($('.cell.u:not(.e)')) || seen($('.board'));
   }
@@ -1890,51 +1988,51 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const isPut = r => !!r && (r.why === 'setup' || r.why === 'shift'); let shiftAt = 0;
   const picked = r => r.list.length === 1 ? r.list[0] : r.list.find(x => x.uid === pick) || null;
   const setupHint = (r, g, c) => { // full:ここで条件がそろう half:残りのキャラも隣に置けばそろう
-    const id = picked(r).id, adj = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1; if (id === 11) return g === 5 ? 'full' : ''; if (id === 19) return g === 3 ? 'full' : '';
-    const on = G.P[0].units.map(u => [u.base.id, [u.g, u.c]]).concat(r.put.map(([x, d]) => [x.id, d]), [[id, [g, c]]]), z = on.find(x => x[0] === 17); if (!z) return '';
-    const n = on.filter(x => x !== z && adj(x[1], z[1])).length, rest = G.P[0].setup.length - r.put.length - 1; return n >= 2 ? 'full' : (id === 17 || adj([g, c], z[1])) && n + rest >= 2 ? 'half' : '';
+    const id = picked(r).id, adj = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1; if (id === 11) return g === (ME ? 0 : 5) ? 'full' : ''; if (id === 19) return g === (ME ? 2 : 3) ? 'full' : '';
+    const on = G.P[ME].units.map(u => [u.base.id, [u.g, u.c]]).concat(r.put.map(([x, d]) => [x.id, d]), [[id, [g, c]]]), z = on.find(x => x[0] === 17); if (!z) return '';
+    const n = on.filter(x => x !== z && adj(x[1], z[1])).length, rest = G.P[ME].setup.length - r.put.length - 1; return n >= 2 ? 'full' : (id === 17 || adj([g, c], z[1])) && n + rest >= 2 ? 'half' : '';
   };
-  const setupHtml = r => { const on = picked(r), raz = on && on.id !== 17 && r.cells.some(([g, c]) => setupHint(r, g, c)) && G.P[0].units.map(u => u.base).concat(r.put.map(([x]) => x)).some(x => x.id === 17);
+  const setupHtml = r => { const on = picked(r), raz = on && on.id !== 17 && r.cells.some(([g, c]) => setupHint(r, g, c)) && G.P[ME].units.map(u => u.base).concat(r.put.map(([x]) => x)).some(x => x.id === 17);
     const col = x => { const k = C[x.id], e = INIT[x.id], put = r.put.some(([y]) => y === x), cl = put ? 'put' : on === x ? 'on' : '';
       return `<div class="sc ${cl}"><button class="pc1" data-s="${x.uid}" aria-pressed="${on === x}" aria-label="${esc(k.name)}${put ? ' 配置済み。押すと置き直せます' : 'を選ぶ'}">${img(x.id)}${e ? `<span class="ini"><i>${esc(k.name)}</i><b>初期配置効果</b><strong>${e[0]}</strong><span>${e[1]}</span></span>` : ''}${put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button><button class="zm1" data-v="${x.id}" aria-label="${esc(k.name)}のカードを拡大">拡大</button></div>`; };
-    return `<div class="setup"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください${raz ? '<small>ラズリックの隣に置くと1枚ドローできます</small>' : ''}` : '先に置くキャラを選んでください'}</p><div class="scs">${G.P[0].setup.map(col).join('')}</div></div>`; };
+    return `<div class="setup"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください${raz ? '<small>ラズリックの隣に置くと1枚ドローできます</small>' : ''}` : '先に置くキャラを選んでください'}</p><div class="scs">${G.P[ME].setup.map(col).join('')}</div></div>`; };
 
   const shiftHtml = r => { const on = picked(r); return `<div class="sft"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください` : '先に置くキャラを選んでください'}</p><div class="scs">${r.all.map(x => `<div class="sc ${x.put ? 'put' : on && on.uid === x.uid ? 'on' : ''}"><button class="pc1" data-s="${x.uid}" aria-label="${esc(C[x.id].name)}">${img(x.id)}${x.put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button></div>`).join('')}</div>${canCancel() ? '<button id="pc2" class="shc">キャンセル</button>' : ''}</div>`; };
   // 移動の確認中は、動かした後の盤面を見せる(ルール側の位置は確定するまで変えない)
   function render() { const m = sel && sel.mode === 'moved' ? sel : null; if (!m) return paint(); const u = m.u, g = u.g, c = u.c; m.from = [g, c]; [u.g, u.c] = m.to; try { paint(); } finally { u.g = g; u.c = c; } }
   function paint() {
     if (G && G.turn && G.winner === null) music(); // ライフが0枚になった時、戻った時に曲を替える
-    if (!G || G.P.length < 2) return; const r = pend && pend.r, me = G.P[0], foe = G.P[1], main = isMain(), old = $('.cards'), sc = old ? old.scrollLeft : 0, lo = $('.log') && $('.log').classList.contains('open'), acts = (pend && pend.acts) || selActs();
-    const mode = main && sel && sel.mode, moves = mode === 'move' ? G.steps(sel.u, G.moveRange(sel.u)) : mode === 'place' ? G.placeCells(0, sel.x) : main && cryOn() ? cryCells() : r && r.t === 'cell' ? (isPut(r) && !picked(r) ? [] : r.cells) : [], us = mode === 'attack' || mode === 'confirm' ? G.reach(sel.u) : mode === 'switch' ? me.units.filter(u => !u.leader) : r && r.t === 'unit' ? r.units : [];
-    if (pvU && !G.units().includes(pvU)) pvU = null; const ru = cur() ? cur().u : sel && sel.u ? sel.u : pvU, can = ru && !G.attack && G.units().includes(ru) ? G.reach(ru) : [], ghosts = r && r.put ? r.put : [], mover = r && r.t === 'cell' && r.unit && r.why !== 'shift' ? r.unit : null; const late = r && r.why === 'setup' && r.card && G.first === 1; let cells = ''; if (mover) { pvId = (mover.awk || mover.base).id; pvU = mover; }
+    if (!G || G.P.length < 2) return; const r = pend && pend.r, me = G.P[ME], foe = G.P[OP], main = isMain(), old = $('.cards'), sc = old ? old.scrollLeft : 0, lo = $('.log') && $('.log').classList.contains('open'), acts = (pend && pend.acts) || selActs();
+    const mode = main && sel && sel.mode, moves = mode === 'move' ? G.steps(sel.u, G.moveRange(sel.u)) : mode === 'place' ? G.placeCells(ME, sel.x) : main && cryOn() ? cryCells() : r && r.t === 'cell' ? (isPut(r) && !picked(r) ? [] : r.cells) : [], us = mode === 'attack' || mode === 'confirm' ? G.reach(sel.u) : mode === 'switch' ? me.units.filter(u => !u.leader) : r && r.t === 'unit' ? r.units : [];
+    if (pvU && !G.units().includes(pvU)) pvU = null; const ru = cur() ? cur().u : sel && sel.u ? sel.u : pvU, can = ru && !G.attack && G.units().includes(ru) ? G.reach(ru) : [], ghosts = r && r.put ? r.put : [], mover = r && r.t === 'cell' && r.unit && r.why !== 'shift' ? r.unit : null; const late = r && r.why === 'setup' && r.card && G.first === OP; let cells = ''; if (mover) { pvId = (mover.awk || mover.base).id; pvU = mover; }
     const card = (id, nm, body, tags = '', lead, over = '', under = 0) => `<span class="pic"><img src="${src(id)}" alt="" draggable="false">${under ? `<img class="udr" src="${src(under)}" alt="" draggable="false">` : ''}${lead ? `<em class="crown">${CROWN}<span>リーダー</span></em>` : ''}</span><span class="inf ${tags || over ? 'has' : ''}"><span class="nm">${nm}</span>${body}${tags || over ? `<span class="sts">${over}${tags ? `<span class="tg">${tags}</span>` : ''}</span>` : ''}</span>`;
     const mk = u => { const L = (G.nul(u.p) ? [{ i: 'nul', s: '効果無効', text: '効果が無効', bad: 1 }] : []).concat(G.turn ? G.marks(u) : []).filter(x => !(G.stuck(u) && x.i === 'noAtk')).sort((a, b) => (a.s === 'かばえる') - (b.s === 'かばえる')); return (u.awk ? ico('awk', 0, '覚醒') : '') + L.map(x => ico(x.i, x.bad, x.text)).join(''); };
-    for (let g = 0; g < 6; g++) {
-      if (g === 3) cells += '<div class="mid"></div>';
+    for (const g of ME ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5]) {
+      if (g === (ME ? 2 : 3)) cells += '<div class="mid"></div>';
       for (let c = 0; c < 3; c++) {
         const u = G.at(g, c), gh = ghosts.find(([, d]) => d[0] === g && d[1] === c), cr = G.P.find(q => q.crystal && q.crystal.g === g && q.crystal.c === c), pk = u ? us.includes(u) : moves.some(m => m[0] === g && m[1] === c), lab = ['後衛', '中衛', '前衛', '前衛', '中衛', '後衛'][g];
         const rg = ru && G.top(ru).shape.some(([a, b]) => g === ru.g + a * G.fwd(ru.p) && c === ru.c + b); const hint = pk && r && r.why === 'setup' ? setupHint(r, g, c) : ''; let h = `<span class="rk">${pk ? 'ここに置く' : pcv() && c === 1 && (g === 1 || g === 4) ? '<i class="zl">LEADER</i>' + lab : lab}${hint ? `<small class="sh ${hint}">${hint === 'full' ? '効果が発動' : '効果の準備'}</small>` : ''}</span>`;
         if (G.isBlocked(g, c)) { const b = G.blocked.find(b => b.g === g && b.c === c); h = `<span class="rk"><b>封鎖中</b><small>${till(b)}</small></span>`; } if (cr) h = card(53, '伝説の結晶', `<span class="dieb">${cdie(cr.crystal.n)}<span>残り</span></span>`); if (gh) h = card(gh[0].id, C[gh[0].id].name, '');
-        const fd = u && u.p && u.hide; if (fd) h = `<span class="pic"><img src="${src('back')}" alt="" draggable="false"></span>`; else if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[t.at]} ${G.attrs(u).join('・')}</span>`, mk(u), u.leader, G.turn && G.stuck(u) ? `<em class="na" title="${G.stuck(u)}"><span>攻撃</span><span>不可</span></em>` : '', u.awk && pcv() ? u.base.id : 0); }
-        const lk = u && can.includes(u) ? lack(ru, u) : null; cells += `<button ${lk ? `data-s="${lk.miss ? '×' : `不足 -${lk.n}`}"` : ''} ${u ? `data-uid="${u.uid}"` : ''} data-t="${lk ? (lk.miss ? '届かない' : `攻撃力不足 -${lk.n}`) : u && can.includes(u) ? '攻撃成功' : ''}" class="cell ${fd ? 'fdn' : ''} ${u && u.leader ? 'lead' : ''} ${lk ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p ? 'e' : ''} ${pk ? 'pick' : ''} ${(ru && ru === u) || (u && r && r.t === 'cell' && r.unit === u) ? 'sel' : ''} ${u && r && r.t === 'cell' && r.unit !== u && canBack() && back.units.includes(u) ? 're' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${mode === 'moved' && sel.from[0] === g && sel.from[1] === c ? 'from' : ''} ${rg ? 'rng' + ({ 近: ' near', 遠: ' far', 魔: ' mag' }[G.top(ru).at]) : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${g < 3 ? '相手' : '自分'}の${lab}${'左中右'[c]} ${fd ? '裏向きのキャラ' : u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}</button>`;
+        const fd = u && u.p !== ME && u.hide; if (fd) h = `<span class="pic"><img src="${src('back')}" alt="" draggable="false"></span>`; else if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[t.at]} ${G.attrs(u).join('・')}</span>`, mk(u), u.leader, G.turn && G.stuck(u) ? `<em class="na" title="${G.stuck(u)}"><span>攻撃</span><span>不可</span></em>` : '', u.awk && pcv() ? u.base.id : 0); }
+        const lk = u && can.includes(u) ? lack(ru, u) : null; cells += `<button ${lk ? `data-s="${lk.miss ? '×' : `不足 -${lk.n}`}"` : ''} ${u ? `data-uid="${u.uid}"` : ''} data-t="${lk ? (lk.miss ? '届かない' : `攻撃力不足 -${lk.n}`) : u && can.includes(u) ? '攻撃成功' : ''}" class="cell ${fd ? 'fdn' : ''} ${u && u.leader ? 'lead' : ''} ${lk ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p !== ME ? 'e' : ''} ${pk ? 'pick' : ''} ${(ru && ru === u) || (u && r && r.t === 'cell' && r.unit === u) ? 'sel' : ''} ${u && r && r.t === 'cell' && r.unit !== u && canBack() && back.units.includes(u) ? 're' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${mode === 'moved' && sel.from[0] === g && sel.from[1] === c ? 'from' : ''} ${rg ? 'rng' + ({ 近: ' near', 遠: ' far', 魔: ' mag' }[G.top(ru).at]) : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${(g < 3) !== !!ME ? '相手' : '自分'}の${lab}${'左中右'[c]} ${fd ? '裏向きのキャラ' : u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}</button>`;
       }
     }
     const eq = (q, s, l) => q[s] ? `<button class="eq" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}${q.protAll >= G.turn && G.turn || q.protOpp >= G.turn && G.turn ? `<i class="gbd" role="img" aria-label="破壊不可" title="この装備はカードの効果で破壊されません"><svg viewBox="0 0 24 24"><path d="${SHD}"/><path class="lk" d="M9 11V9.2a3 3 0 0 1 6 0V11"/><rect class="lkb" x="7.8" y="11" width="8.4" height="6.2" rx="1.2"/></svg></i><em class="guard">破壊不可</em>` : ''}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
     // PCはプレイマットの形に並べる。相手の側は180度回した配置
     const pile = (q, k, en, jp, L, at) => { const top = k === 'deck' ? 'back' : L.length && L[L.length - 1].id, tag = k === 'deck' ? 'span' : 'button'; return `<${tag} class="zn z-${k}" data-${at}="${q.i}" ${k === 'deck' ? '' : `aria-label="${jp} ${L.length}枚を見る"`}><i class="zl">${en}</i>${L.length ? `<img src="${src(top)}" alt="">` : ''}<span class="zc">${jp}<b>${L.length}</b></span></${tag}>`; };
     const zeq = (q, s, en, l) => q[s] ? eq(q, s, l) : `<span class="eq none" data-eq="${q.i}${s}" aria-label="${l}なし"><i class="zl">${en}</i></span>`;
-    const mat = (q, cl) => `<div class="side mat ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="plate"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span>${opt.open && q.i ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div>
+    const mat = (q, cl) => `<div class="side mat ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="plate"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span>${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div>
 <div class="zs zs-a"><span class="zn z-art"><i class="zl">ARTIFACT</i></span>${zeq(q, 'weapon', 'WEAPON', '武器')}${zeq(q, 'armor', 'ARMOR', '防具')}<span class="z-life" data-lf="${q.i}"><i class="zl">LIFE</i><span class="lfs">${'<i></i>'.repeat(Math.min(q.life.length, 8))}</span><b class="zc lf${Math.min(5, q.life.length)}">ライフ<b>${q.life.length}</b></b></span></div><div class="zs zs-b">${pile(q, 'ban', 'BANISH', '除外', q.exile, 'ex')}${pile(q, 'deck', 'DECK', 'デッキ', q.deck, 'dk')}${pile(q, 'trash', 'TRASH', '墓地', q.grave, 'gr')}</div></div>`;
-    const side = (q, cl) => pcv() ? mat(q, cl) : `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b class="lf${Math.min(5, q.life.length)}">ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && q.i ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
-    const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(0, x) || !G.cantSwitch(0, x) : k === 'awk' ? !G.cantAwaken(0, x) : k === 'equip' ? !G.cantEquip(0, x) : !G.cantPlay(0, x); };
-    let msg = G.attack ? '攻撃しています' : 'CPUが考えています', btn = ''; if (!G.attack && G.active === 0 && G.turn) msg = '';
+    const side = (q, cl) => pcv() ? mat(q, cl) : `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b class="lf${Math.min(5, q.life.length)}">ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
+    const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(ME, x) || !G.cantSwitch(ME, x) : k === 'awk' ? !G.cantAwaken(ME, x) : k === 'equip' ? !G.cantEquip(ME, x) : !G.cantPlay(ME, x); };
+    let msg = G.attack ? '攻撃しています' : `${FOE()}が考えています`, btn = ''; if (!G.attack && G.active === ME && G.turn) msg = '';
     if (r) {
       msg = pend.acts ? '選んでください' : isPut(r) && picked(r) ? `${esc(C[picked(r).id].name)}を置くマスを選んでください` : esc(r.title || '') + (/ください|できます/.test(r.title) ? '' : 'を選んでください');
       if (main) { msg = mode ? { move: '移動先のマスを選んでください', attack: '攻撃する相手を選んでください', place: '配置するマスを選んでください', switch: '入れ替える味方を選んでください', confirm: '内容を確認して決定してください', moved: '移動を確定してください' }[mode] : '手札か自分のキャラを選んでください<small class="re-m">キャラは長押ししてドラッグすると移動できます</small>'; const n = undoLeft(); btn = mode ? '<button id="cs">キャンセル</button>' : `<button class="pri" id="et">ターンを終了する</button>${umax() ? `<button id="un" ${n > 0 && undoTo() ? '' : 'disabled'}>1つ戻す(残り${n}回)</button>` : ''}`; }
       else { if (r.opt) btn = '<button id="sk">使わない</button>'; if (!pend.acts && canBack()) { btn += '<button id="bk">キャラを選び直す</button>'; msg += '<small class="re-m">点線の付いた別のキャラを押しても選び直せます</small>'; } if (!pend.acts && canCancel()) btn += '<button id="pc2">キャンセル</button>'; }
     }
     if (G.winner !== null) { msg = G.why; btn = '<button class="pri" id="rs">リザルト画面に戻る</button>'; }
-    const pop = popOn(acts, r); app.innerHTML = `<div class="battle ${pcv() ? 'pcm' : ''} ${acts ? 'acting' : ''} ${cur() && !(acts && acts.card) ? 'fight' : ''} ${G.attack && !(acts && acts.card) ? 'seeh' : ''} ${r && r.why === 'shift' ? 'shf' : ''} ${mover ? 'mvr' : ''} ${late ? 'stp' : ''}"><aside class="pane">${late ? setupHtml(r) : r && r.why === 'shift' && !pop ? shiftHtml(r) : paneHtml(acts, pop)}${(cur() || mover) && r && !acts ? `<div class="ask">${mover ? face(mover) : ''}<div class="msg">${msg}</div><div class="row">${btn}</div></div>` : ''}</aside>${side(foe, 'foe')}${pcv() ? `<div class="efz ef-f">${effs(1)}</div><div class="efz ef-m">${effs(0)}</div>` : ''}<div class="board">${cells}${r && r.why === 'setup' && r.card && !late ? setupHtml(r) : ''}</div>${side(me, 'me')}<div class="log ${lo ? 'open' : ''}"><ol>${G.log.slice(-160).map(l => `<li class="${l.p === undefined ? 'tn' : 'p' + l.p}">${esc(l.s.replace(/^--- | ---$/g, ''))}</li>`).join('')}</ol><div class="row"><button id="cl">記録をコピー</button><button id="sp">速さ: ${opt.fast ? '速い' : '普通'}</button><button id="sw" title="使ったカードの表示">表示: ${opt.show === 'quick' ? '瞬間' : 'タップまで'}</button>${sndBtns()}<button id="qt">ゲームを終了する</button><button id="lx" class="only-n">閉じる</button></div></div>
+    const pop = popOn(acts, r); app.innerHTML = `<div class="battle ${pcv() ? 'pcm' : ''} ${acts ? 'acting' : ''} ${cur() && !(acts && acts.card) ? 'fight' : ''} ${G.attack && !(acts && acts.card) ? 'seeh' : ''} ${r && r.why === 'shift' ? 'shf' : ''} ${mover ? 'mvr' : ''} ${late ? 'stp' : ''}"><aside class="pane">${late ? setupHtml(r) : r && r.why === 'shift' && !pop ? shiftHtml(r) : paneHtml(acts, pop)}${(cur() || mover) && r && !acts ? `<div class="ask">${mover ? face(mover) : ''}<div class="msg">${msg}</div><div class="row">${btn}</div></div>` : ''}</aside>${side(foe, 'foe')}${pcv() ? `<div class="efz ef-f">${effs(OP)}</div><div class="efz ef-m">${effs(ME)}</div>` : ''}<div class="board">${cells}${r && r.why === 'setup' && r.card && !late ? setupHtml(r) : ''}</div>${side(me, 'me')}<div class="log ${lo ? 'open' : ''}"><ol>${G.log.slice(-160).map(l => `<li class="${l.p === undefined ? 'tn' : 'p' + (l.p === ME ? 0 : 1)}">${esc(l.s.replace(/^--- | ---$/g, ''))}</li>`).join('')}</ol><div class="row"><button id="cl">記録をコピー</button><button id="sp">速さ: ${opt.fast ? '速い' : '普通'}</button><button id="sw" title="使ったカードの表示">表示: ${opt.show === 'quick' ? '瞬間' : 'タップまで'}</button>${sndBtns()}<button id="qt">ゲームを終了する</button><button id="lx" class="only-n">閉じる</button></div></div>
 <div class="hand"><div class="cards">${me.hand.map((x, i) => `<button class="hc ${main && !usable(x) ? 'off' : ''} ${sel && sel.x === x ? 'sel' : ''}" data-h="${i}" data-uid="${x.uid}">${img(x.id)}</button>`).join('')}</div><div class="ctl"><div class="msg" aria-live="polite">${pop && (pend.acts || popMsg(r)) ? 'カードのそばの窓で選んでください' : msg}</div><div class="row">${pop && (pend.acts || popMsg(r)) ? '' : btn}<button id="ol" class="only-n">記録・設定</button></div></div></div>${pop ? `<div class="pop ${acts ? '' : 'say'}" role="dialog" aria-label="${esc(acts ? acts.title : '選んでください')}">${acts ? `${acts.card ? img(acts.card) : ''}${(r && r.t === 'counter') || (cur() && cur().pre) ? vdHtml() : ''}${actsHtml(acts)}` : r && r.why === 'shift' ? shiftHtml(r) : `<p>${msg}</p>${btn ? `<div class="row">${btn}</div>` : ''}`}</div>` : ''}</div>`;
     popAt(r); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
     on('[data-s]', b => { const x = r.list.find(x => x.uid === +b.dataset.s); if (!x) return r.why === 'shift' ? (snd('undo'), boot(hist.slice(0, shiftAt), true)) : canCancel() && cancel(); pick = pick === x.uid && r.list.length > 1 ? null : x.uid; pvId = x.id; snd('pick'); render(); }); on('.cell', b => cellClick(+b.dataset.g, +b.dataset.c)); on('[data-v]', b => zoomIn(+b.dataset.v)); on('[data-gr]', b => showPile(G.P[b.dataset.gr].grave, `${G.P[b.dataset.gr].name}の墓地`)); on('[data-ex]', b => showPile(G.P[b.dataset.ex].exile, `${G.P[b.dataset.ex].name}の除外カード`)); on('#oh', () => showPile(foe.hand, 'CPUの手札'));
@@ -1942,27 +2040,27 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
     on('#et', async () => { if (me.units.some(u => !G.cantAttack(u)) && await choose('ターンを終了しますか', [['yes', '攻撃せずに終了する'], ['no', '続ける']], 'まだ攻撃できるキャラがいます。', { at: '#et' }) !== 'yes') return; answer({ a: 'end' }); });
     on('#cs', () => { delete sel.mode; render(); }); on('#sk', () => answer(null)); on('#rs', over); on('#cl', () => copyLog()); on('#sp', () => { opt.fast = !opt.fast; save('opt', opt); render(); }); on('#lv', () => { opt.level = opt.level === 'hard' ? 'normal' : 'hard'; save('opt', opt); render(); }); on('#sw', () => { opt.show = opt.show === 'quick' ? 'tap' : 'quick'; save('opt', opt); render(); }); sndOn(); on('#ol', () => $('.log').classList.add('open')); on('#lx', () => $('.log').classList.remove('open'));
-    on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') leave(); else layer.append(...keep); });
+    on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], NET ? '対人戦を途中でやめると、あなたの負けになります。' : '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') { if (NET && G.winner === null) { CL.room.set(NET.code, { quit: ME }).catch(() => {}); G.winner = OP; G.why = '対戦を途中でやめました'; record(); } leave(); } else layer.append(...keep); });
   }
   let wasPc = pcv(); addEventListener('resize', () => { if (G && $('.pop')) popAt(pend && pend.r); if (nearBy) nearBy(); if (G && wasPc !== pcv()) { wasPc = pcv(); render(); } if (G) { document.querySelectorAll('.arrow').forEach(x => x.remove()); arrow(); } });
   const showPile = (p, t) => { const keep = [...layer.childNodes]; layer.innerHTML = ''; pickCards({ t: 'info', title: `${t}(${p.length}枚)`, cards: p.slice().reverse() }).then(() => layer.append(...keep)); if (!p.length) $('#layer .pg').innerHTML = 'カードはありません。'; $('#ok').textContent = '閉じる'; const m = $('#mn'); if (m) m.remove(); };
   // 伝説の結晶を選んでいる間は、置けるマスを光らせ、マスを押すとそのまま使って置く
-  let cryTo = null; const cryOn = () => !!(sel && sel.x && sel.x.id === 53 && !sel.mode && !G.cantPlay(0, sel.x));
-  const cryCells = () => [3, 4, 5].flatMap(g => [0, 1, 2].map(c => [g, c])).filter(([g, c]) => !G.at(g, c) && !G.isBlocked(g, c) && !G.P.some(q => q.crystal && q.crystal.g === g && q.crystal.c === c));
+  let cryTo = null; const cryOn = () => !!(sel && sel.x && sel.x.id === 53 && !sel.mode && !G.cantPlay(ME, sel.x));
+  const cryCells = () => (ME ? [0, 1, 2] : [3, 4, 5]).flatMap(g => [0, 1, 2].map(c => [g, c])).filter(([g, c]) => !G.at(g, c) && !G.isBlocked(g, c) && !G.P.some(q => q.crystal && q.crystal.g === g && q.crystal.c === c));
   function handClick(x) { if (!isMain()) return zoomIn(x.id); sel = sel && sel.x === x && !sel.mode ? null : { x }; pvId = x.id; pvU = null; render(); }
   function cellClick(g, c) {
     const r = pend && pend.r, u = G.at(g, c), hit = L => L.some(m => m[0] === g && m[1] === c), mode = isMain() && sel && sel.mode;
     if (isPut(r)) { const x = picked(r); if (!hit(r.cells)) return; if (!x) return toast('先に、置くキャラを選んでください'); pick = null; return answer([g, c, x.uid]); } if (r && r.t === 'cell' && hit(r.cells)) return answer([g, c]); if (u && r && r.t === 'cell' && canBack() && back.units.includes(u)) return u === r.unit ? rechoose() : rechoose(u); if (r && r.t === 'unit' && u && r.units.includes(u)) { if (r.why === 'target') { sel = { aim: u }; return render(); } return answer(u); }
     if (isMain() && cryOn() && hit(cryCells())) { cryTo = [g, c]; lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'play', x: sel.x }); }
     if (mode === 'move' && hit(G.steps(sel.u, G.moveRange(sel.u)))) return askMove(sel.u, [g, c]); if ((mode === 'attack' || mode === 'confirm') && u && G.reach(sel.u).includes(u)) { sel = { u: sel.u, mode: 'confirm', t: u }; snd('pick'); return render(); }
-    if (mode === 'place' && hit(G.placeCells(0, sel.x))) { lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'place', x: sel.x, to: [g, c] }); } if (mode === 'switch' && u && u.p === 0 && !u.leader) { lastQ = seen(unitEl(u)); return answer({ a: 'switch', x: sel.x, u }); }
-    if (u && u.p && u.hide) return toast('裏向きのキャラです。2人とも置き終わると表になります'); if (mode) return; if (!u) { if (G.P.some(q => q.crystal && q.crystal.g === g && q.crystal.c === c)) return zoomIn(53); if (isMain() && (sel || pvU)) deselect(); return; }
-    const id = (u.awk || u.base).id; if (cur() || (pend && pend.acts)) return zoomIn(id, u); if (pvU === u && !(isMain() && u.p === 0) && !wide()) return zoomIn(id, u);
-    pvId = id; pvU = u; sel = isMain() && u.p === 0 ? { u } : isMain() ? null : sel; render();
+    if (mode === 'place' && hit(G.placeCells(ME, sel.x))) { lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'place', x: sel.x, to: [g, c] }); } if (mode === 'switch' && u && u.p === ME && !u.leader) { lastQ = seen(unitEl(u)); return answer({ a: 'switch', x: sel.x, u }); }
+    if (u && u.p !== ME && u.hide) return toast('裏向きのキャラです。2人とも置き終わると表になります'); if (mode) return; if (!u) { if (G.P.some(q => q.crystal && q.crystal.g === g && q.crystal.c === c)) return zoomIn(53); if (isMain() && (sel || pvU)) deselect(); return; }
+    const id = (u.awk || u.base).id; if (cur() || (pend && pend.acts)) return zoomIn(id, u); if (pvU === u && !(isMain() && u.p === ME) && !wide()) return zoomIn(id, u);
+    pvId = id; pvU = u; sel = isMain() && u.p === ME ? { u } : isMain() ? null : sel; render();
   }
   // ---------- 長押ししてドラッグすると通常移動。離した後に「移動確定」を聞く
   function askMove(u, to) {
-    sel = { u, mode: 'moved', to }; pvId = (u.awk || u.base).id; pvU = u; render(); const pos = ['前衛', '中衛', '後衛'][to[0] - 3] + 'の' + ['左', '中央', '右'][to[1]];
+    sel = { u, mode: 'moved', to }; pvId = (u.awk || u.base).id; pvU = u; render(); const pos = ['前衛', '中衛', '後衛'][ME ? 2 - to[0] : to[0] - 3] + 'の' + ['左', '中央', '右'][to[1]];
     layer.innerHTML = `<div class="ov low"><div class="dlg mvq" role="dialog" aria-label="移動確定"><h2>移動確定</h2><div class="mvb">${face(u)}<div><p>${esc(G.name(u))}を${pos}へ移動しますか</p><div class="row"><button class="pri" data-k="yes">移動を確定する</button><button data-k="no">やめる</button></div></div></div></div></div>`;
     near(() => seen($(`.cell[data-g="${to[0]}"][data-c="${to[1]}"]`))); const [y, n] = layer.querySelectorAll('[data-k]'); y.focus({ preventScroll: true }); y.onclick = () => { closeDlg(); const q = pend; pend = sel = pvU = null; q.res({ a: 'move', u, to }); }; n.onclick = () => { closeDlg(); sel = { u }; render(); };
   }
@@ -1976,7 +2074,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   const letGo = () => { if (!dg) return; clearTimeout(dg.t); if (dg.im) dg.im.remove(); const on = dg.on; dg = null; if (on && G) render(); };
   document.addEventListener('pointerdown', e => {
-    if (dg) return letGo(); if (e.button || !e.isPrimary || !isMain() || (sel && sel.mode && sel.mode !== 'move') || layer.firstChild || $('.fx')) return; const b = e.target.closest('.cell.u:not(.e)'), u = b && G.at(+b.dataset.g, +b.dataset.c); if (!u || u.p) return;
+    if (dg) return letGo(); if (e.button || !e.isPrimary || !isMain() || (sel && sel.mode && sel.mode !== 'move') || layer.firstChild || $('.fx')) return; const b = e.target.closest('.cell.u:not(.e)'), u = b && G.at(+b.dataset.g, +b.dataset.c); if (!u || u.p !== ME) return;
     dg = { u, b, id: e.pointerId, x: e.clientX, y: e.clientY, last: e }; dg.t = setTimeout(() => grab(dg.last), 230);
   });
   document.addEventListener('pointermove', e => { if (!dg || e.pointerId !== dg.id) return; dg.last = e; if (dg.on) return follow(e); if (Math.hypot(e.clientX - dg.x, e.clientY - dg.y) > 9) { if (e.pointerType === 'mouse') grab(e); else letGo(); } });
