@@ -285,6 +285,24 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
 /* 装備のアイコンが付く選択肢は、アイコンとカードを左に固定し、装備名だけを右へ伸ばす */
 .acts .opts button:has(>.aic){justify-content:flex-start;text-align:left}
 .acts .opts button:has(>.aic)>span{flex:1;min-width:0;text-align:left}
+/* アカウント(ログイン)の窓 */
+.acd{max-width:420px}
+.acw{text-align:left;font-size:13.5px;line-height:1.6}
+.acw p{margin:0 0 10px}
+.acw label{display:block;margin:8px 0 0;font-size:12.5px;color:#e8d9b8}
+.acw input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;font-size:16px;border-radius:6px;border:1px solid #a97f3a;background:#140f0b;color:#fff}
+.acw input:focus{outline:2px solid #ffd77a;outline-offset:1px}
+.acg{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;background:#fff!important;color:#222!important;border:1px solid #ccc!important;font-weight:700;border-radius:6px}
+.acg svg{width:20px;height:20px}
+.acor{display:flex;align-items:center;gap:8px;margin:14px 0 2px;color:#b8a888;font-size:12px}
+.acor:before,.acor:after{content:"";flex:1;height:1px;background:#6b5532}
+.acrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acrow button{min-height:42px}
+.acw .txt{margin-top:8px;font-size:12.5px;text-decoration:underline;background:none;border:0;color:#e8c97a;padding:4px 0}
+.acm{min-height:1.4em;margin:8px 0 0!important;color:#ff9b8a;font-weight:700}
+.acm.ok{color:#9fe0b0}
+.acu{font-size:16px;font-weight:700;color:#ffe2a0;word-break:break-all}
+#acct.in{border-color:#ffd77a;color:#ffe9b0}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1399,6 +1417,40 @@ window.BF = window.BF || {}; BF.DECKS = [
   {"id":"dadd85368","name":"闇光スターター","leader":15,"base":[15,5,21,23,25],"cards":[[6,1],[16,1],[22,1],[24,1],[28,2],[29,2],[30,1],[31,2],[32,2],[33,2],[34,1],[35,1],[37,2],[38,1],[39,1],[43,2],[44,2],[45,1],[46,1],[47,2],[50,1],[52,1],[53,1],[54,1],[56,1],[57,1],[58,1],[59,1],[60,2],[61,1],[62,2],[63,1],[69,1],[70,1],[74,1],[75,2],[76,1],[81,1],[82,1],[87,1],[88,1],[89,1],[90,1],[91,1],[96,1],[97,1],[102,1],[103,1]]},
   {"id":"d793f3ec2","name":"新ネクロシルリング-01","leader":7,"base":[7,3,13,15,17],"cards":[[4,1],[8,2],[14,1],[16,1],[18,2],[29,4],[32,4],[33,4],[36,3],[43,3],[44,3],[50,3],[53,4],[57,4],[58,3],[59,4],[60,4],[61,2],[62,3],[64,1],[65,2],[68,2],[69,4],[72,4],[75,2],[80,2],[86,2],[95,2],[101,4]]}
 ];
+</script><script>// アカウントとデータの同期(Firebase)。CFG に Firebase の firebaseConfig を入れると使えるようになる。空の間は何もしない。
+// サーバーには users/{uid} に decks・opt・recs を JSON の文字列で置く(Firestore は配列の中の配列を保存できないため)。
+(function () {
+  const CFG = { apiKey: 'AIzaSyBE0vOQ_nJOEEzbAruvrBaxOaQCyr4ZDUw', authDomain: 'the-buccaneer-fantasy.firebaseapp.com', projectId: 'the-buccaneer-fantasy', storageBucket: 'the-buccaneer-fantasy.firebasestorage.app', messagingSenderId: '410268035093', appId: '1:410268035093:web:539bae09e7c704355b061c' };
+  const V = '13.4.0', URL = m => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+  const on = !!CFG && /^https?:$/.test(location.protocol);
+  let A = null, F = null, auth = null, db = null, user = null, ready = null, timer = 0, pend = {};
+  const hooks = { pull: () => {}, change: () => {} }; // pull(data, user): ログインした時にサーバーの中身を渡す change(user): ログイン状態が変わった時
+  const boot = () => ready || (ready = (async () => {
+    const [app, a, f] = await Promise.all([import(URL('app')), import(URL('auth')), import(URL('firestore'))]);
+    A = a; F = f; const ap = app.initializeApp(CFG); auth = a.getAuth(ap); db = f.getFirestore(ap); auth.languageCode = 'ja';
+    a.getRedirectResult(auth).catch(() => {});
+    await new Promise(ok => { let first = true; a.onAuthStateChanged(auth, async u => { user = u; if (u) { try { await pull(); } catch (e) { console.warn(e); } } hooks.change(u); if (first) { first = false; ok(); } }); });
+  })().catch(e => { ready = null; throw e; }));
+  const ref = () => F.doc(db, 'users', user.uid);
+  const parse = d => { const o = {}; for (const k of ['decks', 'opt', 'recs']) if (typeof d[k] === 'string') try { o[k] = JSON.parse(d[k]); } catch (e) { } return o; };
+  async function pull() { const s = await F.getDoc(ref()); hooks.pull(s.exists() ? parse(s.data()) : null, user); }
+  // 変更をまとめて少し後に送る。now:すぐ送る
+  function push(data, now) {
+    if (!user || !F) return Promise.resolve(); for (const k in data) pend[k] = JSON.stringify(data[k]); clearTimeout(timer);
+    const send = () => { const d = pend; pend = {}; if (!user || !Object.keys(d).length) return Promise.resolve(); return F.setDoc(ref(), { ...d, at: F.serverTimestamp() }, { merge: true }).catch(e => console.warn(e)); };
+    if (now) return send(); timer = setTimeout(send, 1200); return Promise.resolve();
+  }
+  addEventListener('pagehide', () => { if (Object.keys(pend).length) push({}, true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && Object.keys(pend).length) push({}, true); });
+  const google = async () => { await boot(); const p = new A.GoogleAuthProvider(); try { await A.signInWithPopup(auth, p); } catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return A.signInWithRedirect(auth, p); throw e; } };
+  const mail = async (m, pw) => { await boot(); await A.signInWithEmailAndPassword(auth, m, pw); };
+  const signup = async (m, pw) => { await boot(); await A.createUserWithEmailAndPassword(auth, m, pw); };
+  const reset = async m => { await boot(); await A.sendPasswordResetEmail(auth, m); };
+  const out = async () => { await boot(); await push({}, true); await A.signOut(auth); };
+  // 失敗の理由を日本語にする
+  const why = e => ({ 'auth/invalid-credential': 'メールアドレスかパスワードが違います。', 'auth/wrong-password': 'メールアドレスかパスワードが違います。', 'auth/user-not-found': 'このメールアドレスのアカウントはありません。', 'auth/invalid-email': 'メールアドレスの形が正しくありません。', 'auth/email-already-in-use': 'このメールアドレスは登録済みです。「ログイン」を押してください。', 'auth/weak-password': 'パスワードは6文字以上にしてください。', 'auth/missing-password': 'パスワードを入れてください。', 'auth/too-many-requests': '何度も失敗したので、しばらく待ってからやり直してください。', 'auth/network-request-failed': 'インターネットにつながっていません。', 'auth/popup-closed-by-user': 'ログインの窓が閉じられました。', 'auth/cancelled-popup-request': 'ログインの窓が閉じられました。', 'auth/unauthorized-domain': 'このページの場所(ドメイン)がFirebaseで許可されていません。', 'auth/operation-not-allowed': 'このログイン方法がFirebaseで有効になっていません。' }[e && e.code] || (e && /api-key/.test(e.code || '') ? 'Firebaseの設定の値(apiKey)が正しくありません。' : '') || `ログインできませんでした(${(e && (e.code || e.message)) || '不明なエラー'})`);
+  window.BF.cloud = { on, boot, hooks, push, google, mail, signup, reset, out, why, user: () => user };
+})();
 </script><script>// 画面。ルール処理(engine.js)からの要求をPromiseで受けて、操作の結果を返す。
 (function () {
   const BF = window.BF, C = BF.C, $ = s => document.querySelector(s), app = $('#app'), layer = $('#layer');
@@ -1406,7 +1458,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   const src = k => (BF.IMG && BF.IMG[k]) || `img/${k}.${/gem|logo/.test(k) ? 'webp' : 'jpg'}`; document.documentElement.style.setProperty('--back', `url(${src('back')})`); document.documentElement.style.setProperty('--mat', `url(${src('title-p')})`); document.documentElement.style.setProperty('--matm', `url(${src('title-m')})`);
   const img = id => `<img src="${src(id)}" alt="${esc(BF.full(id))}" draggable="false">`;
   const mem = {}; const load = (k, d) => { try { const v = localStorage.getItem('bf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return k in mem ? mem[k] : d; } };
-  const save = (k, v) => { mem[k] = v; try { localStorage.setItem('bf.' + k, JSON.stringify(v)); } catch (e) { toast('このブラウザでは保存できません。閉じるとデッキが消えます'); } };
+  const save = (k, v, quiet) => { mem[k] = v; if (!quiet && ['decks', 'opt', 'recs'].includes(k) && BF.cloud && BF.cloud.user()) BF.cloud.push({ [k]: v }); try { localStorage.setItem('bf.' + k, JSON.stringify(v)); } catch (e) { toast('このブラウザでは保存できません。閉じるとデッキが消えます'); } };
   let tt; const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
   const SAMPLE = { id: 'sample', name: 'フィジカルネクロフェルロ', leader: 7, base: [7, 3, 11, 15, 19], cards: [[4, 1], [8, 2], [12, 1], [16, 1], [20, 1], [29, 4], [32, 4], [33, 4], [44, 4], [53, 4], [57, 2], [58, 3], [59, 3], [60, 4], [61, 2], [62, 4], [63, 2], [65, 2], [69, 4], [72, 2], [78, 3], [80, 3], [93, 2], [101, 3]] };
   const SAMPLE2 = { id: 'sample2', name: 'フィジカルキャプネクロ', leader: 1, base: [1, 3, 7, 13, 15], cards: [[2, 1], [4, 1], [8, 1], [14, 1], [16, 1], [29, 4], [32, 4], [33, 4], [44, 4], [53, 4], [57, 2], [58, 3], [59, 2], [60, 4], [61, 2], [62, 3], [63, 2], [65, 2], [69, 4], [72, 2], [79, 2], [80, 3], [85, 2], [94, 2], [100, 2], [101, 3]] };
@@ -1422,12 +1474,50 @@ window.BF = window.BF || {}; BF.DECKS = [
   // 押すたびに なし → 小 → 中 → 大 → なし と音量が変わる
   const VOL = [0, .25, .55, 1], VN = ['なし', '小', '中', '大'], lvl = k => opt[k] ? opt[k + 'v'] || 3 : 0, vols = () => { BF.bgm.vol(VOL[lvl('bgm')] || 1); BF.sound.vol(VOL[lvl('se')] || 1); };
   const sndBtns = () => [['bgm', 'BGM'], ['se', 'SE']].map(([k, l]) => `<button id="${k}" class="tbgm" aria-pressed="${!!opt[k]}" aria-label="${l}の音量">${l}: ${VN[lvl(k)]}</button>`).join('');
-  const sndOn = () => ['bgm', 'se'].forEach(k => { const b = $('#' + k); if (b) b.onclick = () => { const n = (lvl(k) + 1) % 4; opt[k] = n > 0; if (n) opt[k + 'v'] = n; save('opt', opt); vols(); if (k === 'se') { BF.sound.on(opt.se); if (opt.se) BF.sound.play('tap'); } else music(); b.setAttribute('aria-pressed', opt[k]); b.textContent = `${k === 'se' ? 'SE' : 'BGM'}: ${VN[n]}`; }; }); vols();
+  const sndOn = () => { const ab = $('#acct'); if (ab) ab.onclick = account; sndOn2(); };
+  const sndOn2 = () => ['bgm', 'se'].forEach(k => { const b = $('#' + k); if (b) b.onclick = () => { const n = (lvl(k) + 1) % 4; opt[k] = n > 0; if (n) opt[k + 'v'] = n; save('opt', opt); vols(); if (k === 'se') { BF.sound.on(opt.se); if (opt.se) BF.sound.play('tap'); } else music(); b.setAttribute('aria-pressed', opt[k]); b.textContent = `${k === 'se' ? 'SE' : 'BGM'}: ${VN[n]}`; }; }); vols();
+  // ---------- アカウント。ログインすると、デッキ・設定・対戦の記録をサーバーに保存し、ほかの端末と同じデータで遊べる(js/cloud.js)
+  const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? 'アカウント' : 'ログイン'}</button>` : '';
+  const acctLabel = () => { const b = $('#acct'); if (b) { b.textContent = CL.user() ? 'アカウント' : 'ログイン'; b.classList.toggle('in', !!CL.user()); } };
+  const local = () => ({ decks, opt, recs: load('recs', []) });
+  // サーバーの中身をこの端末に入れる。対戦の記録は両方を合わせる
+  function applyCloud(d) {
+    if (Array.isArray(d.decks) && d.decks.length) { decks = d.decks; save('decks', decks, true); }
+    if (d.opt && typeof d.opt === 'object') { Object.assign(opt, d.opt); save('opt', opt, true); vols(); }
+    if (Array.isArray(d.recs)) { const m = new Map(); for (const x of load('recs', []).concat(d.recs)) m.set(x.at, x); const L = [...m.values()].sort((a, b) => b.at - a.at).slice(0, 300); save('recs', L, true); if (L.length !== d.recs.length) CL.push({ recs: L }); }
+    if (!decks.some(x => x.id === opt.my)) opt.my = decks[0] && decks[0].id; if ($('.prep') && !layer.firstChild) home();
+  }
+  async function cloudPull(d, u) {
+    const was = load('cloud', null); if (!d || !d.decks) { save('cloud', u.uid, true); return CL.push(local(), true); }
+    if (was === u.uid) return applyCloud(d);
+    const k = await choose('どちらのデータを使いますか', [['acc', 'アカウントのデータを使う'], ['here', 'この端末のデータを使う']], `アカウントには、デッキ${d.decks.length}個と対戦の記録${(d.recs || []).length}件が保存されています。「この端末のデータを使う」を選ぶと、アカウントのデッキと設定はこの端末の内容で上書きされます(対戦の記録は合わせます)。`);
+    save('cloud', u.uid, true); if (k === 'here') { const r = d.recs; await CL.push({ decks, opt }, true); applyCloud({ recs: r || [] }); } else applyCloud(d);
+  }
+  if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.change = u => { acctLabel(); if (!u) save('cloud', null, true); if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
+  function account() {
+    const u = CL.user(), busy = v => layer.querySelectorAll('.acw button,.acw input').forEach(b => b.disabled = v), msg = (s, ok) => { const e = $('#acm'); if (e) { e.textContent = s; e.className = ok ? 'acm ok' : 'acm'; } };
+    if (u) {
+      dlg('アカウント', `<div id="acw" class="acw"><p class="acu">${esc(u.email || u.displayName || 'ログイン中')}</p><p>デッキ・設定・対戦の記録は、このアカウントに保存されています。ほかの端末でも同じアカウントでログインすると、同じデータで遊べます。</p><p id="acm" class="acm"></p></div>`, '<button class="pri" id="acx">閉じる</button><button id="aco">ログアウト</button>');
+      layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg;
+      $('#aco').onclick = async () => { busy(true); try { await CL.out(); closeDlg(); toast('ログアウトしました。この端末のデータはそのまま残ります'); } catch (e) { busy(false); msg(CL.why(e)); } };
+      return;
+    }
+    dlg('ログイン', `<div id="acw" class="acw"><p>ログインすると、デッキ・設定・対戦の記録がサーバーに保存され、スマホでもPCでも同じデータで遊べます。ログインしなくても、今までどおり遊べます。</p><button id="acg" class="acg"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4-13.6-9.6l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Googleでログイン</button><div class="acor"><span>またはメールアドレスで</span></div><label>メールアドレス<input id="acem" type="email" autocomplete="email" inputmode="email"></label><label>パスワード(6文字以上)<input id="acpw" type="password" autocomplete="current-password"></label><div class="acrow"><button id="acin" class="pri">ログイン</button><button id="acup">新しく登録</button></div><button id="acrs" class="txt">パスワードを忘れた時</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="acx">閉じる</button>');
+    layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg; CL.boot().catch(() => msg('ログインの準備ができませんでした。インターネットにつながっているか確かめてください。'));
+    const run = async (f, done) => { busy(true); msg('通信しています…', true); try { await f(); if (done) msg(done, true); else closeDlg(); } catch (e) { msg(CL.why(e)); } busy(false); };
+    const em = () => $('#acem').value.trim(), pw = () => $('#acpw').value;
+    $('#acg').onclick = () => run(() => CL.google());
+    const need = f => () => !em() ? msg('メールアドレスを入れてください。') : !pw() ? msg('パスワードを入れてください。') : run(f);
+    $('#acin').onclick = need(() => CL.mail(em(), pw()));
+    $('#acup').onclick = need(() => CL.signup(em(), pw()));
+    $('#acrs').onclick = () => em() ? run(() => CL.reset(em()), 'パスワードを決め直すメールを送りました。メールのリンクから新しいパスワードを決めてください。') : msg('先にメールアドレスを入れてください。');
+    $('#acpw').onkeydown = e => { if (e.key === 'Enter') $('#acin').click(); };
+  }
   const ABOUT = ['現在開発中のアプリなので日々アップデートしていきます。', 'このカードゲームは実物のカードを購入することができます。', '※カードのデザインにはAIは使用しておらず、全て実物をカメラで撮影した写真を使用しています。'];
   function title() {
     closeDlg(); scrollTo(0, 0); const R = (a, b) => (a + Math.random() * (b - a)).toFixed(1), sparks = Array.from({ length: 22 }, (_, i) => `<i style="left:${R(3, 97)}%;--s:${R(2, 5)}px;--c:${['#ff6a4d', '#ffd27a', '#9be36b', '#6f8bff'][i % 4]};--x:${R(-50, 50)}px;--t:${R(9, 18)}s;--d:-${R(0, 18)}s"></i>`).join('');
     app.innerHTML = `<main class="ttl" style="${['m', 'p', 'fog', 'gem', 'logo'].map(k => `--${k}:url(${src('title-' + k)})`).join(';')}"><div class="tbg" aria-hidden="true"></div><div class="tfog" aria-hidden="true"><i></i><i></i></div><div class="tsp" aria-hidden="true">${sparks}</div><div class="tart" aria-hidden="true"><div class="tlg"><div class="tgm"><i></i><img src="${src('title-gem')}" alt=""><b></b></div><div class="tnm"><img src="${src('title-logo')}" alt=""><b></b></div></div></div><h1 class="vh">THE BUCCANEER FANTASY</h1>
-<div class="tsnd">${sndBtns()}</div><nav aria-label="メニュー"><button id="tg" class="tm main">ゲームを始める</button><a id="tw" class="tm" href="https://www.buccaneer-fantasy.com/" target="_blank" rel="noopener">このカードゲームについて<small>ホームページを別のタブで開きます</small></a><button id="ta" class="tm">このアプリについて</button></nav></main>`;
+<div class="tsnd">${acctBtn()}${sndBtns()}</div><nav aria-label="メニュー"><button id="tg" class="tm main">ゲームを始める</button><a id="tw" class="tm" href="https://www.buccaneer-fantasy.com/" target="_blank" rel="noopener">このカードゲームについて<small>ホームページを別のタブで開きます</small></a><button id="ta" class="tm">このアプリについて</button></nav></main>`;
     $('#tg').onclick = () => { scrollTo(0, 0); home(); }; $('#ta').onclick = about; sndOn(); music();
   }
   function about() {
@@ -1439,7 +1529,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     closeDlg(); const ok = decks.filter(d => !BF.checkDeck(d).length); if (!ok.some(d => d.id === opt.my)) opt.my = ok[0] && ok[0].id; if (!ok.some(d => d.id === opt.cpu)) opt.cpu = ok[0] && ok[0].id;
     const D = k => decks.find(d => d.id === opt[k]), seg = (k, t, o) => `<div class="pset" role="group" aria-label="${t}"><span>${t}</span><div class="pseg">${o.map(([v, l]) => `<button data-set="${k}" data-val="${v}" aria-pressed="${String(opt[k]) === String(v)}">${l}</button>`).join('')}</div></div>`;
     const side = (k, t) => { const d = D(k); return `<div class="pside ${k}"><button class="pcard" data-pick="${k}" aria-label="${t}のデッキを変える">${d ? img(d.leader) : `<img src="${src('back')}" alt="">`}</button><small>${t}</small><b>${d ? esc(d.name) : 'デッキがありません'}</b><button class="pch2" data-pick="${k}">デッキを変える</button></div>`; };
-    app.innerHTML = `<main class="prep"><div class="pbg" aria-hidden="true"></div><div class="pfr" aria-hidden="true">${['tl', 'tr', 'bl', 'br'].map(k => ORN.replace('%', k)).join('')}</div><div class="pnav"><button id="tb" class="txt">‹ タイトルに戻る</button><div class="tsnd"><button id="recs" class="tbgm">対戦の記録</button>${sndBtns()}</div></div><h1>対戦の準備</h1><div class="prule"></div>
+    app.innerHTML = `<main class="prep"><div class="pbg" aria-hidden="true"></div><div class="pfr" aria-hidden="true">${['tl', 'tr', 'bl', 'br'].map(k => ORN.replace('%', k)).join('')}</div><div class="pnav"><button id="tb" class="txt">‹ タイトルに戻る</button><div class="tsnd">${acctBtn()}<button id="recs" class="tbgm">対戦の記録</button>${sndBtns()}</div></div><h1>対戦の準備</h1><div class="prule"></div>
 <section class="pduel" aria-label="対戦するデッキ">${side('my', 'あなた')}<div class="pmid"><img class="pgem" src="${src('title-gem')}" alt=""><button class="pgo" id="go" ${ok.length ? '' : 'disabled'}>対戦を始める</button><div class="pgo2s"><button class="pgo2" id="rnd" ${ok.length ? '' : 'disabled'}>ランダム対戦<small>CPUのデッキをランダムに選んで開始</small></button><button class="pgo2" id="mir" ${ok.some(d => d.id === opt.my) ? '' : 'disabled'}>ミラーデッキ対戦<small>CPUもあなたと同じデッキで開始</small></button></div></div>${side('cpu', 'CPU')}</section>
 <section class="psets" aria-label="対戦の設定">${seg('level', 'CPUの難易度', [['normal', 'ノーマル'], ['hard', 'ハード']])}${seg('first', '先攻', [['r', 'サイコロ'], ['0', 'あなた'], ['1', 'CPU']])}${seg('show', '使ったカード', [['tap', 'タップで消す'], ['quick', '瞬間表示']])}${seg('open', 'CPUの手札', [[false, '隠す'], [true, '見せる']])}${seg('undo', '「1つ戻す」の回数', [[0, 'なし'], [1, '1回'], [2, '2回']])}</section>
 <section class="pdecks"><div class="pdh"><h2>デッキ</h2><div class="pdb2"><a id="build" class="pdbl" href="https://deck.buccaneer-fantasy.com/" target="_blank" rel="noopener">デッキを構築する<small>別のタブで開きます</small></a><button id="pickimg">＋ 画像からデッキを登録</button></div><input type="file" accept="image/*" id="file" hidden></div><p class="pnote">デッキ構築アプリの「画像を共有」で作った画像を選ぶと、カードと枚数を読み取ります。<button id="howto" class="lnk">登録のやり方を見る</button></p>
