@@ -316,6 +316,9 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
 .acrow2 input{margin-top:0!important;flex:1;min-width:0}
 .acrow2 button{flex:none;min-width:72px}
 .acu2{font-size:12px;color:#b8a888;margin-top:6px!important;word-break:break-all}
+#thk{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:59;padding:8px 18px;border-radius:999px;background:#0d1f3a;border:2px solid #7ab8ff;box-shadow:0 4px 18px #000a;color:#e6f1ff;font-weight:800;pointer-events:none;animation:thkp 1.4s ease-in-out infinite}
+#thk[hidden]{display:none}
+@keyframes thkp{50%{opacity:.6}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1542,15 +1545,16 @@ window.BF = window.BF || {}; BF.DECKS = [
   }
   // ---------- 対人戦(合言葉の部屋)。両方の端末で同じルール処理を動かし、選んだ操作だけを送り合う(js/cloud.js の room)
   const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  function thk(who) { let e = $('#thk'); if (!who) { if (e) e.hidden = true; return; } if (!e) { document.body.insertAdjacentHTML('beforeend', '<div id="thk" role="status" aria-live="polite" hidden></div>'); e = $('#thk'); } e.textContent = `${who}が思考中…`; e.hidden = false; }
   function mkNet(code, seat, foe) {
     const got = new Map(), wt = new Map(), q = new Map(); let un = [];
     const N = { code, seat, foe, over: false,
       take(n, v) { got.set(n, v); const f = wt.get(n); if (f) { wt.delete(n); f(v); } },
-      async wait(r, n) { if (r.t === 'info') return true; N.mine = false; const my = run; render(); await settle(); const v = got.has(n) ? got.get(n) : await new Promise(f => wt.set(n, f)); if (my !== run) return new Promise(() => {}); return dec(v, r); },
+      async wait(r, n) { if (r.t === 'info') return true; N.mine = false; const my = run; render(); await settle(); let v; if (got.has(n)) v = got.get(n); else { const show = G && G.active === ME && G.winner === null; if (show) thk(N.foe); v = await new Promise(f => wt.set(n, f)); if (show) thk(null); } if (my !== run) return new Promise(() => {}); return dec(v, r); },
       send(n, v) { if (!got.has(n)) q.set(n, v); },
       trim(len) { for (const k of [...q.keys()]) if (k >= len) q.delete(k); },
       flush() { const L = [...q].sort((a, b) => a[0] - b[0]); q.clear(); for (const [n, v] of L) CL.room.put(code, n, v).catch(e => { console.warn(e); toast('通信に失敗しました。インターネットを確かめてください'); }); },
-      stop() { un.forEach(f => f()); un = []; }
+      stop() { un.forEach(f => f()); un = []; thk(null); }
     };
     un.push(CL.room.moves(code, (n, v) => N.take(n, v)));
     un.push(CL.room.watch(code, d => { if (!d || NET !== N) return; const k = 'ext' + (1 - seat); if (d[k] && d[k] !== N.fx) { N.fx = d[k]; toast(`${N.foe}は長考中です(延長 残り${2 - d[k]}回)`); } if (d.quit !== undefined && d.quit !== null && d.quit !== seat && !N.over) foeQuit(); }));
@@ -1565,7 +1569,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     closeDlg(); const foe = (seat ? rm.hostName : rm.guestName) || 'Unknown'; if (NET) NET.stop();
     NET = mkNet(code, seat, foe); ME = seat; OP = 1 - seat;
     match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '対人戦', net: { code, seat, foe } };
-    scrollTo(0, 0); BF.sound.on(opt.se); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music();
+    opt.fast = true; save('opt', opt); scrollTo(0, 0); BF.sound.on(opt.se); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music();
   }
   async function online() {
     if (!CL.on) return toast('このページでは対人戦を使えません。公開版のページを開いてください');
@@ -1739,7 +1743,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       if (replay.length) { const e = replay.shift(); v = dec(e, r); if (NET && r.p === ME && r.t !== 'info') NET.send(hist.length, e); } else { mute = false; saved = null; keep(); autoA = r2 => ai(r2, g); v = await (r.p === ME ? (BF.autoMe ? cpu(r, g) : NET ? timed(r) : human(r)) : NET ? NET.wait(r, hist.length) : cpu(r, g)); if (my !== run) return never(); if (NET && r.p === ME && r.t !== 'info') NET.send(hist.length, enc(v, r)); if (my !== run) return never(); }
       hist.push(enc(v, r)); if (!replay.length) keep(); return v;
     };
-    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ decks: match.decks, state: st, names: NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; await fx(e); if (my !== run) return never(); } });
+    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ decks: match.decks, state: st, names: NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; if (NET && e.t !== 'ng') { NET.flush(); if (point) point.clean = false; } await fx(e); if (my !== run) return never(); } });
     if (st) G.log.push(...st.log);
     G.run().then(() => { if (my === run && mute) { forget(); over(); } }).catch(e => { if (my !== run) return; console.error(e); if (saved && (saved.snap || saved.match.state)) return fromSnap(saved); forget(); choose('エラーで対戦が止まりました', [['copy', '記録をコピーする'], ['home', 'ホームに戻る']], '「記録をコピーする」で内容をスレッドに貼ってもらえれば直します。').then(async k => { if (k === 'copy') await copyLog(String(e.stack || e)); leave(); }); });
   }
@@ -1814,6 +1818,8 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const vf = BF.vfx, box = e => e && e.getBoundingClientRect(), cellOf = u => u && app.querySelector(`.cell[data-g="${u.g}"][data-c="${u.c}"]`), hue = id => C[id].el || (C[id].kind === 'legend' ? '闇' : 'gold'), FT = () => opt.fast ? 190 : 300, HOLD = () => opt.show !== 'quick', FAST = .5;
   const SND = { base: 'play', awk: 'awaken', equip: 'play', item: 'play', legend: 'play' };
   // 「速さ: 速い」の時は、カードが飛ぶ動きや光の演出も速くする(途中で切り替えても次の動きから効く)
+  const setFast = v => { opt.fast = v; save('opt', opt); const k = v ? SPD : 1 / SPD; document.getAnimations().forEach(a => { a.playbackRate = v ? (a.playbackRate === 1 ? SPD : a.playbackRate) : (a.playbackRate === SPD ? 1 : a.playbackRate); }); const n = Date.now(); if (busy > n) busy = n + (busy - n) / k; };
+  let spAt = 0; document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#sp'); if (!b || !G || e.button) return; spAt = Date.now(); setFast(!opt.fast); b.textContent = `速さ: ${opt.fast ? '速い' : '普通'}`; }, true);
   const SPD = 1.8, A0 = Element.prototype.animate; Element.prototype.animate = function (k, o) { const a = A0.call(this, k, o); if (opt.fast && G) a.playbackRate = SPD; return a; };
   document.addEventListener('animationstart', e => { if (opt.fast && G) e.target.getAnimations().forEach(a => { if (a.playbackRate === 1) a.playbackRate = SPD; }); }, true);
   async function fx(e) {
@@ -1911,7 +1917,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       if (d) { vf.burst(r.left + w / 2, r.top + h / 2, eq ? 'blue' : 'red', eq ? 30 : 60, eq ? .8 : 1.2); if (!eq) vf.shake($('.board'), 1.1); } im.style.visibility = 'hidden'; const inf = el.querySelector('.inf'); if (inf) inf.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
     } await wait(ms);
   }
-  async function over() { vf.clear(); G.attack = null; pend = sel = pvU = null; render(); // 攻撃の途中で決着すると攻撃中の画面のままになり、戻るボタンが隠れていた
+  async function over() { vf.clear(); thk(null); G.attack = null; pend = sel = pvU = null; render(); // 攻撃の途中で決着すると攻撃中の画面のままになり、戻るボタンが隠れていた
     const k = await choose(G.winner === ME ? 'あなたの勝ちです' : 'あなたの負けです', (NET ? [] : [['again', 'もう一度対戦する']]).concat([['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), `${G.why}(${G.turn}ターン目)`); if (k === 'again') return start(match.decks[1], match.how); if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
   function leave() { tmHide(); clearTimeout(tmr); if (NET) { if (G && G.winner === null && !NET.over) CL.room.set(NET.code, { quit: ME }).catch(() => {}); NET.stop(); NET = null; ME = 0; OP = 1; } forget(); run++; G = BF.G = null; music(); document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
   async function copyLog(ex) { const s = G.log.map(l => l.s).join('\n') + `\n[再現用 ${JSON.stringify({ ...match, hist })}]` + (ex ? '\n' + ex : ''); try { await navigator.clipboard.writeText(s); toast('記録をコピーしました'); } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast(ok ? '記録をコピーしました' : 'コピーできませんでした'); } }
@@ -2039,7 +2045,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (r && EQB(r.why) && pend.acts) r.opts.forEach((o, i) => { const e = app.querySelector(`button[data-eq="1${o.k}"]`); if (!e) return; e.classList.add('axe'); e.setAttribute('aria-label', `${o.l}を破壊する`); e.onclick = () => pend.acts.list[i].f(); });
     on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
     on('#et', async () => { if (me.units.some(u => !G.cantAttack(u)) && await choose('ターンを終了しますか', [['yes', '攻撃せずに終了する'], ['no', '続ける']], 'まだ攻撃できるキャラがいます。', { at: '#et' }) !== 'yes') return; answer({ a: 'end' }); });
-    on('#cs', () => { delete sel.mode; render(); }); on('#sk', () => answer(null)); on('#rs', over); on('#cl', () => copyLog()); on('#sp', () => { opt.fast = !opt.fast; save('opt', opt); render(); }); on('#lv', () => { opt.level = opt.level === 'hard' ? 'normal' : 'hard'; save('opt', opt); render(); }); on('#sw', () => { opt.show = opt.show === 'quick' ? 'tap' : 'quick'; save('opt', opt); render(); }); sndOn(); on('#ol', () => $('.log').classList.add('open')); on('#lx', () => $('.log').classList.remove('open'));
+    on('#cs', () => { delete sel.mode; render(); }); on('#sk', () => answer(null)); on('#rs', over); on('#cl', () => copyLog()); on('#sp', b => { if (spAt && Date.now() - spAt < 800) return; setFast(!opt.fast); b.textContent = `速さ: ${opt.fast ? '速い' : '普通'}`; }); on('#lv', () => { opt.level = opt.level === 'hard' ? 'normal' : 'hard'; save('opt', opt); render(); }); on('#sw', () => { opt.show = opt.show === 'quick' ? 'tap' : 'quick'; save('opt', opt); render(); }); sndOn(); on('#ol', () => $('.log').classList.add('open')); on('#lx', () => $('.log').classList.remove('open'));
     on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], NET ? '対人戦を途中でやめると、あなたの負けになります。' : '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') { if (NET && G.winner === null) { CL.room.set(NET.code, { quit: ME }).catch(() => {}); G.winner = OP; G.why = '対戦を途中でやめました'; record(); } leave(); } else layer.append(...keep); });
   }
   let wasPc = pcv(); addEventListener('resize', () => { if (G && $('.pop')) popAt(pend && pend.r); if (nearBy) nearBy(); if (G && wasPc !== pcv()) { wasPc = pcv(); render(); } if (G) { document.querySelectorAll('.arrow').forEach(x => x.remove()); arrow(); } });
