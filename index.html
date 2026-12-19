@@ -373,6 +373,9 @@ grid-template:"pane tbl eff" auto "pane tbl log" minmax(0,1fr) "pane tbl efm" au
 body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{pointer-events:none}
 #spb{position:fixed;z-index:86;top:6px;left:6px;max-width:calc(100vw - 12px);display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#0d1a2aee;border:1px solid #6fb0ff;box-shadow:0 6px 20px #000a}
 #spb b{font:700 14px/1 var(--serif);color:#bfe0ff;padding:0 4px}#spb span{font-size:13px;color:#eef5ff}#spb button{min-height:32px;padding:0 12px;font-size:13px;border-radius:999px}
+#tmr.tms{flex-direction:column;justify-content:center;gap:8px;padding:12px 10px;border-radius:12px;box-sizing:border-box}
+#tmr.tms b{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:34px;line-height:1.1}#tmr.tms b small{font-size:13px;font-weight:700;color:#d8ccb4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tmr.tms.low{padding:12px 10px;border-radius:12px}#tmr.tms.low b{font-size:38px}#tmr.tms button{width:100%;min-height:36px}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1608,7 +1611,7 @@ window.BF = window.BF || {}; BF.DECKS = [
       send(n, v) { if (!got.has(n)) q.set(n, v); },
       top() { let m = -1; for (const k of got.keys()) if (k > m) m = k; return m; },
       trim(len) { for (const k of [...q.keys()]) if (k >= len) q.delete(k); },
-      flush() { const L = [...q].sort((a, b) => a[0] - b[0]); q.clear(); for (const [n, v] of L) CL.room.put(code, n, v).catch(e => { console.warn(e); toast('通信に失敗しました。インターネットを確かめてください'); }); },
+      flush() { const L = [...q].sort((a, b) => a[0] - b[0]); q.clear(); for (const [n, v] of L) CL.room.put(code, n, v).catch(e => { console.warn(e); setTimeout(() => { if (NET === N && !got.has(n)) toast('通信に失敗しました。インターネットを確かめてください'); }, 2500); }); },
       stop() { un.forEach(f => f()); un = []; thk(null); }
     };
     un.push(CL.room.moves(code, (n, v) => N.take(n, v)));
@@ -1916,10 +1919,11 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (N && G && G.winner === null && !RP && !N.over) { if (N.my) { who = 'me'; left = N.dl - now; } else if (N.fw !== null && N.fw !== undefined && N.fdl) { who = N.fw; left = N.fdl - now; } }
     if (who === null) { if (e) e.hidden = true; return; }
     const el = tmEl(), s = Math.max(0, Math.ceil(left / 1000)), me = who === 'me', x = el.querySelector('#tmx'); el.hidden = false; el.classList.toggle('low', s <= 10); el.classList.toggle('foe', !me);
-    const nm = me ? 'あなた' : N.spec ? (G.P[who] ? G.P[who].name : '') : N.foe; el.querySelector('b').textContent = `${nm}の残り ${s}秒`;
+    const nm = me ? 'あなた' : N.spec ? (G.P[who] ? G.P[who].name : '') : N.foe, pn = $('.pane'), pl = document.querySelectorAll('.plate'), p = pl.length ? pl[me || who === ME ? pl.length - 1 : 0] : null, pr = pn && pn.getBoundingClientRect(), side = !!(pr && p && pr.width >= 140 && pr.right <= p.getBoundingClientRect().left); el.classList.toggle('tms', side);
+    el.querySelector('b').innerHTML = side ? `<small>${esc(nm)}の残り</small>${s}秒` : `${esc(nm)}の残り ${s}秒`;
     x.hidden = !(me && s <= 10); x.textContent = `延長 +60秒(残り${2 - (N.ext || 0)}回)`; x.disabled = (N.ext || 0) >= 2; x.onclick = tmExt;
-    const pl = document.querySelectorAll('.plate'), p = pl.length ? pl[me || who === ME ? pl.length - 1 : 0] : null;
-    if (p && p.lastElementChild) { const lc = p.lastElementChild.getBoundingClientRect(), pr = p.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; el.style.transform = 'none'; el.style.left = Math.max(6, Math.min(innerWidth - w - 6, lc.right + 10)) + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, pr.top + pr.height / 2 - h / 2)) + 'px'; } else { el.style.transform = el.style.left = el.style.top = ''; }
+    if (side) { const h = el.offsetHeight; el.style.transform = 'none'; el.style.left = pr.left + 'px'; el.style.width = pr.width + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, Math.max(innerHeight - h - 16, pr.bottom + 10))) + 'px'; }
+    else if (p && p.lastElementChild) { el.style.width = ''; const lc = p.lastElementChild.getBoundingClientRect(), pr = p.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; el.style.transform = 'none'; el.style.left = Math.max(6, Math.min(innerWidth - w - 6, lc.right + 10)) + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, pr.top + pr.height / 2 - h / 2)) + 'px'; } else { el.style.transform = el.style.left = el.style.top = el.style.width = ''; }
   }
   function tmExt() { const N = NET; if (!N || !N.my || (N.ext || 0) >= 2) return; N.ext = (N.ext || 0) + 1; N.dl = Math.max(N.dl, Date.now()) + T60; CL.room.set(N.code, { ['ext' + ME]: N.ext, ['extAt' + ME]: Date.now() }).catch(() => {}); tmPaint(); }
   setInterval(() => { if (NET) tmPaint(); }, 250);
