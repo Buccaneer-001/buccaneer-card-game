@@ -955,7 +955,8 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       const u = A.u; let t = A.t;
       if (!A.far) {
         if (!inShape(u, t)) return { r: 'miss', t };
-        if (top(u).at !== '魔') { const b = between(u, t).filter(w => w.p !== u.p).sort((x, y) => Math.abs(x.g - u.g) - Math.abs(y.g - u.g))[0]; if (b) { if (!inShape(u, b)) return { r: 'miss', t, by: b }; t = b; } }
+        const tw = taunt(u); if (tw && tw !== t) return { r: 'miss', t, by: tw, tn: true };
+        if (top(u).at !== '魔') { const b = between(u, t).filter(w => w.p !== u.p).sort((x, y) => Math.abs(x.g - u.g) - Math.abs(y.g - u.g))[0]; if (b) return { r: 'miss', t, by: b }; }
       }
       return { r: atk(u) >= def(t) ? 'ok' : 'hit', t };
     };
@@ -992,7 +993,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       }
       // 射程の再確認
       const f = forecast(A);
-      if (f.r === 'miss') { say(f.by ? '前のキャラに遮られて攻撃失敗' : '射程から外れて攻撃失敗', p); await G.fx({ t: 'result', A, r: 'miss' }); return; }
+      if (f.r === 'miss') { say((f.tn ? `正面の${name(f.by)}に攻撃を引きつけられて攻撃失敗` : f.by ? `${name(f.by)}に遮られて攻撃失敗` : '射程から外れて攻撃失敗') + '(回避成功)', p); await G.fx({ t: 'result', A, r: 'miss' }); return; }
       if (f.t !== A.t) { A.t = f.t; say(`攻撃対象が前にいる${name(f.t)}に移った`, p); }
       t = A.t; const a = atk(u), b = def(t), ok = a >= b; A.a = a; A.b = b; say(`攻撃力${a} 対 防御力${b}: ${ok ? '攻撃成功' : '攻撃命中(防いだ)'}`, p); await G.fx({ t: 'result', A, r: ok ? 'ok' : 'hit' });
       const onHit = !ok || rules.hitOnSuccess, weaponX = G.P[p].weapon, armorX = foe.armor, aid = (u.awk || u.base).id, can = abil(u), T = G.turn, alive = () => units(d).includes(t);
