@@ -449,6 +449,62 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 .dkm .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dkm .opts button{margin:0}.dkm .opts button:nth-child(n+3){grid-column:1/-1}
 .dds{margin:0 0 10px;padding:9px 12px;border-left:3px solid #d6a94f;background:#d6a94f14;border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.65;color:#f1e3c2;text-align:left;word-break:auto-phrase}
 .pg .pc.on,.pg .pc.yes.on{border:3px solid #ff3b2f;box-shadow:0 0 0 2px #ff3b2f,0 0 16px #ff3b2fcc;outline:none}
+
+.mat.cm:before{border:0;border-image:none;background:#15100d var(--mt) center/cover no-repeat;filter:none}
+.battle:not(.pcm){position:relative;isolation:isolate}
+.mtm{position:absolute;left:0;right:0;z-index:-1;pointer-events:none;background:#15100d var(--mt) center/cover no-repeat;border-radius:12px;box-shadow:0 4px 14px #000a}
+.mtm.mtf{transform:rotate(180deg)}
+.ov.mtd{background:none;align-items:end;pointer-events:none}.ov.mtd .dlg{pointer-events:auto;width:min(980px,98vw);max-width:none;margin-bottom:6px;box-shadow:0 -4px 24px #000c}
+.ov.mtd .body{padding-top:6px;padding-bottom:4px}
+.mts{display:flex;gap:6px;margin-bottom:6px}.mts button{flex:1;padding:6px}.mts button.on{background:#f2cf3c;color:#1a1208}
+.mtg{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.mtg.ph{grid-auto-columns:92px}
+.mth{font-size:12px;opacity:.75;margin-right:auto}
+.mtg button{padding:0;border:3px solid transparent;border-radius:8px;background:#0006;display:grid;overflow:hidden;position:relative;min-height:0}
+.mtg button img,.mtg button span{width:100%;aspect-ratio:8/3;object-fit:cover;display:grid;place-items:center;color:#cfa14c}
+.mtg.ph button img,.mtg.ph button span{aspect-ratio:5/4}
+.mtg button b{position:absolute;left:4px;top:3px;font-size:12px;background:#000a;padding:0 5px;border-radius:4px}
+.mtg button.on{border-color:#ff3b2f;box-shadow:0 0 10px #ff3b2fcc}
+.battle.hm .board{--bg2:#1f1a1573}.battle.hm .cell{border-color:#5a4a3699}
+.mtg::-webkit-scrollbar{height:6px}.mtg::-webkit-scrollbar-thumb{background:#8d6527;border-radius:3px}.mtg::-webkit-scrollbar-track{background:#0004}
+
+.avt{position:absolute;z-index:2;border-radius:14px;overflow:hidden;pointer-events:none;background:#0d0a08;box-shadow:0 0 0 1px #cfa14c,0 0 0 4px #1a120b,0 0 0 5px #8d6527,0 10px 30px #000c,0 0 26px #f2cf3c33;animation:avIn .6s ease-out}
+.avp{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;transform:scale(1.04);animation:avZ 18s ease-in-out infinite alternate;filter:saturate(1.1) contrast(1.05)}
+.avt:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#0000 35%,#0d0a08cc 78%,#0d0a08 100%),radial-gradient(120% 80% at 50% 30%,#0000 50%,#000a 100%)}
+.avs{position:absolute;inset:-40% -60%;z-index:2;background:linear-gradient(105deg,#0000 42%,#fff2 50%,#0000 58%);animation:avS 7s ease-in-out infinite}
+.avc{position:absolute;z-index:3;width:26px;height:26px;border:2px solid #f2cf3c;filter:drop-shadow(0 0 4px #f2cf3c88)}
+.avc.tl{left:7px;top:7px;border-right:0;border-bottom:0;border-top-left-radius:8px}.avc.tr{right:7px;top:7px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.avc.bl{left:7px;bottom:7px;border-right:0;border-top:0;border-bottom-left-radius:8px}.avc.br{right:7px;bottom:7px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.avn{position:absolute;z-index:3;left:0;right:0;bottom:14px;text-align:center;display:grid;gap:2px;text-shadow:0 2px 6px #000}
+.avn small{font:600 10px var(--serif);letter-spacing:.35em;color:#cfa14c}
+.avn b{font:700 22px var(--serif);letter-spacing:.08em;background:linear-gradient(180deg,#fff6d8,#f2cf3c 55%,#b8862e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000)}
+.avu{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:#efe6d4}
+.avu em{font-style:normal;font-weight:700;font-size:11px;padding:0 6px;border-radius:9px;background:#f2cf3c;color:#1a1208}
+.avt.awk{box-shadow:0 0 0 1px #f2cf3c,0 0 0 4px #1a120b,0 0 0 5px #f2cf3c,0 10px 30px #000c,0 0 34px #f2cf3c66}
+@keyframes avZ{from{transform:scale(1.04)}to{transform:scale(1.14) translateY(-2%)}}
+@keyframes avS{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@keyframes avIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.avp,.avs,.avt{animation:none}}
+.hc{touch-action:pan-x}
+.hc.flg{visibility:hidden}
+.hc.flim{position:fixed;z-index:9000;margin:0;pointer-events:none;filter:drop-shadow(0 10px 18px #000d);transform-origin:50% 60%}
+.hc.flim.flok{border-color:#f2cf3c;box-shadow:0 0 22px #f2cf3c}
+.hc.flim.flgo{opacity:0;transition:opacity .2s}
+
+.dvfx .dvh{font:700 22px var(--serif);letter-spacing:.2em;color:#e0574a;text-shadow:0 0 14px #c2483a}
+.dvs{position:relative;width:330px;height:170px;margin:10px auto}
+.dvc{position:absolute;left:50%;top:10px;width:106px;height:148px;margin-left:-53px;border-radius:7px;box-shadow:0 6px 16px #000c;animation:var(--dv,2.6s) ease-in-out both}
+.dvc img{position:absolute;inset:0;width:100%;height:100%;border-radius:7px;object-fit:cover}
+.dvc .fc{animation:dvFc var(--dv,2.6s) linear both}
+.dvs .dc0{animation-name:dvA;z-index:1}.dvs .dc1{animation-name:dvB;z-index:2}.dvs .dc2{animation-name:dvC;z-index:3}
+.dvm .dc0{animation-name:dvA,dvFl}.dvm .dc1{animation-name:dvB,dvFl}.dvm .dc2{animation-name:dvC,dvFl}
+@keyframes dvFc{0%{opacity:1}22%{opacity:0}100%{opacity:0}}
+@keyframes dvFl{0%,14%{scale:1 1}22%{scale:0 1}30%,100%{scale:1 1}}
+@keyframes dvA{0%,30%{transform:translateX(-110px)}40%{transform:translate(0,-18px) rotate(-8deg);z-index:4}50%{transform:translateX(110px);z-index:1}60%{transform:translate(-110px,10px) rotate(5deg)}70%{transform:translate(0,-10px);z-index:2}80%,100%{transform:translate(-4px,4px);z-index:1}}
+@keyframes dvB{0%,30%{transform:none}40%{transform:translate(-110px,12px) rotate(6deg);z-index:1}50%{transform:translate(0,-16px) rotate(6deg);z-index:4}60%{transform:translateX(110px)}70%{transform:translateX(-110px);z-index:1}80%,100%{transform:none;z-index:2}}
+@keyframes dvC{0%,30%{transform:translateX(110px)}40%{transform:translate(110px,-10px) rotate(-4deg)}50%{transform:translateX(-110px);z-index:2}60%{transform:translate(0,-18px) rotate(-6deg);z-index:4}70%{transform:translateX(110px)}80%{transform:translate(4px,-4px);z-index:3}88%,100%{transform:translate(0,-34px) scale(1.08);z-index:3;box-shadow:0 0 26px #e0574a,0 10px 20px #000c}}
+.dvfx .dvt{font-size:14px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.dvc,.dvc .fc{animation:none!important}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -469,7 +525,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 })();
 </script></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
-<script src="cards3.js"></script><script src="cards1.js"></script><script src="cards2.js"></script>
+<script src="cards3.js"></script><script src="cards1.js"></script><script src="cards2.js"></script><script src="cards4.js"></script>
 <script>// カード104種のデータ。idはデッキサイト(ABYSS CODEX)のカードidと同じ番号。
 (function (root) {
   const C = {};
@@ -998,7 +1054,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         if (n === 4) await discard(1 - p, shuffle(G.P[1 - p].hand.slice()).slice(0, 3)); if (n === 5) await graveToHand(p, await pick(p, { why: 'search', title: '手札に加えるカードを2枚', cards: q.grave.slice(), max: 2 })); if (n === 6 && q.deck.length) { q.life.push(q.deck.shift()); say('ライフ+1', p); }
       },
       68: async p => { const q = G.P[1 - p]; q.nulFrom = G.turn + 1; q.nulTo = G.turn + 1; say('次の相手ターン、相手のフィールド・アビリティ・伝説カードの効果を無効化', p); },
-      70: async p => { const q = G.P[p], s = await pick(p, { why: 'search', title: 'デッキから3枚選んでください', cards: q.deck.slice().sort((a, b) => a.id - b.id), max: 3 }); for (const x of s) take(q.deck, x); shuffle(q.deck); q.deck.unshift(...shuffle(s)); await draw(p); },
+      70: async p => { const q = G.P[p], s = await pick(p, { why: 'search', title: 'デッキから3枚選んでください', cards: q.deck.slice().sort((a, b) => a.id - b.id), max: 3 }); for (const x of s) take(q.deck, x); shuffle(q.deck); q.deck.unshift(...shuffle(s)); if (s.length) await G.fx({ t: 'devil', p, cards: s.slice() }); await draw(p); },
       71: async p => { const cs = shuffle(G.P[1 - p].hand.slice()).slice(0, 3); say(`相手の手札を公開: ${cs.map(x => BF.full(x.id)).join('、')}`, p); await discard(1 - p, await pick(p, { why: 'oppdiscard', title: '墓地に送る相手の手札', cards: cs }), true, cs); },
       72: p => look(p, 10, () => true, 5, '手札に加えるカードを5枚(デッキの上10枚)', 5),
       73: async p => { const q = G.P[p]; const [x] = await pick(p, { why: 'search', title: '手札に加えるライフ', cards: q.life.slice() }); take(q.life, x); q.hand.push(x); if (q.deck.length) q.life.push(q.deck.shift()); shuffle(q.life); say('ライフを1枚手札に加え、デッキの上1枚をライフに置いた', p); }
@@ -1616,7 +1672,8 @@ window.BF = window.BF || {}; BF.DECKS = [
 (function () {
   const BF = window.BF, C = BF.C, $ = s => document.querySelector(s), app = $('#app'), layer = $('#layer');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const src = k => (BF.IMG && BF.IMG[k]) || `img/${k}.${/gem|logo/.test(k) ? 'webp' : 'jpg'}`; document.documentElement.style.setProperty('--back', `url(${src('back')})`); document.documentElement.style.setProperty('--mat', `url(${src('title-p')})`); document.documentElement.style.setProperty('--matm', `url(${src('title-m')})`);
+  const src = k => (BF.IMG && BF.IMG[k]) || `img/${k}.${/gem|logo|^mat/.test(k) ? 'webp' : 'jpg'}`;
+  const MATS = 12, matOf = i => Math.max(0, Math.min(MATS, (i === ME ? opt.mat : NET ? 0 : opt.matF) | 0)), matSt = (i, ph) => { const n = matOf(i); return n ? ` style="--mt:url(${src((ph ? 'matp' : 'mat') + n)})"` : ''; }; document.documentElement.style.setProperty('--back', `url(${src('back')})`); document.documentElement.style.setProperty('--mat', `url(${src('title-p')})`); document.documentElement.style.setProperty('--matm', `url(${src('title-m')})`);
   const img = id => `<img src="${src(id)}" alt="${esc(BF.full(id))}" draggable="false">`;
   const mem = {}; const load = (k, d) => { try { const v = localStorage.getItem('bf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return k in mem ? mem[k] : d; } };
   const save = (k, v, quiet) => { mem[k] = v; if (!quiet && ['decks', 'opt', 'recs', 'nick'].includes(k) && BF.cloud && BF.cloud.user()) BF.cloud.push({ [k]: v }); try { localStorage.setItem('bf.' + k, JSON.stringify(v)); } catch (e) { toast('このブラウザでは保存できません。閉じるとデッキが消えます'); } };
@@ -1658,17 +1715,28 @@ window.BF = window.BF || {}; BF.DECKS = [
     save('cloud', u.uid, true); if (k === 'here') { const r = d.recs; await CL.push({ decks, opt, nick: load('nick', '') }, true); applyCloud({ recs: r || [] }); } else applyCloud(d);
   }
   if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.change = u => { acctLabel(); if (!u) save('cloud', null, true); if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
+  // オンライン対戦で使うデータ(通信の仕組み・カード画像・プレイマット・BGM)を先に読み込んでおく。初めての端末での引っかかりを減らすため
+  let warmed = [], warming = false;
+  async function warmUp(msg, busy) {
+    if (warming) return; warming = true; const wb = $('#acwm'); if (wb) wb.disabled = true; busy(true); const ks = new Set([...Object.keys(BF.IMG || {}), ...Object.keys(C).filter(k => /^\d+$/.test(k)), 'back']); for (let i = 1; i <= 12; i++) ks.add('mat' + i), ks.add('matp' + i), ks.add('aw' + i);
+    const ims = [...ks].filter(k => !/^(how|title)/.test(k)), all = ims.length + 8; let n = 0, ng = 0; const tick = () => msg(`キャッシュを準備しています… ${Math.min(99, Math.floor(++n / all * 100))}%`, true);
+    msg('キャッシュを準備しています… 0%', true);
+    try { if (CL.on) await CL.boot(); } catch (e) { ng++; } tick();
+    await Promise.all([0, 1, 2, 3, 4, 5, 6].map(i => { const k = i ? i + 1 : '', u = BF['BGM' + k] || `bgm${k}.m4a`; return (/^(blob|data):/.test(u) ? Promise.resolve() : fetch(u, { cache: 'force-cache' }).then(r => r.ok ? r.blob() : null)).catch(() => {}).then(tick); }));
+    const keep = []; for (let i = 0; i < ims.length; i += 8) await Promise.all(ims.slice(i, i + 8).map(k => { const im = new Image(); im.decoding = 'async'; im.src = src(k); keep.push(im); return im.decode().catch(() => {}).then(tick); }));
+    warmed = keep; warming = false; save('warm', Date.now()); busy(false); if ($('#acwm')) $('#acwm').disabled = false; msg(ng ? 'カード画像とBGMの準備ができました。通信の仕組みは読み込めなかったので、インターネットにつながっているか確かめてください。' : '準備ができました。この端末でオンライン対戦をすぐ始められます。', !ng);
+  }
   function account() {
     const u = CL.user(), busy = v => layer.querySelectorAll('.acw button,.acw input').forEach(b => b.disabled = v), msg = (s, ok) => { const e = $('#acm'); if (e) { e.textContent = s; e.className = ok ? 'acm ok' : 'acm'; } };
     if (u) {
-      dlg('アカウント', `<div id="acw" class="acw"><label>ハンドルネーム(12文字まで。オンライン対戦の相手に見えます。空のときは「Unknown」)<span class="acrow2"><input id="acnk" maxlength="12" value="${esc(load('nick', ''))}" placeholder="Unknown"><button id="acns">保存</button></span></label><p class="acu2">ログイン中: ${esc(u.email || u.displayName || '')}</p><p>デッキ・設定・対戦の記録・ハンドルネームは、このアカウントに保存されています。ほかの端末でも同じアカウントでログインすると、同じデータで遊べます。</p><p id="acm" class="acm" role="status"></p></div>`, '<button class="pri" id="acx">閉じる</button><span class="sp"></span><button id="aco">ログアウト</button>');
-      layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg;
+      dlg('アカウント', `<div id="acw" class="acw"><label>ハンドルネーム(12文字まで。オンライン対戦の相手に見えます。空のときは「Unknown」)<span class="acrow2"><input id="acnk" maxlength="12" value="${esc(load('nick', ''))}" placeholder="Unknown"><button id="acns">保存</button></span></label><p class="acu2">ログイン中: ${esc(u.email || u.displayName || '')}</p><p>デッキ・設定・対戦の記録・ハンドルネームは、このアカウントに保存されています。ほかの端末でも同じアカウントでログインすると、同じデータで遊べます。</p><p id="acm" class="acm" role="status"></p></div>`, '<button id="acwm">キャッシュを準備</button><button class="pri" id="acx">閉じる</button><span class="sp"></span><button id="aco">ログアウト</button>');
+      layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg; $('#acwm').onclick = () => warmUp(msg, busy);
       const nk = () => { const v = $('#acnk').value.trim().slice(0, 12); save('nick', v); acctLabel(); msg(v ? '保存しました。' : '空にしました。相手には「Unknown」と表示されます。', true); }; $('#acns').onclick = nk; $('#acnk').onkeydown = e => { if (e.key === 'Enter') nk(); };
       $('#aco').onclick = async () => { busy(true); try { await CL.out(); closeDlg(); toast('ログアウトしました。この端末のデータはそのまま残ります'); } catch (e) { busy(false); msg(CL.why(e)); } };
       return;
     }
-    dlg('ログイン', `<div id="acw" class="acw"><p>ログインすると、デッキ・設定・対戦の記録がサーバーに保存され、スマホでもPCでも同じデータで遊べます。ログインしなくても、今までどおり遊べます。</p><button id="acg" class="acg"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4-13.6-9.6l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Googleでログイン</button><div class="acor"><span>またはメールアドレスで</span></div><label>メールアドレス<input id="acem" type="email" autocomplete="email" inputmode="email"></label><label>パスワード(6文字以上)<input id="acpw" type="password" autocomplete="current-password"></label><div class="acrow"><button id="acin" class="pri">ログイン</button><button id="acup">新しく登録</button></div><button id="acrs" class="txt">パスワードを忘れた時</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="acx">閉じる</button>');
-    layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg; CL.boot().catch(() => msg('ログインの準備ができませんでした。インターネットにつながっているか確かめてください。'));
+    dlg('ログイン', `<div id="acw" class="acw"><p>ログインすると、デッキ・設定・対戦の記録がサーバーに保存され、スマホでもPCでも同じデータで遊べます。ログインしなくても、今までどおり遊べます。</p><button id="acg" class="acg"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4-13.6-9.6l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Googleでログイン</button><div class="acor"><span>またはメールアドレスで</span></div><label>メールアドレス<input id="acem" type="email" autocomplete="email" inputmode="email"></label><label>パスワード(6文字以上)<input id="acpw" type="password" autocomplete="current-password"></label><div class="acrow"><button id="acin" class="pri">ログイン</button><button id="acup">新しく登録</button></div><button id="acrs" class="txt">パスワードを忘れた時</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="acwm">キャッシュを準備</button><button id="acx">閉じる</button>');
+    layer.querySelector('.dlg').classList.add('acd'); $('#acx').onclick = closeDlg; $('#acwm').onclick = () => warmUp(msg, busy); CL.boot().catch(() => msg('ログインの準備ができませんでした。インターネットにつながっているか確かめてください。'));
     const run = async (f, done) => { busy(true); msg('通信しています…', true); try { await f(); if (done) msg(done, true); else closeDlg(); } catch (e) { msg(CL.why(e)); } busy(false); };
     const em = () => $('#acem').value.trim(), pw = () => $('#acpw').value;
     $('#acg').onclick = () => run(() => CL.google());
@@ -2002,6 +2070,35 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // ---------- 窓
   function closeDlg() { layer.innerHTML = ''; }
   function dlg(title, body, foot, o = {}) { layer.innerHTML = `<div class="ov"><div class="dlg ${o.small ? 's' : ''}" role="dialog" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${o.atk || ''}<div class="body">${body}</div>${foot || o.min ? `<div class="foot">${foot || ''}${o.min ? `<span class="sp"></span>${o.hand ? `<button class="txt" id="hv">自分の手札を見る(${G.P[ME].hand.length})</button>` : ''}<button class="txt" id="mn">盤面を見る</button>` : ''}</div>` : ''}</div></div>`; const hv = $('#hv'); if (hv) hv.onclick = () => { const w = layer.querySelector('.hvw'); if (w) { w.remove(); hv.textContent = `自分の手札を見る(${G.P[ME].hand.length})`; return; } layer.querySelector('.dlg .body').insertAdjacentHTML('afterbegin', `<div class="hvw"><p>あなたの手札(${G.P[ME].hand.length}枚)</p><div class="hvl">${G.P[ME].hand.map(x => `<span class="hvc">${img(x.id)}</span>`).join('')}</div></div>`); layer.querySelector('.dlg .body').scrollTop = 0; hv.textContent = '手札を閉じる'; }; const m = $('#mn'); if (m) m.onclick = () => { const v = $('.ov').classList.toggle('min'); m.textContent = v ? '選択に戻る' : '盤面を見る'; }; const b = layer.querySelector('.act,.opts button,.pc'); if (b) b.focus({ preventScroll: true }); }
+  // プレイマット。PCは.matの背景、スマホは盤面の裏に2枚敷く(相手側は逆さ)
+  function matLay() {
+    const b = $('.battle'); if (!b) return; b.querySelectorAll('.mtm').forEach(e => e.remove()); b.classList.toggle('hm', !pcv() && !!(matOf(ME) || matOf(OP))); if (pcv()) return;
+    const sf = b.querySelector('.side.foe'), sm = b.querySelector('.side.me'), bd = b.querySelector('.board'); if (!sf || !sm || !bd) return;
+    const o = b.getBoundingClientRect(), f = sf.getBoundingClientRect(), m = sm.getBoundingClientRect(), d = bd.getBoundingClientRect(), mid = d.top + d.height / 2;
+    [[OP, 'mtf', f.top, mid], [ME, 'mtme', mid, m.bottom]].forEach(([i, cl, t, btm]) => { if (!matOf(i)) return; const e = document.createElement('i'); e.className = 'mtm ' + cl; e.setAttribute('aria-hidden', 'true'); e.style.cssText = `top:${t - o.top - 4}px;height:${btm - t + 8}px;--mt:url(${src('matp' + matOf(i))})`; b.prepend(e); });
+  }
+  addEventListener('resize', () => { if (G && $('.battle')) { matLay(); avLay(); } });
+  // PCの左下に自分のアバター(試作)。リーダーの覚醒写真を使う
+  function avLay() {
+    const b = $('.battle'); if (!b) return; const old = b.querySelector('.avt'); if (old) old.remove(); if (!pcv()) return;
+    const pn = b.querySelector('.pane'), hd = b.querySelector('.hand'), me = G.P[ME], u = me && me.units.find(x => x.leader); if (!pn || !hd || !u) return;
+    const o = b.getBoundingClientRect(), p = pn.getBoundingClientRect(); let used = p.top; [...pn.children].forEach(e => { const r = e.getBoundingClientRect(); if (r.height) used = Math.max(used, r.bottom); });
+    const top = Math.max(used + 12, p.top + p.width * 749 / 536 + 14), btm = hd.getBoundingClientRect().bottom - 4; if (btm - top < 170) return;
+    const id = u.base.id, aw = C[id + 1] && C[id + 1].kind === 'awk' && (BF.IMG && BF.IMG['aw' + (id + 1)] || id + 1 <= 24) ? 'aw' + (id + 1) : null, pos = (BF.AWART && BF.AWART[id + 1]) || '50% 35%';
+    const nm = (load('nick', '') || me.name || 'あなた'), lname = C[u.awk ? u.awk.id : id].name;
+    const e = document.createElement('div'); e.className = 'avt' + (u.awk ? ' awk' : ''); e.setAttribute('aria-label', `${nm}のアバター ${lname}`);
+    e.style.cssText = `left:${p.left - o.left}px;width:${p.width}px;top:${top - o.top}px;height:${btm - top}px`;
+    e.innerHTML = `<i class="avp" style="background-image:url(${aw ? src(aw) : src(id)});background-position:${aw ? pos : '50% 30%'}"></i><i class="avs"></i><i class="avc tl"></i><i class="avc tr"></i><i class="avc bl"></i><i class="avc br"></i><div class="avn"><small>LEADER</small><b>${esc(lname)}</b><span class="avu"><em>Lv.1</em>${esc(nm)}</span></div>`;
+    b.appendChild(e);
+  }
+  function matPick(side) {
+    const ph = !pcv(), k = side === 'f' ? 'matF' : 'mat', cur = (opt[k] | 0), th = n => n ? `<img src="${src((ph ? 'matp' : 'mat') + n)}" alt="">` : '<span>標準</span>';
+    dlg('プレイマットを選ぶ', `${NET ? '' : `<div class="mts"><button data-sd="m" class="${k === 'mat' ? 'on' : ''}">自分側</button><button data-sd="f" class="${k === 'matF' ? 'on' : ''}">相手側（CPU）</button></div>`}<div class="mtg ${ph ? 'ph' : ''}">${Array.from({ length: MATS + 1 }, (_, n) => `<button data-mt="${n}" class="${n === cur ? 'on' : ''}" aria-label="マット ${n || '標準'}">${th(n)}<b>${n || '標準'}</b></button>`).join('')}</div>`, '<span class="mth">選ぶとすぐに盤面が変わります</span><button id="mtx">閉じる</button>');
+    const ov = layer.querySelector('.ov'); if (ov) ov.classList.add('mtd');
+    layer.querySelectorAll('[data-sd]').forEach(x => x.onclick = () => matPick(x.dataset.sd));
+    layer.querySelectorAll('[data-mt]').forEach(x => x.onclick = () => { opt[k] = +x.dataset.mt; save('opt', opt); render(); layer.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y === x)); const bb = $('#mtb'); if (bb) bb.textContent = `マット: ${opt.mat || '標準'}`; });
+    $('#mtx').onclick = closeDlg;
+  }
   const choose = (title, opts, text, o = {}) => new Promise(res => { const at = o.at && $(o.at), q = at && at.getBoundingClientRect(); dlg(title, `${text ? `<p>${o.html ? text : esc(text)}</p>` : ''}<div class="opts">${opts.map(([k, l]) => `<button data-k="${esc(k)}">${esc(l)}</button>`).join('')}</div>`, '', { small: !o.html, min: o.min }); if (q) near(() => q); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); }); });
   const pickId = (title, ids, none) => new Promise(res => { dlg(title, `<div class="pg">${ids.map(i => `<button class="pc" data-i="${i}">${img(i)}</button>`).join('')}</div>`, `${none ? `<button id="pn">${none}</button>` : ''}<button id="px">やめる</button>`); layer.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeDlg(); res(+b.dataset.i); }); $('#px').onclick = () => { closeDlg(); res(undefined); }; if (none) $('#pn').onclick = () => { closeDlg(); res(null); }; });
   function pickCards(r, o = {}) {
@@ -2166,8 +2263,9 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (e.t === 'fire') { if (/反応|成功時|命中時/.test(e.tag)) snd('item'); await flash(fireHtml(e), HOLD() ? (opt.fast ? 1700 : 1350) : opt.fast ? 1100 : 850, 'clear fire', d => { const fb = d.querySelector('.fire-b'); fb.style.animation = 'none'; const q = box(fb), im = box(d.querySelector('img')); fb.style.animation = ''; const c = C[e.id].kind === 'legend' ? '闇' : e.p !== ME ? 'red' : hue(e.id); vf.flare(q.left + q.width / 2, q.top, q.width * .55, c, .8); vf.flare(q.left + q.width / 2, q.bottom, q.width * .55, c, .8); vf.rim(im, c, opt.fast ? .8 : 1.8); vf.burst(im.left + im.width / 2, im.top + im.height / 2, c, 34, .8); }, null, HOLD() && (e.p !== ME || ['item', 'legend'].includes(C[e.id].kind))); render(); return HOLD() ? settle() : undefined; }
     render(); if (e.t === 'ng') return toast(e.s); if (e.t === 'over') { record(); forget(); music(); snd(G.winner !== ME ? 'lose' : 'win'); await finale(G.winner === ME); return over(); }
     if (e.t === 'turn') { if (e.p === ME) snd('turn'); const T = opt.fast ? 800 : 1150; return flash(`<div class="turnb ${e.p !== ME ? 'b' : ''}" role="status" style="--T:${T}ms"><strong>${e.p !== ME ? '相手のターン' : 'あなたのターン'}</strong></div>`, opt.fast ? T / FAST : T, 'clear top', d => { const q = box(d.querySelector('.turnb')), w = Math.min(innerWidth * .62, 620), c = e.p !== ME ? 'blue' : 'gold'; vf.flare(innerWidth / 2, q.top, w, c, T / 1000 * .8); vf.flare(innerWidth / 2, q.bottom, w, c, T / 1000 * .8); }); } if (e.t === 'start') { snd('draw'); last.w.forEach((o, k) => { if (o.z === 'hand') last.w.set(k, { ...o, z: 'deck' }); }); if (match.first === undefined) await duel(); motion(); return flash(`<div class="first ${G.first !== ME ? 'b' : 'a'}" role="status"><p>あなたは</p><strong>${G.first !== ME ? '後攻' : '先攻'}</strong><p>${FOE()}は${G.first !== ME ? '先攻' : '後攻'}です</p><p class="cpd">${FOE()}のデッキ: ${esc(match.decks[OP].name)}</p></div>`, opt.fast ? 2600 : 1800, '', d => { const q = box(d.querySelector('strong')); setTimeout(() => vf.flare(innerWidth / 2, q.bottom - 4, Math.min(innerWidth * .7, 620), G.first !== ME ? 'blue' : 'gold', 1.5), 160); }); }
+    if (e.t === 'devil') { const mine = e.p === ME && !(NET && NET.spec), n = e.cards.length; snd('draw'); return flash(`<p class="dvh">悪魔の取引</p><div class="dvs ${mine ? 'dvm' : ''} dv${n}" style="--dv:${opt.fast ? 1.5 : 2.6}s">${e.cards.map((x, i) => `<div class="dvc dc${i}"><img class="bk" src="${src('back')}" alt="">${mine ? `<img class="fc" src="${src(x.id)}" alt="">` : ''}</div>`).join('')}</div><p class="dvt">${mine ? '選んだ' : ''}${n}枚を混ぜて、デッキの上に置きます</p>`, opt.fast ? 1500 : 2600, 'dvfx'); }
     if (e.t === 'dice') { snd('dice'); return flash(`<div class="roll">${die(e.n)}</div><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p>`, 1050); }
-    if (e.t === 'hdes') { snd('draw'); render(); await settle(); const ws = e.p === ME && !(NET && NET.spec) ? 'あなた' : esc(G.P[e.p].name), gone = x => e.cards.some(y => y.uid === x.uid); return flash(`<p class="hdh">宵闇の手: ${ws}の手札から見られた${e.seen.length}枚</p><div class="hdl">${e.seen.map(x => `<figure class="${gone(x) ? 'hdg' : 'hdk'}">${img(x.id)}<figcaption>${gone(x) ? '捨てられた' : '手札に残る'}</figcaption></figure>`).join('')}</div><p>捨てられたカード: <b>${e.cards.map(x => esc(BF.full(x.id))).join('、')}</b></p>`, 0, 'hdx', null, null, true); }
+    if (e.t === 'hdes') { snd('draw'); render(); await settle(); if (e.p !== ME && !(NET && NET.spec)) return; const ws = e.p === ME && !(NET && NET.spec) ? 'あなた' : esc(G.P[e.p].name), gone = x => e.cards.some(y => y.uid === x.uid); return flash(`<p class="hdh">宵闇の手: ${ws}の手札から見られた${e.seen.length}枚</p><div class="hdl">${e.seen.map(x => `<figure class="${gone(x) ? 'hdg' : 'hdk'}">${img(x.id)}<figcaption>${gone(x) ? '捨てられた' : '手札に残る'}</figcaption></figure>`).join('')}</div><p>捨てられたカード: <b>${e.cards.map(x => esc(BF.full(x.id))).join('、')}</b></p>`, 0, 'hdx', null, null, true); }
     if (e.t === 'strip') { render(); await settle(); return stripFx(e.u, e.x); }
     if (e.t === 'show') { if (e.p !== ME) { snd('draw'); return flash(`<div class="clash">${e.cards.map(x => img(x.id)).join('')}</div><p>${FOE()}がこのカードを手札に加えました</p>`, 2000); } return settle(); }
     if (e.t === 'sp') { snd('equip'); return flash(`${img(e.x.id)}<p>${who(e.p)}の「${esc(BF.full(e.x.id))}」のSP効果が発動</p>`, 850); }
@@ -2413,7 +2511,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     // PCはプレイマットの形に並べる。相手の側は180度回した配置
     const pile = (q, k, en, jp, L, at) => { const top = k === 'deck' ? 'back' : L.length && L[L.length - 1].id, tag = k === 'deck' ? 'span' : 'button'; return `<${tag} class="zn z-${k}" data-${at}="${q.i}" ${k === 'deck' ? '' : `aria-label="${jp} ${L.length}枚を見る"`}><i class="zl">${en}</i>${L.length ? `<img src="${src(top)}" alt="">` : ''}<span class="zc">${jp}<b>${L.length}</b></span></${tag}>`; };
     const zeq = (q, s, en, l) => q[s] ? eq(q, s, l) : `<span class="eq none" data-eq="${q.i}${s}" aria-label="${l}なし"><i class="zl">${en}</i></span>`;
-    const mat = (q, cl) => `<div class="side mat ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="plate"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span>${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}${NET && !NET.spec && q.i === ME ? '<button class="cnt emb" data-emo aria-haspopup="true">スタンプ</button>' : ''}</div>
+    const mat = (q, cl) => `<div class="side mat ${cl} ${G.active === q.i && G.turn ? 'act' : ''} ${matOf(q.i) ? 'cm' : ''}"${matSt(q.i)}><div class="plate"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span>${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}${NET && !NET.spec && q.i === ME ? '<button class="cnt emb" data-emo aria-haspopup="true">スタンプ</button>' : ''}</div>
 <div class="zs zs-a"><span class="zn z-art"><i class="zl">ARTIFACT</i></span>${zeq(q, 'weapon', 'WEAPON', '武器')}${zeq(q, 'armor', 'ARMOR', '防具')}<span class="z-life" data-lf="${q.i}"><i class="zl">LIFE</i><span class="lfs">${'<i></i>'.repeat(Math.min(q.life.length, 8))}</span><b class="zc lf${Math.min(5, q.life.length)}">ライフ<b>${q.life.length}</b></b></span></div><div class="zs zs-b">${pile(q, 'ban', 'BANISH', '除外', q.exile, 'ex')}${pile(q, 'deck', 'DECK', 'デッキ', q.deck, 'dk')}${pile(q, 'trash', 'TRASH', '墓地', q.grave, 'gr')}</div></div>`;
     const side = (q, cl) => pcv() ? mat(q, cl) : `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b class="lf${Math.min(5, q.life.length)}">ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}${NET && !NET.spec && q.i === ME ? '<button class="cnt emb" data-emo aria-haspopup="true">スタンプ</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
     const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(ME, x) || !G.cantSwitch(ME, x) : k === 'awk' ? !G.cantAwaken(ME, x) : k === 'equip' ? !G.cantEquip(ME, x) : !G.cantPlay(ME, x); };
@@ -2424,14 +2522,14 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       else { if (r.opt) btn = '<button id="sk">使わない</button>'; if (!pend.acts && canBack()) { btn += '<button id="bk">キャラを選び直す</button>'; msg += '<small class="re-m">点線の付いた別のキャラを押しても選び直せます</small>'; } if (!pend.acts && canCancel()) btn += '<button id="pc2">キャンセル</button>'; }
     }
     if (G.winner !== null) { msg = G.why; btn = '<button class="pri" id="rs">リザルト画面に戻る</button>'; }
-    const pop = popOn(acts, r); app.innerHTML = `<div class="battle ${pcv() ? 'pcm' : ''} ${acts ? 'acting' : ''} ${cur() && !(acts && acts.card) ? 'fight' : ''} ${G.attack && !(acts && acts.card) ? 'seeh' : ''} ${r && r.why === 'shift' ? 'shf' : ''} ${mover ? 'mvr' : ''} ${late ? 'stp' : ''}"><aside class="pane">${late ? setupHtml(r) : r && r.why === 'shift' && !pop ? shiftHtml(r) : paneHtml(acts, pop)}${(cur() || mover) && r && !acts ? `<div class="ask">${mover ? face(mover) : ''}<div class="msg">${msg}</div><div class="row">${btn}</div></div>` : ''}</aside>${side(foe, 'foe')}${pcv() ? `<div class="efz ef-f">${effs(OP)}</div><div class="efz ef-m">${effs(ME)}</div>` : ''}<div class="board">${cells}${r && r.why === 'setup' && r.card && !late ? setupHtml(r) : ''}</div>${side(me, 'me')}<div class="log ${lo ? 'open' : ''}"><ol>${G.log.slice(-160).map(l => `<li class="${l.p === undefined ? 'tn' : 'p' + (l.p === ME ? 0 : 1)}">${esc(l.s.replace(/^--- | ---$/g, ''))}</li>`).join('')}</ol><div class="row"><button id="cl">記録をコピー</button><button id="sp">速さ: ${opt.fast ? '速い' : '普通'}</button><button id="sw" title="使ったカードの表示">表示: ${opt.show === 'quick' ? '瞬間' : 'タップまで'}</button>${sndBtns()}${NET && !NET.spec ? '<button id="sur">降参する</button>' : ''}<button id="qt">ゲームを終了する</button><button id="lx" class="only-n">閉じる</button></div></div>
+    const pop = popOn(acts, r); app.innerHTML = `<div class="battle ${pcv() ? 'pcm' : ''} ${acts ? 'acting' : ''} ${cur() && !(acts && acts.card) ? 'fight' : ''} ${G.attack && !(acts && acts.card) ? 'seeh' : ''} ${r && r.why === 'shift' ? 'shf' : ''} ${mover ? 'mvr' : ''} ${late ? 'stp' : ''}"><aside class="pane">${late ? setupHtml(r) : r && r.why === 'shift' && !pop ? shiftHtml(r) : paneHtml(acts, pop)}${(cur() || mover) && r && !acts ? `<div class="ask">${mover ? face(mover) : ''}<div class="msg">${msg}</div><div class="row">${btn}</div></div>` : ''}</aside>${side(foe, 'foe')}${pcv() ? `<div class="efz ef-f">${effs(OP)}</div><div class="efz ef-m">${effs(ME)}</div>` : ''}<div class="board">${cells}${r && r.why === 'setup' && r.card && !late ? setupHtml(r) : ''}</div>${side(me, 'me')}<div class="log ${lo ? 'open' : ''}"><ol>${G.log.slice(-160).map(l => `<li class="${l.p === undefined ? 'tn' : 'p' + (l.p === ME ? 0 : 1)}">${esc(l.s.replace(/^--- | ---$/g, ''))}</li>`).join('')}</ol><div class="row"><button id="cl">記録をコピー</button><button id="sp">速さ: ${opt.fast ? '速い' : '普通'}</button><button id="sw" title="使ったカードの表示">表示: ${opt.show === 'quick' ? '瞬間' : 'タップまで'}</button><button id="mtb">マット: ${matOf(ME) || '標準'}</button>${sndBtns()}${NET && !NET.spec ? '<button id="sur">降参する</button>' : ''}<button id="qt">ゲームを終了する</button><button id="lx" class="only-n">閉じる</button></div></div>
 <div class="hand"><div class="cards">${me.hand.map((x, i) => `<button class="hc ${main && !usable(x) ? 'off' : ''} ${sel && sel.x === x ? 'sel' : ''}" data-h="${i}" data-uid="${x.uid}">${img(x.id)}</button>`).join('')}</div><div class="ctl"><div class="msg" aria-live="polite">${pop && (pend.acts || popMsg(r)) ? 'カードのそばの窓で選んでください' : msg}</div><div class="row">${pop && (pend.acts || popMsg(r)) ? '' : btn}<button id="ol" class="only-n">記録・設定</button></div></div></div>${pop ? `<div class="pop ${acts ? '' : 'say'}" role="dialog" aria-label="${esc(acts ? acts.title : '選んでください')}">${acts ? `${acts.card ? img(acts.card) : ''}${(r && r.t === 'counter') || (cur() && cur().pre) ? vdHtml() : ''}${actsHtml(acts)}` : r && r.why === 'shift' ? shiftHtml(r) : `<p>${msg}</p>${btn ? `<div class="row">${btn}</div>` : ''}`}</div>` : ''}</div>`;
-    popAt(r); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
+    popAt(r); matLay(); avLay(); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
     on('[data-s]', b => { const x = r.list.find(x => x.uid === +b.dataset.s); if (!x) return r.why === 'shift' ? (snd('undo'), boot(hist.slice(0, shiftAt), true)) : canCancel() && cancel(); pick = pick === x.uid && r.list.length > 1 ? null : x.uid; pvId = x.id; snd('pick'); render(); }); on('.cell', b => cellClick(+b.dataset.g, +b.dataset.c)); on('[data-v]', b => zoomIn(+b.dataset.v)); on('[data-gr]', b => showPile(G.P[b.dataset.gr].grave, `${G.P[b.dataset.gr].name}の墓地`)); on('[data-ex]', b => showPile(G.P[b.dataset.ex].exile, `${G.P[b.dataset.ex].name}の除外カード`)); on('#oh', () => showPile(foe.hand, 'CPUの手札'));
     if (r && EQB(r.why) && pend.acts) r.opts.forEach((o, i) => { const e = app.querySelector(`button[data-eq="1${o.k}"]`); if (!e) return; e.classList.add('axe'); e.setAttribute('aria-label', `${o.l}を破壊する`); e.onclick = () => pend.acts.list[i].f(); });
     on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
     on('#et', async () => { if (me.units.some(u => !G.cantAttack(u)) && await choose('ターンを終了しますか', [['yes', '攻撃せずに終了する'], ['no', '続ける']], 'まだ攻撃できるキャラがいます。', { at: '#et' }) !== 'yes') return; answer({ a: 'end' }); });
-    on('#cs', () => { delete sel.mode; render(); }); on('#sk', () => answer(null)); on('#rs', over); on('#cl', () => copyLog()); on('#sp', b => { if (spAt && Date.now() - spAt < 800) return; setFast(!opt.fast); b.textContent = `速さ: ${opt.fast ? '速い' : '普通'}`; }); on('#lv', () => { opt.level = opt.level === 'hard' ? 'normal' : 'hard'; save('opt', opt); render(); }); on('#sw', () => { opt.show = opt.show === 'quick' ? 'tap' : 'quick'; save('opt', opt); render(); }); sndOn(); on('#ol', () => $('.log').classList.add('open')); on('#lx', () => $('.log').classList.remove('open'));
+    on('#cs', () => { delete sel.mode; render(); }); on('#sk', () => answer(null)); on('#rs', over); on('#cl', () => copyLog()); on('#sp', b => { if (spAt && Date.now() - spAt < 800) return; setFast(!opt.fast); b.textContent = `速さ: ${opt.fast ? '速い' : '普通'}`; }); on('#lv', () => { opt.level = opt.level === 'hard' ? 'normal' : 'hard'; save('opt', opt); render(); }); on('#sw', () => { opt.show = opt.show === 'quick' ? 'tap' : 'quick'; save('opt', opt); render(); }); on('#mtb', () => { const lg = $('.log'); if (lg && !pcv()) lg.classList.remove('open'); matPick(); }); sndOn(); on('#ol', () => $('.log').classList.add('open')); on('#lx', () => $('.log').classList.remove('open'));
     on('#sur', async () => { if (!NET || G.winner !== null) return; const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('降参しますか', [['yes', '降参する'], ['no', '続ける']], 'あなたの負けになり、対戦が終わります。', { at: '#sur' }) !== 'yes' || !NET || G.winner !== null) return layer.append(...keep); closeDlg(); CL.room.set(NET.code, { quit: ME, sur: ME }).catch(() => {}); run++; G.log.push({ p: ME, s: 'あなたは降参しました' }); G.winner = OP; G.why = '降参しました'; record(); forget(); music(); over(); });
     on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], NET && NET.spec ? '観戦をやめてホームに戻ります。' : NET ? '対人戦を途中でやめると、あなたの負けになります。' : '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') { if (NET && !NET.spec && G.winner === null) { CL.room.set(NET.code, { quit: ME }).catch(() => {}); G.winner = OP; G.why = '対戦を途中でやめました'; record(); } leave(); } else layer.append(...keep); });
   }
@@ -2472,6 +2570,22 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   });
   document.addEventListener('pointermove', e => { if (!dg || e.pointerId !== dg.id) return; dg.last = e; if (dg.on) return follow(e); if (Math.hypot(e.clientX - dg.x, e.clientY - dg.y) > 9) { if (e.pointerType === 'mouse') grab(e); else letGo(); } });
   document.addEventListener('pointerup', e => { if (!dg || e.pointerId !== dg.id) return; if (!dg.on) { clearTimeout(dg.t); dg = null; return; } eat = Date.now() + 120; const b = under(e), u = dg.u, q = box(dg.im); if (last) last.R.set('c' + u.g + u.c, { x: q.left, y: q.top, w: q.width, h: q.height, e: dg.b }); if (!b) return letGo(); dg.im.remove(); dg = null; askMove(u, [+b.dataset.g, +b.dataset.c]); });
+  // ---------- 手札を上へドラッグ・スワイプすると、そのカードを使う(キャラは配置するマスを選ぶ状態になる)
+  let fl = null;
+  document.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || !isMain() || layer.firstChild || $('.fx') || (sel && sel.mode)) return; const b = e.target.closest('.hc[data-h]'); if (!b) return; fl = { b, id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
+  document.addEventListener('pointermove', e => {
+    if (!fl || e.pointerId !== fl.id) return; const dx = e.clientX - fl.x, dy = e.clientY - fl.y;
+    if (!fl.on) { if (Math.hypot(dx, dy) < 10) return; if (dy > -8 || Math.abs(dx) > Math.abs(dy)) { fl = null; return; } fl.on = true; const q = fl.b.getBoundingClientRect(); fl.im = fl.b.cloneNode(true); fl.im.className = 'hc flim'; fl.im.removeAttribute('data-h'); fl.im.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px`; document.body.appendChild(fl.im); fl.b.classList.add('flg'); try { fl.b.setPointerCapture(e.pointerId); } catch (er) { } }
+    const up = Math.max(0, -dy); fl.im.style.transform = `translate(${dx * .3}px,${-up}px) scale(${1 + Math.min(up, 140) / 500})`; fl.im.classList.toggle('flok', up > 70);
+  });
+  const flEnd = e => {
+    if (!fl || e.pointerId !== fl.id) return; const f = fl; fl = null; if (!f.on) return; const im = f.im; eat = Date.now() + 300; const up = f.y - e.clientY, b = f.b, x = G.P[ME].hand[b.dataset.h];
+    if (e.type === 'pointercancel' || up <= 70 || !x || !isMain()) { b.classList.remove('flg'); im.style.transition = 'transform .18s'; im.style.transform = ''; setTimeout(() => im.remove(), 190); return; }
+    sel = { x }; pvId = x.id; pvU = null; const A = selActs(), g = A && A.list.find(v => !v.no);
+    if (!g) { im.remove(); snd('ng'); return render(); }
+    im.classList.add('flgo'); setTimeout(() => im.remove(), 220); g.f();
+  };
+  document.addEventListener('pointerup', flEnd); document.addEventListener('pointercancel', flEnd);
   document.addEventListener('pointercancel', letGo); document.addEventListener('contextmenu', e => { if (dg || e.target.closest('.cell')) e.preventDefault(); });
   BF.ui = { title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); if (!resume()) title();
 })();
