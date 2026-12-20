@@ -2079,8 +2079,9 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   addEventListener('resize', () => { if (G && $('.battle')) { matLay(); avLay(); } });
   // PCの左下に自分のアバター(試作)。リーダーの覚醒写真を使う
+  const AVON = false; // 左下のリーダー画像(試作)。作者の指示で表示を止めている。true で再表示
   function avLay() {
-    const b = $('.battle'); if (!b) return; const old = b.querySelector('.avt'); if (old) old.remove(); if (!pcv()) return;
+    const b = $('.battle'); if (!b) return; const old = b.querySelector('.avt'); if (old) old.remove(); if (!AVON || !pcv()) return;
     const pn = b.querySelector('.pane'), hd = b.querySelector('.hand'), me = G.P[ME], u = me && me.units.find(x => x.leader); if (!pn || !hd || !u) return;
     const o = b.getBoundingClientRect(), p = pn.getBoundingClientRect(); let used = p.top; [...pn.children].forEach(e => { const r = e.getBoundingClientRect(); if (r.height) used = Math.max(used, r.bottom); });
     const top = Math.max(used + 12, p.top + p.width * 749 / 536 + 14), btm = hd.getBoundingClientRect().bottom - 4; if (btm - top < 170) return;
@@ -2186,10 +2187,11 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (N && G && G.winner === null && !RP && !N.over) { if (N.my) { who = 'me'; left = N.dl - now; } else if (N.fw !== null && N.fw !== undefined && N.fdl) { who = N.fw; left = N.fdl - now; } }
     if (who === null) { if (e) e.hidden = true; return; }
     const el = tmEl(), s = Math.max(0, Math.ceil(left / 1000)), me = who === 'me', x = el.querySelector('#tmx'); el.hidden = false; el.classList.toggle('low', s <= 10); el.classList.toggle('foe', !me);
-    const nm = me ? 'あなた' : N.spec ? (G.P[who] ? G.P[who].name : '') : N.foe, pn = $('.pane'), pl = document.querySelectorAll('.plate'), p = pl.length ? pl[me || who === ME ? pl.length - 1 : 0] : null, pr = pn && pn.getBoundingClientRect(), side = !!(pr && p && pr.width >= 140 && pr.right <= p.getBoundingClientRect().left); el.classList.toggle('tms', side);
+    const nm = me ? 'あなた' : N.spec ? (G.P[who] ? G.P[who].name : '') : N.foe, pn = $('.pane'), pl = document.querySelectorAll('.plate'), p = pl.length ? pl[me || who === ME ? pl.length - 1 : 0] : null, pr = pn && pn.getBoundingClientRect(), ov = layer.querySelector('.ov:not(.min)'), side = !ov && !!(pr && p && pr.width >= 140 && pr.right <= p.getBoundingClientRect().left); el.classList.toggle('tms', side);
     el.querySelector('b').innerHTML = side ? `<small>${esc(nm)}の残り</small>${s}秒` : `${esc(nm)}の残り ${s}秒`;
     x.hidden = !(me && s <= 10); x.textContent = `延長 +60秒(残り${2 - (N.ext || 0)}回)`; x.disabled = (N.ext || 0) >= 2; x.onclick = tmExt;
-    if (side) { const h = el.offsetHeight; el.style.transform = 'none'; el.style.left = pr.left + 'px'; el.style.width = pr.width + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, Math.max(innerHeight - h - 16, pr.bottom + 10))) + 'px'; }
+    if (ov) { el.style.width = ''; el.style.transform = 'none'; const w = el.offsetWidth, h = el.offsetHeight; el.style.left = Math.max(6, (innerWidth - w) / 2) + 'px'; el.style.top = '4px'; const pt = h + 12 + 'px'; if (ov.style.paddingTop !== pt) { ov.style.paddingTop = pt; const d = ov.querySelector('.dlg'); if (d) d.style.maxHeight = `calc(100dvh - ${h + 26}px)`; } }
+    else if (side) { const h = el.offsetHeight; el.style.transform = 'none'; el.style.left = pr.left + 'px'; el.style.width = pr.width + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, Math.max(innerHeight - h - 16, pr.bottom + 10))) + 'px'; }
     else if (p && p.lastElementChild) { el.style.width = ''; const lc = p.lastElementChild.getBoundingClientRect(), pr = p.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; el.style.transform = 'none'; el.style.left = Math.max(6, Math.min(innerWidth - w - 6, lc.right + 10)) + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, pr.top + pr.height / 2 - h / 2)) + 'px'; } else { el.style.transform = el.style.left = el.style.top = el.style.width = ''; }
   }
   function tmExt() { const N = NET; if (!N || !N.my || (N.ext || 0) >= 2) return; N.ext = (N.ext || 0) + 1; N.dl = Math.max(N.dl, Date.now()) + T60; CL.room.set(N.code, { ['ext' + ME]: N.ext, ['extAt' + ME]: Date.now() }).catch(() => {}); tmPaint(); }
