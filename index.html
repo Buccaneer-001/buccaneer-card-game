@@ -378,7 +378,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 #tmr.tms.low{padding:12px 10px;border-radius:12px}#tmr.tms.low b{font-size:38px}#tmr.tms button{width:100%;min-height:36px}
 .pzl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .pzb{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;background:#1a140d;border:1px solid #4a3c26;min-height:48px}
-.pzb b{flex:1}.pzv{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#3a2c18;color:#ffe2a0;font-weight:800}.pzs{font-size:12px;color:#8fd19e}
+.pzc{margin:8px 0 0;font-size:13px;font-weight:700;color:#e9c46a;letter-spacing:.04em}.pzc:first-child{margin-top:0}.pzb b{flex:1}.pzv{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#3a2c18;color:#ffe2a0;font-weight:800}.pzs{font-size:12px;color:#8fd19e}
 .stc{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;--ac:#d7e1f0}
 .stc .std{position:absolute;inset:0;background:#000;opacity:0;animation:std 1.5s linear forwards}
 .stc .stw{position:absolute;left:50%;top:44%;height:min(52vh,380px);aspect-ratio:63/88;transform:translate(-50%,-50%)}
@@ -431,6 +431,16 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 .ttl nav::before{content:'';display:block;height:9px;margin:0 18% 3px;background:linear-gradient(90deg,transparent,#c9a75e 30%,#c9a75e 70%,transparent) center/100% 1px no-repeat,radial-gradient(circle,#e6c77a 0 2.5px,transparent 3px) center/9px 9px no-repeat}
 .tart{bottom:calc(300px + max(5vh,22px) - 40px)}
 @media(max-height:560px){.ttl nav{width:min(720px,calc(100% - 32px))}.ttl nav::before{display:none}.tm,.tm.main{font-size:14px;min-height:42px;padding:5px 26px}.tm::before{left:9px}.tm::after{right:9px}.tart{bottom:74px}}
+.abi{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4220,#2a1d0e);border:1px solid #d6a94f;box-shadow:0 0 6px #d6a94f55}.abi svg{width:18px;height:18px;fill:#ffe3a3;overflow:visible}.abi .ln{fill:none;stroke:#ffe3a3;stroke-width:2.6;stroke-linecap:round}.abi .cut{fill:none;stroke:#3a2a14;stroke-width:2.6;stroke-linecap:round}
+.acts .opts button:has(>.abi){justify-content:flex-start;text-align:left}.acts .opts button:has(>.abi)>span{flex:1;min-width:0;text-align:left}
+.abl{display:block;line-height:1.3}.abs{display:block;margin-top:2px;font-size:11.5px;font-weight:400;line-height:1.35;color:#e6cf9f;opacity:.85}.abw{display:inline-block}
+.acts .opts button:disabled .abi{filter:grayscale(1);opacity:.5;box-shadow:none}.acts .opts button:disabled .abs{display:none}
+.why{word-break:auto-phrase;text-wrap:pretty}
+.abb{position:absolute;z-index:3;left:3px;bottom:3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a5a22,#2a1d0e);border:1.5px solid #ffd77a;box-shadow:0 0 6px #ffcf5a,0 1px 3px #000;font-style:normal;pointer-events:none;animation:abbP 1.8s ease-in-out infinite}.abb svg{width:12px;height:12px;fill:#fff0c6}.abb .ln{fill:none;stroke:#fff0c6;stroke-width:2.8;stroke-linecap:round}.abb .cut{fill:none;stroke:#3a2a14;stroke-width:2.8}
+.abb b{position:absolute;right:-6px;top:-6px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:#ffd77a;color:#2b1c00;font:700 9.5px/13px var(--sans);text-align:center}
+@keyframes abbP{50%{box-shadow:0 0 11px #ffdf80,0 1px 3px #000}}
+@media(prefers-reduced-motion:reduce){.abb{animation:none}}
+@media(max-width:760px){.abb{width:15px;height:15px;left:1px;bottom:1px;border-width:1px}.abb svg{width:9px;height:9px}.abb b{min-width:11px;height:11px;font-size:8px;line-height:11px;right:-5px;top:-5px}.abi{width:24px;height:24px}.abi svg{width:14px;height:14px}.abs{font-size:10.5px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1739,24 +1749,67 @@ window.BF = window.BF || {}; BF.DECKS = [
     if ($('#tun')) $('#tun').onclick = () => tutorial(p + 1);
   }
   // ---------- 詰めバトル。決まった盤面から始めて、このターンのうちに相手のリーダーを倒せたら正解。行の番号は 0〜2 が相手(2が前衛)、3〜5 が自分(3が前衛)
+  const PZCAT = ['ゲームが覚えられる基本行動', 'テクニカルなカードの使い方', 'コンビネーション', '回避の方法いろいろ', 'リーサル集(トドメ)'];
   const PUZ = [
-    { t: '武器で押し切れ', lv: '易', goal: '相手のライフは0枚です。このターンのうちに、相手のリーダーへの攻撃を成功させてください。', hint: '覚醒していないネクロシルの攻撃力は9、相手のリーダーの防御力は11です。武器は味方全員の攻撃力を上げます。',
-      me: { units: [[1, 4, 0, 1], [7, 4, 1]], hand: [74, 89], life: 1 }, foe: { units: [[1, 1, 1, 1]], hand: [], life: 0 } },
-    { t: '正面の近距離をかわせ', lv: '中', goal: '相手のライフは0枚です。ネクロシルで相手のリーダーを倒してください。', hint: '魔法型キャラは、すぐ正面に相手の近距離キャラがいると、そのキャラしか攻撃できません。攻撃の前に移動できます。',
-      me: { units: [[1, 4, 0, 1], [7, 3, 1]], hand: [74], life: 1 }, foe: { units: [[5, 1, 1, 1], [25, 2, 1]], hand: [], life: 0 } },
-    { t: '覚醒と剣の組み合わせ', lv: '難', goal: '相手のライフは0枚です。相手のリーダー(防御力18)への攻撃を成功させてください。武器の装備は1ターンに1回です。', hint: '属性が合う剣は、攻撃力がさらに上がります。キャプテンは土属性です。',
-      me: { units: [[1, 3, 1, 1]], hand: [2, 75, 74, 79], life: 3 }, foe: { units: [[21, 2, 1, 1]], hand: [], life: 0, armor: 90 } }
+    { t: '射程に入れ', lv: '易', cat: 0, goal: '相手のライフは0枚です。このターンのうちに、相手のリーダーへの攻撃を成功させてください。', hint: '遠距離キャラの射程は、まっすぐ前の3マスです。攻撃の前に1回だけ通常移動できます。', ans: 'フクロウを中衛の中へ移動して、セクレアを攻撃します(攻撃力8対防御力7)。',
+      me: { units: [[9, 4, 0, 1]], life: 3 }, foe: { units: [[13, 1, 1, 1]], life: 0 } },
+    { t: '剣を選べ', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーの防御力は13です。武器の装備は1ターンに1回です。', hint: '属性が合う剣は、攻撃力がさらに上がります。キャラの属性を確かめましょう。', ans: '闇の剣を装備して、闇属性のアスタロトで攻撃します(7+6=13)。諸刃の剣では12です。',
+      me: { units: [[9, 5, 2, 1], [15, 4, 1]], hand: [74, 75, 77, 82], life: 3 }, foe: { units: [[13, 1, 1, 1]], life: 0, armor: 94 } },
+    { t: '魔法は飛び越える', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーへの攻撃を成功させてください。', hint: '遠距離キャラは、間にいる相手キャラに遮られます。魔法型キャラは相手キャラを越えて攻撃できますが、後衛から3マス先は相手の前衛です。', ans: 'アスタロトを中衛の左へ移動して、斜め3マス先のセクレアを攻撃します(7対7)。',
+      me: { units: [[9, 4, 1, 1], [15, 5, 0]], life: 3 }, foe: { units: [[13, 1, 1, 1], [25, 2, 1]], life: 0 } },
+    { t: '引きつけを外せ', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーへの攻撃を成功させてください。', hint: '魔法型キャラは、すぐ正面に相手の近距離キャラがいると、そのキャラしか攻撃できません。', ans: 'アモネルを中衛の中へ下げて、セクレアを攻撃します(7対7)。前衛の左右へ動いても射程に入りません。',
+      me: { units: [[1, 4, 0, 1], [5, 3, 1]], life: 3 }, foe: { units: [[13, 1, 1, 1], [25, 2, 1]], life: 0 } },
+    { t: '登場で一押し', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーの防御力は10、シエンの攻撃力は9です。', hint: '基本キャラを配置すると登場効果が使えます。配置したキャラはそのターン攻撃できません。カードの説明もよく読みましょう。', ans: '流浪の魔術師を配置して、登場効果でシエンの攻撃力を+1します。攻撃準備は+5ですが、そのターンは攻撃できなくなります。',
+      me: { units: [[23, 4, 1, 1]], hand: [25, 27, 47], life: 3 }, foe: { units: [[9, 1, 1, 1]], life: 0 } },
+    { t: '配置とスイッチ', lv: '中', cat: 0, goal: '相手のライフは0枚です。相手のリーダーの防御力は11、シエンの攻撃力は9です。', hint: '「配置」と「スイッチ」は、それぞれ1ターンに1回ずつできます。スイッチで登場したキャラも登場効果を使えます。', ans: '流浪の魔術師を1枚配置し(+1)、もう1枚を流浪の剣士とスイッチします(+1)。攻撃力11のシエンで攻撃します。',
+      me: { units: [[23, 4, 1, 1], [25, 3, 0]], hand: [27, 27], life: 3 }, foe: { units: [[9, 1, 1, 1, 10]], life: 0 } },
+    { t: '梟の目', lv: '中', cat: 1, goal: '相手のライフは0枚です。相手のリーダーの防御力は14です。', hint: '覚醒フクロウは、1マス前に味方がいると攻撃力+5になります。もう1つのアビリティで、隣の味方を1マス前のマスへ出せます。', ans: '覚醒フクロウのアビリティで流浪の剣士を正面へ出し、もう1つのアビリティで攻撃力+5(14)。そのまま攻撃します。',
+      me: { units: [[9, 4, 1, 1, 10], [25, 4, 0]], life: 3 }, foe: { units: [[21, 1, 1, 1, 22]], life: 0 } },
+    { t: '入れ替え', lv: '中', cat: 1, goal: '相手のライフは0枚です。相手のリーダーの防御力は12です。', hint: '近距離キャラは、前に味方がいると攻撃できません。覚醒キャプテンの射程は正面の2マスです。', ans: '覚醒リリィセアのアビリティで後ろの覚醒キャプテンと入れ替え、前衛に出たキャプテンで2マス先のリーダーを攻撃します(12対12)。',
+      me: { units: [[1, 4, 1, 1, 2], [3, 3, 1, 0, 4]], life: 3 }, foe: { units: [[1, 1, 1, 1, 2]], life: 0 } },
+    { t: '覚醒シエンの一押し', lv: '中', cat: 1, goal: '相手のライフは0枚です。相手のリーダーの防御力は10です。', hint: '覚醒シエンの覚醒効果は、自分と相手のどちらのキャラでも1マス動かせます。', ans: 'シエンを覚醒し、覚醒効果で相手の流浪の剣士を横へ動かします。攻撃力10の覚醒シエンで攻撃します。',
+      me: { units: [[23, 4, 1, 1]], hand: [24], life: 3 }, foe: { units: [[9, 1, 1, 1], [25, 2, 1]], life: 0 } },
+    { t: 'ネクロシルの条件', lv: '中', cat: 1, goal: '相手のライフは0枚、自分のライフは3枚です。相手のリーダーの防御力は13です。', hint: 'ネクロシルは、自分のライフが2枚以下の時だけ攻撃できます。覚醒すると、3枚以下で攻撃できます。', ans: 'ネクロシルを覚醒し、鋼の剣を装備します(10+1+3=14)。覚醒しないと攻撃そのものができません。',
+      me: { units: [[7, 4, 1, 1]], hand: [8, 74], life: 3 }, foe: { units: [[21, 1, 1, 1]], life: 0 } },
+    { t: '置いて、動かして', lv: '中', cat: 2, goal: '相手のライフは0枚です。相手のリーダーの防御力は12です。', hint: '覚醒キャプテンの射程は正面の2マスです。通常移動は1ターンに1回ですが、シエンの登場効果でも味方を1マス動かせます。', ans: '覚醒キャプテンを中衛へ通常移動し、シエンを配置して登場効果でキャプテンを前衛へ動かします。2マス先のリーダーを攻撃します(順番は逆でも解けます)。',
+      me: { units: [[1, 5, 1, 1, 2]], hand: [23, 25], life: 3 }, foe: { units: [[1, 1, 1, 1, 2]], life: 0 } },
+    { t: '属性を合わせろ', lv: '中', cat: 2, goal: '相手のライフは0枚です。相手のリーダーの防御力は17です。', hint: '属性が合う剣は攻撃力+6になります。キャプテンは土属性ですが……。', ans: '海王の神器でキャプテンを火属性にしてから、火の剣を装備します(11+6=17)。',
+      me: { units: [[1, 3, 1, 1]], hand: [40, 77, 74], life: 3 }, foe: { units: [[21, 2, 1, 1, 22]], life: 0, armor: 89 } },
+    { t: '銀貨で引け', lv: '中', cat: 2, goal: '相手のライフは0枚です。相手のリーダーの防御力は16です。デッキの一番上は鋼の剣です。', hint: '冥府の銀貨は単独では使えませんが、ほかの効果のコストで捨てると1枚ドローできます。', ans: 'キャプテンのアビリティで冥府の銀貨を捨てて攻撃力+2。銀貨の効果で引いた鋼の剣を装備します(11+2+3=16)。',
+      me: { units: [[1, 3, 1, 1]], hand: [33], life: 3, deck: [74, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25] }, foe: { units: [[21, 2, 1, 1]], life: 0, armor: 89 } },
+    { t: '動けない味方をどかせ', lv: '難', cat: 2, goal: '相手のライフは0枚です。相手のリーダーの防御力は13です。', hint: '相手のリリィセアの隣にいる味方は通常移動できません。近距離キャラは、前に味方がいると攻撃できません。', ans: '瞬間移動でヴェルシアンを空いたマスへ動かします。キャプテンのアビリティで流浪の剣士を捨てて攻撃力+2(14)。2マス先のリリィセアを攻撃します。',
+      me: { units: [[1, 4, 1, 1, 2], [19, 3, 1]], hand: [45, 25], life: 3 }, foe: { units: [[3, 2, 1, 1]], life: 0 } },
+    { t: '墓地を数えろ', lv: '難', cat: 2, goal: '相手のライフは0枚です。相手のリーダーの防御力は10です。自分の墓地は2枚、デッキには覚醒アスタロトが1枚あり、残りは鋼の剣です。', hint: '覚醒アスタロトは、墓地を3枚除外して味方の攻撃力を+2できます。覚醒キャプテンの効果で、墓地を増やせないでしょうか。', ans: '覚醒キャプテンのアビリティ(ゲーム中1度)で覚醒アスタロトを手札に加えます。デッキの一番上が墓地へ行き、墓地は3枚。アスタロトを覚醒し、墓地3枚を除外して攻撃力+2(10)で攻撃します。',
+      me: { units: [[1, 5, 0, 1, 2], [15, 4, 1]], life: 3, grave: [74, 89], deck: [16, 74, 74, 74, 74, 74, 74, 74, 74, 74, 74, 74] }, foe: { units: [[9, 1, 1, 1]], life: 0 } },
+    { t: '背鰭の先を読め', lv: '中', cat: 3, goal: '相手のライフは0枚です。相手のリーダーの防御力は12です。相手の手札は「竜の背鰭」1枚です。', hint: '竜の背鰭は、攻撃された時に味方1体の防御力を+3する反撃カードです。バルガは光属性です。', ans: '光の剣を装備します(9+6=15)。竜の背鰭で防御力15になっても成功します。',
+      me: { units: [[21, 3, 1, 1]], hand: [74, 75, 81], life: 3 }, foe: { units: [[1, 2, 1, 1, 2]], hand: [52], life: 0 } },
+    { t: '盾の後ろのリーダー', lv: '中', cat: 3, goal: '相手のライフは0枚です。相手のリーダーの防御力は7です。', hint: 'バルガは、真後ろ1マスの味方への攻撃を自分に移せます。', ans: '強制移動でバルガかセクレアを横へずらしてから、アモネルでセクレアを攻撃します。セクレアを後衛へずらすと射程から外れます。',
+      me: { units: [[1, 5, 0, 1], [5, 4, 1]], hand: [44], life: 3 }, foe: { units: [[13, 1, 1, 1], [21, 2, 1]], life: 0 } },
+    { t: '強すぎると撃てない', lv: '中', cat: 3, goal: '相手のライフは0枚です。相手のリーダーの防御力は12です。前の相手ターンに「虫の囁き」を使われ、このターンは攻撃力13以上のキャラが攻撃できません。', hint: '攻撃力をちょうど12にする方法を探しましょう。', ans: '流浪の魔術師を配置して、登場効果でキャプテンの攻撃力を+1(12)します。剣やアビリティでは13以上になります。',
+      me: { units: [[1, 3, 1, 1]], hand: [74, 77, 27], life: 3, q: { beetle: 5 } }, foe: { units: [[1, 2, 1, 1, 2]], life: 0 } },
+    { t: '列のかばいを剥がせ', lv: '難', cat: 3, goal: '相手のライフは0枚です。相手のリーダーの防御力は7です。', hint: '覚醒バルガは、同じ縦の列の味方への攻撃を自分に移せます。覚醒していないバルガは真後ろ1マスの味方だけです。覚醒アモネルの覚醒効果を確かめましょう。', ans: 'アモネルを覚醒し、覚醒効果で手札の覚醒フクロウを除外して、相手のバルガの覚醒をはがします。覚醒アモネルで後衛のセクレアを攻撃します。',
+      me: { units: [[1, 4, 0, 1], [5, 3, 1]], hand: [6, 10], life: 3 }, foe: { units: [[13, 0, 0, 1], [21, 2, 0, 0, 22]], life: 0 } },
+    { t: '幻影の逃げ道をふさげ', lv: '難', cat: 3, goal: '相手のライフは0枚です。相手のリーダーの防御力は7です。相手の手札は「幻影」と流浪の剣士です。', hint: '幻影は、攻撃された時にどちらかのキャラを1マス動かす反撃カードです。どのキャラを動かされても射程に残る形を作りましょう。', ans: 'キャプテンを後衛の中へ移動してから、アモネルでセクレアを攻撃します。アモネルを後衛へ下げられなくなり、ほかのどのキャラを動かされても射程に残ります。',
+      me: { units: [[1, 5, 0, 1], [5, 4, 1]], life: 3 }, foe: { units: [[13, 1, 1, 1], [27, 0, 1]], hand: [69, 25], life: 0 } },
+    { t: '盾を割れ', lv: '中', cat: 4, goal: '相手のライフは0枚です。相手のリーダーは武器と防具を両方装備していて、防御力は11です。', hint: '武器と防具を両方装備していると、攻撃が成功しても「装備破壊」で耐えられます。', ans: '古代兵機(鉄の盾を捨てる)で堅守の大盾を破壊します。防御力は6になり、装備破壊で耐えることもできなくなります。',
+      me: { units: [[21, 3, 1, 1]], hand: [60, 89], life: 3 }, foe: { units: [[5, 2, 1, 1]], life: 0, weapon: 74, armor: 90 } },
+    { t: '竜門の乱', lv: '中', cat: 4, goal: '相手のライフは0枚です。相手のリーダーの防御力は6です。', hint: '遠距離キャラの射程はまっすぐ前の3マスで、間にいる相手キャラに遮られます。竜門の乱は相手のキャラ全員を1マスずつ動かします。', ans: '竜門の乱(強制移動を捨てる)で、流浪の剣士を横へ、アスタロトを中衛の中へ、ラズリックも1マス動かします。フクロウで攻撃します(8対6)。',
+      me: { units: [[9, 4, 1, 1], [25, 3, 1]], hand: [58, 44], life: 3 }, foe: { units: [[15, 0, 1, 1], [25, 2, 1], [17, 0, 0]], life: 0 } },
+    { t: '二連撃', lv: '中', cat: 4, goal: '相手のライフは0枚です。相手のリーダーは武器と防具を両方装備していて、防御力は7です。', hint: '武器と防具が両方あると、1回目の成功は「装備破壊」で耐えられます。覚醒フェルロは、手札を1枚捨てて攻撃力-3で2回攻撃できます。', ans: 'フェルロを覚醒し、攻撃の時に流浪の剣士を捨てて2回攻撃します(攻撃力10)。1回目は装備破壊で耐えられますが、2回目で倒せます。',
+      me: { units: [[11, 3, 1, 1]], hand: [12, 25], life: 3 }, foe: { units: [[7, 2, 1, 1]], life: 0, weapon: 74, armor: 89 } },
+    { t: '総仕上げ', lv: '難', cat: 4, goal: '相手のライフは0枚です。相手のリーダーは武器と防具を両方装備していて、防御力は9です。相手の手札は「竜の背鰭」1枚です。', hint: '覚醒フェルロの2回攻撃には手札が1枚要ります。冥府の銀貨はコストで捨てると1枚ドローできます。竜の背鰭をどちらの攻撃に使われても届く攻撃力が必要です。', ans: 'キャプテンのアビリティで冥府の銀貨を捨ててフェルロの攻撃力+2(銀貨の効果で1枚引く)。フェルロを覚醒し、攻撃の時に引いたカードを捨てて2回攻撃します(攻撃力12)。',
+      me: { units: [[11, 3, 1, 1], [1, 4, 0]], hand: [12, 33], life: 3 }, foe: { units: [[5, 2, 1, 1]], hand: [52], life: 0, weapon: 74, armor: 89 } }
   ];
   function puzState(z) {
     let n = 0; const I = id => ({ uid: ++n, id }), ST = BF.DECKS.filter(d => /スターター$/.test(d.name));
-    const side = (p, s) => { const q = { i: p, name: p ? 'CPU' : 'あなた', src: ST[p] || BF.DECKS[0], hand: s.hand.map(I), deck: Array.from({ length: 12 }, () => I(25)), grave: [], exile: [], life: Array.from({ length: s.life }, () => I(26)), units: [], weapon: s.weapon ? I(s.weapon) : null, armor: s.armor ? I(s.armor) : null, crystal: null, once: {}, eq: {}, nulFrom: 1, nulTo: 0, protAll: 0, protOpp: 0, noAttack: 0, beetle: 0, setup: [] };
+    const side = (p, s) => { const q = { i: p, name: p ? 'CPU' : 'あなた', src: ST[p] || BF.DECKS[0], hand: (s.hand || []).map(I), deck: (s.deck || Array(12).fill(25)).map(I), grave: (s.grave || []).map(I), exile: [], life: Array.from({ length: s.life }, () => I(26)), units: [], weapon: s.weapon ? I(s.weapon) : null, armor: s.armor ? I(s.armor) : null, crystal: null, once: {}, eq: {}, nulFrom: 1, nulTo: 0, protAll: 0, protOpp: 0, noAttack: 0, beetle: 0, setup: [] };
       for (const [id, g, c, lead, aw] of s.units) { const x = I(id); q.units.push({ uid: x.uid, p, base: x, awk: aw ? I(aw) : null, g, c, leader: !!lead, since: 0, mods: [], used: {} }); }
-      q.total = q.deck.length + q.life.length + q.hand.length + q.units.length; return q; };
+      if (s.q) Object.assign(q, s.q); q.total = q.deck.length + q.life.length + q.hand.length + q.grave.length + q.units.length; return q; };
     return JSON.stringify({ P: [side(0, z.me), side(1, z.foe)], turn: 5, active: 0, blocked: [], first: 0, log: [] });
   }
   function puzList() {
     const ok = load('puz', {});
-    dlg('詰めバトル', `<p>決まった盤面から始めて、<b>このターンのうちに</b>相手のリーダーを倒せたら正解です。ターンを終えるか、攻撃が終わって倒せていなければ失敗です。「1つ戻す」で何度でもやり直せます。</p><div class="pzl">${PUZ.map((z, i) => `<button class="pzb" data-pz="${i}"><span class="pzv">${z.lv}</span><b>問題${i + 1} ${esc(z.t)}</b><span class="pzs">${ok[i] ? '正解済み' : ''}</span></button>`).join('')}</div>`, '<button id="pzx">閉じる</button>');
+    dlg('詰めバトル', `<p>決まった盤面から始めて、<b>このターンのうちに</b>相手のリーダーを倒せたら正解です。ターンを終えるか、攻撃が終わって倒せていなければ失敗です。「1つ戻す」で何度でもやり直せます。</p><div class="pzl">${PUZ.map((z, i) => `${!i || PUZ[i - 1].cat !== z.cat ? `<h4 class="pzc">${PZCAT[z.cat]}</h4>` : ''}<button class="pzb" data-pz="${i}"><span class="pzv">${z.lv}</span><b>問題${i + 1} ${esc(z.t)}</b><span class="pzs">${ok[i] ? '正解済み' : ''}</span></button>`).join('')}</div>`, '<button id="pzx">閉じる</button>');
     layer.querySelectorAll('[data-pz]').forEach(x => x.onclick = () => puzStart(+x.dataset.pz)); $('#pzx').onclick = closeDlg;
   }
   async function puzStart(i) {
@@ -1768,8 +1821,8 @@ window.BF = window.BF || {}; BF.DECKS = [
   async function puzOver() {
     const i = match.puz, z = PUZ[i], win = G.winner === ME; vf.clear(); thk(null); G.attack = null; pend = sel = pvU = null; render();
     if (win) { const ok = load('puz', {}); ok[i] = 1; save('puz', ok); }
-    const k = await choose(win ? '正解です！' : '失敗です', (win && PUZ[i + 1] ? [['next', '次の問題へ']] : []).concat([['retry', win ? 'もう一度解く' : 'もう一度挑戦する']], win ? [] : [['hint', 'ヒントを見る']], [['list', '問題の一覧'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), win ? `問題${i + 1}「${z.t}」を解きました。` : 'このターンのうちに、相手のリーダーを倒せませんでした。');
-    if (k === 'next') return puzStart(i + 1); if (k === 'retry') return puzStart(i); if (k === 'hint') { await choose('ヒント', [['ok', 'わかった']], z.hint); return puzOver(); }
+    const k = await choose(win ? '正解です！' : '失敗です', (win && PUZ[i + 1] ? [['next', '次の問題へ']] : []).concat([['retry', win ? 'もう一度解く' : 'もう一度挑戦する']], win ? [] : [['hint', 'ヒントを見る'], ['ans', '答えを見る']], [['list', '問題の一覧'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), win ? `問題${i + 1}「${z.t}」を解きました。` : 'このターンのうちに、相手のリーダーを倒せませんでした。');
+    if (k === 'next') return puzStart(i + 1); if (k === 'retry') return puzStart(i); if (k === 'hint') { await choose('ヒント', [['ok', 'わかった']], z.hint); return puzOver(); } if (k === 'ans') { await choose('答え', [['ok', 'わかった']], z.ans); return puzOver(); }
     if (k === 'list') { leave(); return puzList(); } if (k === 'home') leave();
   }
   function tutStart(md, cd) { opt.tutOff = false; closeDlg(); scrollTo(0, 0); BF.sound.on(opt.se); start(cd, 'チュートリアル', md); match.tut = true; match.undoMax = Math.max(2, match.undoMax || 0); match.tutSeen = {}; toast(`相手のデッキは「${cd.name}」です`);
@@ -2221,7 +2274,19 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const STN = { noMove: '通常移動不可', noAtk: '攻撃不可', noAbil: 'アビリティ使用不可' }, TYPE = { 近: '近距離', 遠: '遠距離', 魔: '魔法型' };
   const PART = { lead: 'リーダー', wp: '武器', ar: '防具', fx: '効果' }, sg = n => (n > 0 ? '+' : '') + n;
   const STAR = 'M12 2l3 7 7 .6-5.300 4.700L18.400 22 12 18l-6.400 4 1.700-7.700L2 9.600 9 9z', SHD = 'M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z', SWD = 'M18 2.5h3.5V6L11 16.5 7.5 13zM5 12.5l6.5 6.5-1.700 1.700-2.300-2.300L4.300 21.600 2.400 19.700l3.200-3.200-2.300-2.300z', NG = '<path class="sl" d="M3 3L21 21"/>';
-  const ICO = { up: '<path d="M12 2l9 10h-5.5v10h-7V12H3z"/>', dn: '<path d="M12 22L3 12h5.5V2h7v10H21z"/>', wp: `<path d="${SWD}"/>`, ar: `<path d="${SHD}"/>`, awk: `<path d="${STAR}"/>`, noAtk: `<path d="${SWD}"/>${NG}`, noMove: `<path d="M7 2h7v10l6 3c1.5.800 1.5 2.5 1.5 5H5v-6l2-2z"/>${NG}`, noAbil: `<path d="${STAR}"/>${NG}`, noUse: '<path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M6 6l12 12"/>', nul: '<path class="ln" d="M5 5l14 14M19 5L5 19"/>', bug: '<ellipse cx="12" cy="14" rx="5" ry="7"/><circle cx="12" cy="5" r="3"/><path class="ln" d="M7 11L2 8M7 15H2M8 19l-4 3M17 11l5-3M17 15h5M16 19l4 3"/>', mirror: '<path d="M12 1.5a7 8 0 1 0 0 16 7 8 0 1 0 0-16M10.5 17h3v5.5h-3z"/><path class="cut" d="M9 11l5-5"/>', guard: `<path d="${SHD}"/><path class="cut" d="M12 7v9M8 12l4 4 4-4"/>`, cover: `<path d="${SHD}"/><path class="cut" d="M8 12l3 3 5-6"/>`, two: '<path d="M3 4l8 8-8 8zM12 4l8 8-8 8z"/>' };
+  const ICO = { up: '<path d="M12 2l9 10h-5.5v10h-7V12H3z"/>', dn: '<path d="M12 22L3 12h5.5V2h7v10H21z"/>', wp: `<path d="${SWD}"/>`, ar: `<path d="${SHD}"/>`, awk: `<path d="${STAR}"/>`, noAtk: `<path d="${SWD}"/>${NG}`, noMove: `<path d="M7 2h7v10l6 3c1.5.800 1.5 2.5 1.5 5H5v-6l2-2z"/>${NG}`, noAbil: `<path d="${STAR}"/>${NG}`, noUse: '<path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M6 6l12 12"/>', nul: '<path class="ln" d="M5 5l14 14M19 5L5 19"/>', bug: '<ellipse cx="12" cy="14" rx="5" ry="7"/><circle cx="12" cy="5" r="3"/><path class="ln" d="M7 11L2 8M7 15H2M8 19l-4 3M17 11l5-3M17 15h5M16 19l4 3"/>', mirror: '<path d="M12 1.5a7 8 0 1 0 0 16 7 8 0 1 0 0-16M10.5 17h3v5.5h-3z"/><path class="cut" d="M9 11l5-5"/>', guard: `<path d="${SHD}"/><path class="cut" d="M12 7v9M8 12l4 4 4-4"/>`, cover: `<path d="${SHD}"/><path class="cut" d="M8 12l3 3 5-6"/>`, two: '<path d="M3 4l8 8-8 8zM12 4l8 8-8 8z"/>',
+    atk: `<path d="${SWD}"/><path d="M6 1l4.500 5H7.700v4.500H4.300V6H1.500z"/>`, mv: '<path d="M12 1l4 4h-2.700v5.700H19V8l4 4-4 4v-2.700h-5.700V19H16l-4 4-4-4h2.700v-5.700H5V16l-4-4 4-4v2.700h5.700V5H8z"/>',
+    srch: '<path d="M4 2h9a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M17.500 8h3v7.500H23L19 22l-4-6.500h2.500z"/>', sup: '<circle cx="8" cy="7" r="3.600"/><path d="M1.500 21.500c0-4.400 2.900-7.500 6.500-7.500s6.500 3.100 6.500 7.500z"/><circle cx="17.500" cy="8.500" r="3"/><path d="M15.800 21.500c0-3.300-.9-5.800-2.300-7.300.9-.6 2.200-1 4-1 3.200 0 5 3 5 8.300z"/>',
+    fwd: '<path d="M12 1.500l8.500 8.500H15v5H9v-5H3.500zM5 18h14v4H5z"/>', back: '<path d="M5 2h14v4H5zM12 22.500L3.500 14H9V9h6v5h5.500z"/>', blk: '<path d="M2.500 2.500h19v19h-19z"/><path class="cut" d="M8 8l8 8M16 8l-8 8"/>',
+    rcy: '<path class="ln" d="M19.500 12A7.500 7.500 0 0 1 6.200 16.800M4.500 12A7.500 7.500 0 0 1 17.800 7.200"/><path d="M20.500 2.500v7.500H13zM3.500 21.500V14H11z"/>' };
+  // アビリティの表示: [アイコン, 名前, 補足]。「｜」は改行してよい位置(語の途中では折り返さない)、改行記号は必ず改行。キーは アビリティ名+カード番号 → アビリティ名 の順に探す
+  const ABI = { cap: ['atk', '味方1体の｜攻撃力+2', '手札を1枚捨てる'], cap2: ['atk', '味方1体の｜攻撃力+2/+3', '手札1枚で+2、｜2枚で+3'], capS: ['srch', '覚醒キャラカードを｜手札に加える', 'ゲーム中1度だけ\nデッキの上1枚は墓地へ'],
+    lily: ['sup', '1マス後ろの｜味方を支援', '近距離キャラとは入れ替え\n遠距離キャラは横へ移動\n魔法キャラは攻撃力+2/防御力-2'], owl: ['atk', 'このキャラの｜攻撃力+5', '1マス前の味方は｜防御力-3'], owl10: ['atk', 'このキャラの｜攻撃力+5', '1マス前に味方が｜いるときに使える'],
+    owlM: ['fwd', '隣接する味方を｜1マス前へ', '動かした味方は｜このターン攻撃できない'], sec: ['blk', '1マス封鎖', '手札を1枚捨てる\nこのターンは｜通常移動できない'], sec14: ['blk', '1マス封鎖', 'このターンは｜通常移動できない'],
+    ast: ['rcy', '墓地の1枚を｜デッキの下へ', '使うと｜ターン終了'], ast16: ['rcy', '墓地の1枚を｜デッキの下へ、｜1枚ドロー', '使うと｜ターン終了'], astB: ['atk', '味方1体の｜攻撃力+2', '墓地を3枚除外する'], astR: ['srch', '墓地の基本キャラを｜手札に加える', 'ゲーム中1度だけ'],
+    balM: ['back', '隣接する味方を｜1マス後ろへ', ''] };
+  const abi = (u, k) => { const d = ABI[k + G.top(u).id] || ABI[k]; return k === 'astB' && G.rules.astaAll ? ['atk', '味方全員の｜攻撃力+2', d[2]] : d; };
+  const abp = s => s.split('\n').map(l => esc(l).split('｜').map(x => `<span class="abw">${x}</span>`).join('')).join('<br>');
   const ico = (k, bad, tip) => `<i class="ic ${k === 'awk' ? 'A' : bad ? 'X' : 'G'}" ${tip ? `role="img" aria-label="${esc(tip)}" title="${esc(tip)}"` : 'aria-hidden="true"'}>${/^el/.test(k) ? `<b>${k.slice(2)}</b>` : `<svg viewBox="0 0 24 24">${ICO[k] || ICO.noUse}</svg>`}</i>`;
   const CROWN = '<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 16h20l1.5-12-6.5 5L12 1 7 9 .5 4z"/></svg>';
   const chips = (u, k) => Object.entries(G.parts(u)[k]).filter(x => x[1]).map(([n, v]) => `<i class="c-${n} ${v < 0 ? 'neg' : ''}">${n === 'lead' ? CROWN : `<svg viewBox="0 0 24 24" aria-label="${PART[n]}">${ICO[n === 'fx' ? (v < 0 ? 'dn' : 'up') : n]}</svg>`}${sg(v)}</i>`).join('');
@@ -2239,7 +2304,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (pend && sel && sel.aim) return { title: 'この相手を攻撃しますか', list: [{ l: weak() ? 'それでも攻撃する' : '決定して攻撃する', go: true, wk: !!weak(), f: () => answer(sel.aim) }, { l: '相手を選び直す', f: () => { sel = null; render(); } }] };
     if (isMain() && sel && sel.mode === 'confirm') return { title: 'この相手を攻撃しますか', list: [{ l: weak() ? 'それでも攻撃する' : '決定して攻撃する', go: true, wk: !!weak(), f: () => answer({ a: 'attack', u: sel.u, t: sel.t }) }, { l: '相手を選び直す', f: () => { sel = { u: sel.u, mode: 'attack' }; render(); } }, { l: '攻撃をやめる', f: () => { sel = { u: sel.u }; render(); } }], own: true };
     if (!isMain() || !sel || sel.mode) return null; const mode = m => () => { sel.mode = m; render(); }, go = v => () => answer(v);
-    if (sel.u) { const u = sel.u; return { title: G.name(u), list: [{ l: '攻撃する', no: G.cantAttack(u), f: mode('attack') }, { l: '移動する', no: G.cantMove(u), f: mode('move') }].concat(G.abilities(u).map(b => ({ l: b.l, no: b.no, f: go({ a: 'ability', u, k: b.k }) }))) }; }
+    if (sel.u) { const u = sel.u; return { title: G.name(u), list: [{ l: '攻撃する', ab: 'wp', no: G.cantAttack(u), f: mode('attack') }, { l: '移動する', ab: 'mv', no: G.cantMove(u), f: mode('move') }].concat(G.abilities(u).map(b => { const d = abi(u, b.k); return { l: d ? d[1] : b.l, s: d && d[2], ab: d ? d[0] : 'awk', no: b.no, f: go({ a: 'ability', u, k: b.k }) }; })) }; }
     const x = sel.x, k = C[x.id], a = []; if (k.kind === 'base') a.push({ l: '配置する', no: G.cantPlace(ME, x), f: mode('place') }, { l: '場のキャラとスイッチする', no: G.cantSwitch(ME, x), f: mode('switch') }); if (k.kind === 'awk') a.push({ l: '覚醒させる', no: G.cantAwaken(ME, x), f: go({ a: 'awaken', x }) });
     if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `装備する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(ME, x), f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
   }
@@ -2252,7 +2317,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const list = acts && !off ? actsHtml(acts) : '';
     return (fight ? clash() : '') + (big || fight || list ? `<div class="two">${big}${list}</div>` : '<div class="ph">カードやキャラを選ぶと、ここに大きく表示します。</div>');
   }
-  const actsHtml = acts => `<div class="acts"><h4>${esc(acts.title)}</h4><div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.id ? `<img src="${src(a.id)}" alt="">` : ''}<span>${esc(a.l)}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div></div>`;
+  const actsHtml = acts => `<div class="acts"><h4>${esc(acts.title)}</h4><div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id ? `<img src="${src(a.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div></div>`;
   // PCでは、選ぶための窓をすべて、関係するカードのすぐそばに出す
   let lastQ = null, nearBy = null; const unitEl = u => u && $(`.cell[data-uid="${u.uid}"]`), seen = e => { const q = e && e.getBoundingClientRect(); return q && q.width ? q : null; };
   const popMsg = r => wide() && G.winner === null && (isMain() ? !!sel && ['move', 'attack', 'place', 'switch'].includes(sel.mode) : !!r && (r.t === 'unit' || r.t === 'cell') && r.why !== 'setup');
@@ -2315,7 +2380,8 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
         const rg = ru && G.top(ru).shape.some(([a, b]) => g === ru.g + a * G.fwd(ru.p) && c === ru.c + b); const hint = pk && r && r.why === 'setup' ? setupHint(r, g, c) : ''; let h = `<span class="rk">${pk ? 'ここに置く' : pcv() && c === 1 && (g === 1 || g === 4) ? '<i class="zl">LEADER</i>' + lab : lab}${hint ? `<small class="sh ${hint}">${hint === 'full' ? '効果が発動' : '効果の準備'}</small>` : ''}</span>`;
         if (G.isBlocked(g, c)) { const b = G.blocked.find(b => b.g === g && b.c === c); h = `<span class="rk"><b>封鎖中</b><small>${till(b)}</small></span>`; } if (cr) h = card(53, '伝説の結晶', `<span class="dieb">${cdie(cr.crystal.n)}<span>残り</span></span>`); if (gh) h = gh[2] ? `<span class="pic"><img src="${src('back')}" alt="裏向きのキャラ" draggable="false"></span>` : card(gh[0].id, C[gh[0].id].name, '');
         const fd = u && u.p !== ME && u.hide; if (fd) h = `<span class="pic"><img src="${src('back')}" alt="" draggable="false"></span>`; else if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[t.at]} ${G.attrs(u).join('・')}</span>`, mk(u), u.leader, G.turn && G.stuck(u) ? `<em class="na" title="${G.stuck(u)}"><span>攻撃</span><span>不可</span></em>` : '', u.awk && pcv() ? u.base.id : 0); }
-        const lk = u && can.includes(u) ? lack(ru, u) : null; cells += `<button ${lk ? `data-s="${lk.miss ? '×' : `不足 -${lk.n}`}"` : ''} ${u ? `data-uid="${u.uid}"` : ''} data-t="${lk ? (lk.miss ? '届かない' : `攻撃力不足 -${lk.n}`) : u && can.includes(u) ? '攻撃成功' : ''}" class="cell ${fd ? 'fdn' : ''} ${u && u.leader ? 'lead' : ''} ${lk ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p !== ME ? 'e' : ''} ${pk ? 'pick' : ''} ${(ru && ru === u) || (u && r && r.t === 'cell' && r.unit === u) ? 'sel' : ''} ${u && r && r.t === 'cell' && r.unit !== u && canBack() && back.units.includes(u) ? 're' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${mode === 'moved' && sel.from[0] === g && sel.from[1] === c ? 'from' : ''} ${rg ? 'rng' + ({ 近: ' near', 遠: ' far', 魔: ' mag' }[G.top(ru).at]) : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${(g < 3) !== !!ME ? '相手' : '自分'}の${lab}${'左中右'[c]} ${fd ? '裏向きのキャラ' : u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}</button>`;
+        const ua = u && !fd && u.p === ME && isMain() ? G.abilities(u).filter(b => !b.no) : [], ab = ua.length ? `<em class="abb" role="img" aria-label="使えるアビリティ: ${esc(ua.map(b => abi(u, b.k) ? abi(u, b.k)[1].replace(/｜/g, '') : b.l).join('、'))}" title="使えるアビリティ: ${esc(ua.map(b => abi(u, b.k) ? abi(u, b.k)[1].replace(/｜/g, '') : b.l).join('、'))}"><svg viewBox="0 0 24 24">${ICO[(abi(u, ua[0].k) || ['awk'])[0]]}</svg>${ua.length > 1 ? `<b>${ua.length}</b>` : ''}</em>` : '';
+        const lk = u && can.includes(u) ? lack(ru, u) : null; cells += `<button ${lk ? `data-s="${lk.miss ? '×' : `不足 -${lk.n}`}"` : ''} ${u ? `data-uid="${u.uid}"` : ''} data-t="${lk ? (lk.miss ? '届かない' : `攻撃力不足 -${lk.n}`) : u && can.includes(u) ? '攻撃成功' : ''}" class="cell ${fd ? 'fdn' : ''} ${u && u.leader ? 'lead' : ''} ${lk ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p !== ME ? 'e' : ''} ${pk ? 'pick' : ''} ${(ru && ru === u) || (u && r && r.t === 'cell' && r.unit === u) ? 'sel' : ''} ${u && r && r.t === 'cell' && r.unit !== u && canBack() && back.units.includes(u) ? 're' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${mode === 'moved' && sel.from[0] === g && sel.from[1] === c ? 'from' : ''} ${rg ? 'rng' + ({ 近: ' near', 遠: ' far', 魔: ' mag' }[G.top(ru).at]) : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${(g < 3) !== !!ME ? '相手' : '自分'}の${lab}${'左中右'[c]} ${fd ? '裏向きのキャラ' : u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}${ab}</button>`;
       }
     }
     const eq = (q, s, l) => q[s] ? `<button class="eq" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}${q.protAll >= G.turn && G.turn || q.protOpp >= G.turn && G.turn ? `<i class="gbd" role="img" aria-label="破壊不可" title="この装備はカードの効果で破壊されません"><svg viewBox="0 0 24 24"><path d="${SHD}"/><path class="lk" d="M9 11V9.2a3 3 0 0 1 6 0V11"/><rect class="lkb" x="7.8" y="11" width="8.4" height="6.2" rx="1.2"/></svg></i><em class="guard">破壊不可</em>` : ''}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
