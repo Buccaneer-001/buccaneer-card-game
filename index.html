@@ -568,6 +568,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 .seeh .clash br{display:inline}
 .seeh .clash>div{justify-content:center}
 .seeh .clash span{min-width:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.acts .lxw{margin:4px 0 8px;padding:8px 10px;border:1px solid #e5484d;border-radius:8px;background:#3a0d0f;color:#ff6b6b;font-weight:700;font-size:13.5px;line-height:1.45}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -875,8 +876,12 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const inShape = (u, t) => { const k = (t.g - u.g) * fwd(u.p), dx = t.c - u.c; return top(u).shape.some(([a, b]) => a === k && b === dx); };
     const between = (u, t) => units().filter(w => w !== u && w !== t && w.c === t.c && (w.g - u.g) * fwd(u.p) > 0 && (t.g - w.g) * fwd(u.p) > 0);
     const taunt = u => { const w = at(u.g + fwd(u.p), u.c); return w && w.p !== u.p && top(w).at === '近' && (top(u).at === '魔' || rules.tauntAll) ? w : null; };
+    const razMir = u => { // 覚醒ラズリックは、相手のリーダーに身代わりの鏡が効いていると、攻撃対象が必ずリーダーに移るので攻撃できない
+      if (!(u.awk && u.awk.id === 18 && abil(u))) return false; const m = G.P[1 - u.p].mirror;
+      return !!(m && m.u && m.u.leader && m.until >= G.turn && units(1 - u.p).includes(m.u) && (rules.redirectFar || inShape(u, m.u)));
+    };
     const reach = u => {
-      const at1 = top(u).at;
+      const at1 = top(u).at; if (razMir(u)) return [];
       if (at1 === '近' && rules.meleeBlock && units(u.p).some(w => w !== u && w.c === u.c && (w.g - u.g) * fwd(u.p) > 0)) return [];
       const tw = taunt(u);
       return units(1 - u.p).filter(t => {
@@ -891,11 +896,11 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       if (u.since === G.turn) return '登場したターンは攻撃できません'; if (has(u, 'noAtk')) return '状態異常「攻撃不可」です';
       if (q.beetle >= G.turn && atk(u) >= 13) return '「虫の囁き」で攻撃できません';
       if (u.base.id === 7 && q.life.length > (u.awk ? 3 : 2)) return `ライフが${u.awk ? 3 : 2}枚以下の時だけ攻撃できます`;
-      if (!reach(u).length) return '射程内に攻撃できる相手がいません'; return null;
+      if (razMir(u)) return '相手のリーダーに「身代わりの鏡」が効いているため攻撃できません'; if (!reach(u).length) return '射程内に攻撃できる相手がいません'; return null;
     };
     const stuck = u => { // 画面に「攻撃不可」と出す理由。攻撃済みと、射程内に相手がいない場合は含めない
       const q = G.P[u.p], T = G.turn, now = G.active === u.p; if (!T) return null; if (now && T <= 2) return '1ターン目'; if (now && u.since === T) return '登場したターン'; if (has(u, 'noAtk') || q.noAttack >= T) return 'カードの効果';
-      if (q.beetle >= T && atk(u) >= 13) return '虫の囁き'; if (u.base.id === 7 && q.life.length > (u.awk ? 3 : 2)) return `ライフ${u.awk ? 3 : 2}枚以下で可`; return null;
+      if (q.beetle >= T && atk(u) >= 13) return '虫の囁き'; if (u.base.id === 7 && q.life.length > (u.awk ? 3 : 2)) return `ライフ${u.awk ? 3 : 2}枚以下で可`; if (razMir(u)) return '身代わりの鏡'; return null;
     };
     const moveRange = u => (u.base.id === 11 && abil(u)) || u.move2 === G.turn ? 2 : 1;
     const cantMove = u => {
@@ -1190,6 +1195,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       t = A.t; const a = atk(u), b = def(t), ok = a >= b; A.a = a; A.b = b; say(`攻撃力${a} 対 防御力${b}: ${ok ? '攻撃成功' : '攻撃命中(防いだ)'}`, p); await G.fx({ t: 'result', A, r: ok ? 'ok' : 'hit' });
       const onHit = !ok || rules.hitOnSuccess, weaponX = G.P[p].weapon, armorX = foe.armor, aid = (u.awk || u.base).id, can = abil(u), T = G.turn, alive = () => units(d).includes(t);
       if (ok) {
+        if (aid === 18 && can && t.leader) { say(`${name(t)}はゲームから除外された`, d); await G.fx({ t: 'ko', u: t }); leave(t); foe.exile.push(t.base); if (t.awk) foe.exile.push(t.awk); lose(d, 'リーダーが除外された'); }
         if (aid === 18 && can && !t.leader) {
           say(`${name(t)}はゲームから除外された`, d); await G.fx({ t: 'ko', u: t }); leave(t); foe.exile.push(t.base); if (t.awk) foe.exile.push(t.awk); if (foe.life.length) { foe.grave.push(foe.life.shift()); say(`${nm(d)}のライフの上1枚が墓地へ`, d); }
           say('ラズリックも除外された', p); await G.fx({ t: 'ko', u }); G.P[p].exile.push(u.base, u.awk); leave(u); if (u.leader) lose(p, 'リーダーが除外された');
@@ -2331,7 +2337,9 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       pend = { r, res }; sel = null; if (r.card) pvId = r.card.id;
       const ct = cryTo; cryTo = null; if (ct && r.t === 'cell' && r.why === 'crystal' && r.cells.some(m => m[0] === ct[0] && m[1] === ct[1])) return answer(ct);
       if (r.t === 'opt') { const c = ASKS[r.why], was = [pvId, pvU]; if (c) { pvId = c; pvU = null; } pend.acts = { title: r.title, card: c, hand: r.why === 'mulligan' && r.p === ME, list: r.opts.map(o => ({ l: o.l, ic: EQB(r.why) && G.P[1 - r.p][o.k] ? (o.k === 'weapon' ? 'wp' : 'ar') : null, id: EQB(r.why) && G.P[1 - r.p][o.k] ? G.P[1 - r.p][o.k].id : null, f: () => { if (c) [pvId, pvU] = was; answer(o.k); } })) }; }
-      if (r.t === 'counter') pend.acts = { title: 'カードを使って反撃できます', list: r.list.map(o => ({ l: o.k === 'card' ? `「${C[o.x.id].name}」を使う` : `${G.name(o.u)}が攻撃を引き受ける(防御力${G.def(o.u) + (o.plus ? 2 : 0)})`, id: o.k === 'card' ? o.x.id : null, f: () => answer(o) })).concat({ l: '反撃しない', f: () => answer(null) }) };
+      const lxRisk = o => { const A = r.A; return o.k === 'balga' && o.u.leader && A && A.u.awk && A.u.awk.id === 18 && G.abil(A.u) && G.atk(A.u) >= G.def(o.u) + (o.plus ? 2 : 0); };
+      const lxActs = () => ({ title: 'カードを使って反撃できます', list: r.list.map(o => ({ l: o.k === 'card' ? `「${C[o.x.id].name}」を使う` : `${G.name(o.u)}が攻撃を引き受ける(防御力${G.def(o.u) + (o.plus ? 2 : 0)})`, id: o.k === 'card' ? o.x.id : null, f: () => { if (!lxRisk(o)) return answer(o); pend.acts = { title: `${G.name(o.u)}が攻撃を引き受けますか`, warn: 'この攻撃を受けるとリーダーが除外されゲームに敗北してしまいますがよろしいですか？', list: [{ l: '引き受ける(敗北する)', wk: true, f: () => answer(o) }, { l: '選び直す', f: () => { pend.acts = lxActs(); render(); } }] }; render(); } })).concat({ l: '反撃しない', f: () => answer(null) }) });
+      if (r.t === 'counter') pend.acts = lxActs();
       render();
     });
   };
@@ -2552,7 +2560,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const list = acts && !off ? actsHtml(acts) : '';
     return (fight ? clash() : '') + (big || fight || list ? `<div class="two">${big}${list}</div>` : '<div class="ph">カードやキャラを選ぶと、ここに大きく表示します。</div>');
   }
-  const actsHtml = acts => `<div class="acts"><h4>${esc(acts.title)}</h4>${acts.hand && G ? `<p class="mlp">今の手札(${G.P[ME].hand.length}枚)。カードを押すと拡大します。</p><div class="mlh">${G.P[ME].hand.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(C[x.id].name)}を拡大"><img src="${src(x.id)}" alt=""></button>`).join('')}</div>` : ''}<div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id ? `<img src="${src(a.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div></div>`;
+  const actsHtml = acts => `<div class="acts"><h4>${esc(acts.title)}</h4>${acts.warn ? `<p class="lxw" role="alert">${esc(acts.warn)}</p>` : ''}${acts.hand && G ? `<p class="mlp">今の手札(${G.P[ME].hand.length}枚)。カードを押すと拡大します。</p><div class="mlh">${G.P[ME].hand.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(C[x.id].name)}を拡大"><img src="${src(x.id)}" alt=""></button>`).join('')}</div>` : ''}<div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id ? `<img src="${src(a.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div></div>`;
   // PCでは、選ぶための窓をすべて、関係するカードのすぐそばに出す
   let lastQ = null, nearBy = null; const unitEl = u => u && $(`.cell[data-uid="${u.uid}"]`), seen = e => { const q = e && e.getBoundingClientRect(); return q && q.width ? q : null; };
   const popMsg = r => wide() && G.winner === null && (isMain() ? !!sel && ['move', 'attack', 'place', 'switch'].includes(sel.mode) : !!r && (r.t === 'unit' || r.t === 'cell') && r.why !== 'setup');
