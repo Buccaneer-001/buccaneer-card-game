@@ -505,6 +505,37 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 @keyframes dvC{0%,30%{transform:translateX(110px)}40%{transform:translate(110px,-10px) rotate(-4deg)}50%{transform:translateX(-110px);z-index:2}60%{transform:translate(0,-18px) rotate(-6deg);z-index:4}70%{transform:translateX(110px)}80%{transform:translate(4px,-4px);z-index:3}88%,100%{transform:translate(0,-34px) scale(1.08);z-index:3;box-shadow:0 0 26px #e0574a,0 10px 20px #000c}}
 .dvfx .dvt{font-size:14px;opacity:.85}
 @media (prefers-reduced-motion:reduce){.dvc,.dvc .fc{animation:none!important}}
+
+.mlp{margin:2px 0 6px;font-size:12px;color:#d8ccb4}
+.mlh{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px;max-width:440px}
+.mlc{padding:0;border:1px solid #b99a5a;border-radius:5px;background:none;width:56px;line-height:0;overflow:hidden;min-height:0}
+.mlc img{width:100%;display:block}
+.mlc:hover{border-color:#ffd77a;box-shadow:0 0 8px #ffd77a99}
+@media(max-width:760px){.mlc{width:44px}.mlh{gap:4px}}
+
+.onl .nrh{font:700 22px var(--serif);letter-spacing:.15em;color:#ffd77a;text-align:center;text-shadow:0 0 12px #ffb34a88;margin:4px 0}
+.nrw{display:flex;gap:10px;margin:10px 0}
+.nrp{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid #6b5a3a;border-radius:8px;background:#0f0c0a}
+.nrp small{font-size:11px;color:#b9ab90}.nrp b{font-size:15px;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrs{font-size:13px;font-weight:700;color:#b9ab90}.nrs.ok{color:#7fe08a}
+
+.nrr{display:flex;align-items:center;gap:10px;margin:6px 0}.nrr>span{flex:0 0 64px;font-size:13px;color:#d8ccb4}
+.nrr .seg{flex:1;display:flex;border:1px solid #6b5a3a;border-radius:8px;overflow:hidden}
+.nrr .seg button{flex:1;min-height:36px;border:0;border-radius:0;background:#16120e;color:#d8ccb4;font-size:13px;padding:0 4px}
+.nrr .seg button+button{border-left:1px solid #6b5a3a}.nrr .seg button.on{background:#ffd77a;color:#2a1a08;font-weight:800}
+.nrn{font-size:11px;color:#9e927c;margin:2px 0 8px}
+.nrt{font-size:13px;color:#ffe2a0;text-align:center;margin:4px 0}
+
+.nrd{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:13px;color:#d8ccb4}
+.nrd select{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #b99a5a;background:#120f0c;color:#fff;font-size:15px}
+.nrd select:disabled{opacity:.6}
+
+.opts button.rmt{position:relative;overflow:hidden;background:linear-gradient(180deg,#e2463a,#a81d16);border:2px solid #ff8a7a;color:#fff;font-weight:800;text-shadow:0 1px 2px #0008;animation:rmtP 1.2s ease-in-out infinite}
+.opts button.rmt:after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:rmtS 2s ease-in-out infinite}
+.opts button.rmt:hover{background:linear-gradient(180deg,#f0574a,#bb2419)}
+@keyframes rmtP{0%,100%{box-shadow:0 0 0 0 #ff4a3a99,0 0 10px #ff4a3a66;transform:scale(1)}50%{box-shadow:0 0 0 6px #ff4a3a00,0 0 22px #ff4a3acc;transform:scale(1.03)}}
+@keyframes rmtS{0%,40%{left:-60%}80%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.opts button.rmt,.opts button.rmt:after{animation:none}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1717,13 +1748,19 @@ window.BF = window.BF || {}; BF.DECKS = [
   if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.change = u => { acctLabel(); if (!u) save('cloud', null, true); if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
   // オンライン対戦で使うデータ(通信の仕組み・カード画像・プレイマット・BGM)を先に読み込んでおく。初めての端末での引っかかりを減らすため
   let warmed = [], warming = false;
+  // 画像を8枚ずつ読み込んで、表示できる形にしておく
+  async function preImg(ks, tick) { const keep = []; for (let i = 0; i < ks.length; i += 8) await Promise.all(ks.slice(i, i + 8).map(k => { const im = new Image(); im.decoding = 'async'; im.src = src(k); keep.push(im); return im.decode().catch(() => {}).then(() => tick && tick()); })); return keep; }
+  // オンライン対戦の準備中に、2人のデッキの画像と通信を温めておく(配置の時に引っかからないように)
+  let preNet = null;
+  function netWarm(code, decks) { if (preNet) preNet(); decks = decks.filter(Boolean); const ks = new Set(['back']); for (const d of decks) { if (!d) continue; [d.leader, ...(d.base || []), ...(d.cards || []).map(x => x[0])].forEach(i => { if (i) { ks.add(String(i)); if (C[i + 1] && C[i + 1].kind === 'awk') ks.add(String(i + 1)); } }); } for (let i = 1; i <= 12; i++) ks.add('mat' + i), ks.add('matp' + i); preImg([...ks]).then(k => { warmed = warmed.concat(k); }); const un = CL.room.moves(code, () => {}); preNet = () => { un(); preNet = null; }; }
+
   async function warmUp(msg, busy) {
     if (warming) return; warming = true; const wb = $('#acwm'); if (wb) wb.disabled = true; busy(true); const ks = new Set([...Object.keys(BF.IMG || {}), ...Object.keys(C).filter(k => /^\d+$/.test(k)), 'back']); for (let i = 1; i <= 12; i++) ks.add('mat' + i), ks.add('matp' + i), ks.add('aw' + i);
     const ims = [...ks].filter(k => !/^(how|title)/.test(k)), all = ims.length + 8; let n = 0, ng = 0; const tick = () => msg(`キャッシュを準備しています… ${Math.min(99, Math.floor(++n / all * 100))}%`, true);
     msg('キャッシュを準備しています… 0%', true);
     try { if (CL.on) await CL.boot(); } catch (e) { ng++; } tick();
     await Promise.all([0, 1, 2, 3, 4, 5, 6].map(i => { const k = i ? i + 1 : '', u = BF['BGM' + k] || `bgm${k}.m4a`; return (/^(blob|data):/.test(u) ? Promise.resolve() : fetch(u, { cache: 'force-cache' }).then(r => r.ok ? r.blob() : null)).catch(() => {}).then(tick); }));
-    const keep = []; for (let i = 0; i < ims.length; i += 8) await Promise.all(ims.slice(i, i + 8).map(k => { const im = new Image(); im.decoding = 'async'; im.src = src(k); keep.push(im); return im.decode().catch(() => {}).then(tick); }));
+    const keep = await preImg(ims, tick);
     warmed = keep; warming = false; save('warm', Date.now()); busy(false); if ($('#acwm')) $('#acwm').disabled = false; msg(ng ? 'カード画像とBGMの準備ができました。通信の仕組みは読み込めなかったので、インターネットにつながっているか確かめてください。' : '準備ができました。この端末でオンライン対戦をすぐ始められます。', !ng);
   }
   function account() {
@@ -1753,7 +1790,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     const got = new Map(), wt = new Map(), q = new Map(); let un = [];
     const N = { code, seat, foe, over: false,
       take(n, v) { got.set(n, v); const f = wt.get(n); if (f) { wt.delete(n); f(v); } },
-      async wait(r, n) { if (r.t === 'info') return true; N.mine = false; if (r.t === 'main' || N.lp !== r.p || !N.fdl) N.fdl = Date.now() + T60; N.lp = r.p; N.fset = r.why === 'setup' ? r.put : null; const my = run; render(); await settle(); let v; if (got.has(n)) v = got.get(n); else { const show = G && G.winner === null && (N.spec || !G.turn || G.active === ME); if (show) thk(N.spec ? (G.P[r.p] && G.P[r.p].name) || '' : N.foe, !G.turn); N.fw = r.p; tmPaint(); v = await new Promise(f => wt.set(n, f)); N.fw = null; tmPaint(); if (show) thk(null); } if (my !== run) return new Promise(() => {}); return dec(v, r); },
+      async wait(r, n) { if (r.t === 'info') return true; N.mine = false; if (r.t === 'main' || N.lp !== r.p || !N.fdl) N.fdl = Date.now() + TL(N); N.lp = r.p; N.fset = r.why === 'setup' ? r.put : null; const my = run; render(); await settle(); let v; if (got.has(n)) v = got.get(n); else { const show = G && G.winner === null && (N.spec || !G.turn || G.active === ME); if (show) thk(N.spec ? (G.P[r.p] && G.P[r.p].name) || '' : N.foe, !G.turn); N.fw = r.p; tmPaint(); v = await new Promise(f => wt.set(n, f)); N.fw = null; tmPaint(); if (show) thk(null); } if (my !== run) return new Promise(() => {}); return dec(v, r); },
       send(n, v) { if (!got.has(n)) q.set(n, v); },
       top() { let m = -1; for (const k of got.keys()) if (k > m) m = k; return m; },
       trim(len) { for (const k of [...q.keys()]) if (k >= len) q.delete(k); },
@@ -1761,7 +1798,7 @@ window.BF = window.BF || {}; BF.DECKS = [
       stop() { un.forEach(f => f()); un = []; thk(null); }
     };
     un.push(CL.room.moves(code, (n, v) => N.take(n, v)));
-    un.push(CL.room.watch(code, d => { if (!d || NET !== N) return; const k = 'ext' + (1 - seat); if (d[k] && d[k] !== N.fx) { if (N.fx !== undefined || N.seen) N.fdl = Math.max(N.fdl || 0, Date.now()) + T60; N.fx = d[k]; toast(`${N.foe}は長考中です(延長 残り${2 - d[k]}回)`); } if (d.quit !== undefined && d.quit !== null && !N.over && (N.spec || d.quit !== seat)) { if (N.spec) specQuit(d.quit, d.sur === d.quit); else foeQuit(d.sur === d.quit); }
+    un.push(CL.room.watch(code, d => { if (!d || NET !== N) return; const k = 'ext' + (1 - seat); if (d[k] && d[k] !== N.fx) { if (N.fx !== undefined || N.seen) N.fdl = Math.max(N.fdl || 0, Date.now()) + TL(N); N.fx = d[k]; toast(`${N.foe}は長考中です(延長${XM(N) < 0 ? '' : ` 残り${XM(N) - d[k]}回`})`); } if (d.quit !== undefined && d.quit !== null && !N.over && (N.spec || d.quit !== seat)) { if (N.spec) specQuit(d.quit, d.sur === d.quit); else foeQuit(d.sur === d.quit); }
       N.et = N.et || {}; for (const s of N.spec ? [0, 1] : [1 - seat]) { const e = d['emo' + s]; if (e && e.t !== N.et[s]) { const old = !N.seen; N.et[s] = e.t; if (!old) emoShow(s, e.i); } } N.seen = true; if (N.spec) return;
       const fa = !!d['again' + (1 - seat)]; if (fa !== !!N.foeAgain) { N.foeAgain = fa; if (G && G.winner !== null) { if (fa && !N.again) { toast(`${N.foe}が再戦を申し込んでいます`); if (N.ov) over(); } if (N.reShow) N.reShow(); reGo(N); } }
       if (d['bye' + (1 - seat)] && !N.foeGone) { N.foeGone = true; if (G && G.winner !== null) { toast(`${N.foe}はホームに戻りました`); if (N.reShow) N.reShow(); else if (N.ov) over(); } }
@@ -1791,7 +1828,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   }
   async function reGo(N) {
     if (NET !== N || !N.again || !N.foeAgain || N.go || ME !== 0) return; N.go = 1;
-    try { const dj = JSON.stringify(match.decks[ME]), salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); const c = await CL.room.make({ hostName: load('nick', '') || 'Unknown', hostHash: await sha(salt + dj), seed: Math.floor(Math.random() * 2 ** 31) }); await CL.room.set(N.code, { next: c });
+    try { const dj = JSON.stringify(match.decks[ME]), salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); const c = await CL.room.make({ hostName: load('nick', '') || 'Unknown', hostHash: await sha(salt + dj), seed: Math.floor(Math.random() * 2 ** 31), tl: N.tl === undefined ? 60 : N.tl, xm: N.xm === undefined ? 2 : N.xm }); await CL.room.set(N.code, { next: c });
       let fin = false; const un = CL.room.watch(c, async rm => { if (fin || !rm || !rm.guest || !rm.guestDeck) return; fin = true; setTimeout(() => un(), 0); await CL.room.set(c, { hostDeck: dj, hostSalt: salt, state: 'play' }); netBegin({ ...rm, hostDeck: dj }, 0, c); }); }
     catch (e) { console.warn(e); N.go = 0; toast('再戦の部屋を作れませんでした'); }
   }
@@ -1926,7 +1963,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   function tutOff() { const e = $('#tut'); if (e) e.remove(); }
   // ---------- 観戦。部屋の操作の記録を読むだけで、自分からは何も書かない。手札は両方とも隠す
   async function specBegin(rm, code) {
-    closeDlg(); if (NET) NET.stop(); const nm = [rm.hostName || 'Unknown', rm.guestName || 'Unknown']; NET = mkNet(code, 0, nm[1]); NET.spec = true; ME = 0; OP = 1;
+    closeDlg(); if (NET) NET.stop(); const nm = [rm.hostName || 'Unknown', rm.guestName || 'Unknown']; NET = mkNet(code, 0, nm[1]); NET.spec = true; NET.tl = rm.tl; NET.xm = rm.xm; ME = 0; OP = 1;
     match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '観戦', names: nm };
     document.body.classList.add('spec'); document.body.style.setProperty('--bk', `url("${src('back')}")`); scrollTo(0, 0); BF.sound.on(opt.se); undo = { turn: 0, n: 0 };
     toast('観戦の準備をしています…'); await wait(1500); if (!NET || !NET.spec) return; opt.fast = true; BF.bgm.top(); boot([], true); music();
@@ -1936,33 +1973,55 @@ window.BF = window.BF || {}; BF.DECKS = [
   function specOff() { document.body.classList.remove('spec'); const b = $('#spb'); if (b) b.remove(); }
   function foeQuit(sur) { if (!G || G.winner !== null) return; run++; G.winner = ME; G.why = sur ? `${FOE()}が降参しました` : `${FOE()}が対戦をやめました`; if (sur) G.log.push({ p: OP, s: `${FOE()}が降参しました` }); record(); forget(); music(); over(); }
   async function netResume(g) {
-    try { await CL.boot(); if (!CL.user()) throw new Error('login'); const n = g.match.net; NET = mkNet(n.code, n.seat, n.foe); ME = n.seat; OP = 1 - ME; match = g.match; undo = { turn: 0, n: 0 }; boot(g.hist, true, g); toast('対人戦の続きから再開しました'); }
+    try { await CL.boot(); if (!CL.user()) throw new Error('login'); const n = g.match.net; NET = mkNet(n.code, n.seat, n.foe); NET.tl = n.tl; NET.xm = n.xm; ME = n.seat; OP = 1 - ME; match = g.match; undo = { turn: 0, n: 0 }; boot(g.hist, true, g); toast('対人戦の続きから再開しました'); }
     catch (e) { console.warn(e); NET = null; ME = 0; OP = 1; forget(); title(); }
   }
   function netBegin(rm, seat, code) {
     closeDlg(); const foe = (seat ? rm.hostName : rm.guestName) || 'Unknown'; if (NET) NET.stop();
-    NET = mkNet(code, seat, foe); ME = seat; OP = 1 - seat;
-    match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '対人戦', net: { code, seat, foe } };
+    NET = mkNet(code, seat, foe); NET.tl = rm.tl; NET.xm = rm.xm; ME = seat; OP = 1 - seat; if (preNet) { const f = preNet; preNet = null; setTimeout(f, 4000); }
+    match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '対人戦', net: { code, seat, foe, tl: rm.tl, xm: rm.xm } };
     opt.fast = true; save('opt', opt); scrollTo(0, 0); BF.sound.on(opt.se); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music();
   }
+  // 2人がそろったら「準備完了」を出し、お互いに「対戦を開始する」を押してから始める
+  function netReady(rm, seat, code, msg, setStop) {
+    const box = layer.querySelector('.onl'); if (!box) return; const nm = [rm.hostName || 'Unknown', rm.guestName || 'Unknown'], foe = nm[1 - seat]; let fin = false, un = null, mine = null, sent = false, chk = false;
+    const ok = decks.filter(x => !BF.checkDeck(x).length); let pick = ok.find(x => x.id === opt.my) || ok[0] || null;
+    box.innerHTML = `<p class="nrh">準備完了</p><p>対戦相手が見つかりました。使うデッキを選んで「対戦を開始する」を押してください。2人とも押すと始まります。相手のデッキは、始まるまで見えません。</p><p class="nrt">${ruleTxt(rm)}</p><div class="nrw"><div class="nrp"><small>あなた</small><b>${esc(nm[seat])}</b><span id="nr${seat}" class="nrs">まだ</span></div><div class="nrp"><small>相手</small><b>${esc(foe)}</b><span id="nr${1 - seat}" class="nrs">まだ</span></div></div>${ok.length ? `<label class="nrd">あなたのデッキ<select id="ndk">${ok.map(x => `<option value="${esc(x.id)}" ${x === pick ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '<p class="acm">使えるデッキがありません。いったん閉じて、デッキを作るか直してください。</p>'}<button id="ong" class="pri onb" ${pick ? '' : 'disabled'}>対戦を開始する</button><p id="acm" class="acm" role="status"></p>`;
+    netWarm(code, [pick]);
+    const sel = $('#ndk'); if (sel) sel.onchange = () => { pick = ok.find(x => x.id === sel.value) || pick; opt.my = pick.id; save('opt', opt); netWarm(code, [pick]); };
+    const paint = d => { for (const k of [0, 1]) { const e = $('#nr' + k); if (e) { const v = !!(d && d['rdy' + k]); e.textContent = v ? '準備OK' : k === seat ? 'まだ' : 'デッキを選んでいます…'; e.classList.toggle('ok', v); } } };
+    $('#ong').onclick = async () => { if (!pick || mine) return; const b = $('#ong'); b.disabled = true; if (sel) sel.disabled = true; b.textContent = '相手を待っています…'; const e = $('#nr' + seat); if (e) { e.textContent = '準備OK'; e.classList.add('ok'); }
+      const dj = JSON.stringify(pick), salt = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); mine = { dj, salt }; // 相手が決めるまで、デッキの中身は置かない(ハッシュだけ)
+      try { await CL.room.set(code, { ['h' + seat]: await sha(salt + dj), ['rdy' + seat]: true }); } catch (er) { console.warn(er); mine = null; b.disabled = false; if (sel) sel.disabled = false; b.textContent = '対戦を開始する'; paint(null); msg('通信に失敗しました。もう一度押してください。'); } };
+    const stop = () => { if (un) un(); un = null; };
+    setStop(() => { if (fin) return; fin = true; stop(); if (preNet) preNet(); CL.room.set(code, { quit: seat }).catch(() => {}); });
+    un = CL.room.watch(code, async d => { if (fin || !d) return; if (d.quit !== undefined && d.quit !== null && d.quit !== seat) { fin = true; stop(); if (preNet) preNet(); const b = $('#ong'); if (b) b.disabled = true; return msg(`${foe}が部屋を出ました。もう一度部屋を作り直してください。`); } paint(d);
+      if (!(d.rdy0 && d.rdy1 && mine)) return;
+      if (!sent && (seat ? d.guestDeck : d.hostDeck) !== mine.dj) { sent = true; msg('対戦を始めています…', true); CL.room.set(code, { [seat ? 'guestDeck' : 'hostDeck']: mine.dj, ['s' + seat]: mine.salt }).catch(er => console.warn(er)).then(() => { sent = false; }); }
+      const o = 1 - seat, od = o ? d.guestDeck : d.hostDeck; if (!d.hostDeck || !d.guestDeck || chk) return; chk = true;
+      if (await sha(d['s' + o] + od) !== d['h' + o]) { fin = true; stop(); return msg('相手のデッキが「対戦を開始する」を押した時と違うため、対戦を始められませんでした。'); }
+      if (fin) return; fin = true; stop(); setStop(null); if (seat === 0) CL.room.set(code, { state: 'play' }).catch(() => {}); netBegin({ ...rm, ...d }, seat, code); });
+  }
+  const nRule = () => ({ tl: [60, 120, 0].includes(opt.ntl) ? opt.ntl : 60, xm: [2, 5, -1].includes(opt.nxm) ? opt.nxm : 2 });
+  const ruleTxt = rm => { const tl = rm.tl === undefined ? 60 : rm.tl, xm = rm.xm === undefined ? 2 : rm.xm; return `時間制限: ${tl ? tl + '秒' : '無制限'} / 時間延長: ${!tl ? 'なし' : xm < 0 ? '無制限' : xm + '回まで'}`; };
   async function online() {
     if (!CL.on) return toast('このページでは対人戦を使えません。公開版のページを開いてください');
     if (!CL.user()) { try { await CL.boot(); } catch (e) { } if (!CL.user()) { toast('対人戦にはログインが必要です'); return account(); } }
-    const d = decks.find(x => x.id === opt.my), okd = d && !BF.checkDeck(d).length;
+    const okd = decks.some(x => !BF.checkDeck(x).length);
     const nick = load('nick', '');
-    dlg('オンライン対戦', `<div id="acw" class="acw onl"><p>友達と合言葉で対戦します。<br>${okd ? `あなたのデッキ: <b>${esc(d.name)}</b>` : 'デッキが選ばれていません(観戦だけできます)'}</p><label>あなたの名前(相手に見えます)<input id="onn" maxlength="12" value="${esc(nick)}" placeholder="Unknown"></label><button id="onm" class="pri onb">部屋を作る</button><div class="acor"><span>または、相手の合言葉で入る</span></div><label>合言葉(6文字)<input id="onc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="onj" class="onb">部屋に入る</button><button id="onw" class="onb">観戦する</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="onx">閉じる</button>');
+    dlg('オンライン対戦', `<div id="acw" class="acw onl"><p>友達と合言葉で対戦します。使うデッキは、部屋に入った後に選びます。${okd ? '' : '<br>使えるデッキがないので、観戦だけできます。'}</p><label>あなたの名前(相手に見えます)<input id="onn" maxlength="12" value="${esc(nick)}" placeholder="Unknown"></label><div class="nrr"><span>時間制限</span><div class="seg" id="ontl">${[[60, '60秒'], [120, '120秒'], [0, '無制限']].map(([v, l]) => `<button data-v="${v}" class="${nRule().tl === v ? 'on' : ''}">${l}</button>`).join('')}</div></div><div class="nrr"><span>時間延長</span><div class="seg" id="onxm">${[[2, '2回まで'], [5, '5回まで'], [-1, '無制限']].map(([v, l]) => `<button data-v="${v}" class="${nRule().xm === v ? 'on' : ''}">${l}</button>`).join('')}</div></div><p class="nrn">時間の設定は、部屋を作る人の設定が使われます。</p><button id="onm" class="pri onb">部屋を作る</button><div class="acor"><span>または、相手の合言葉で入る</span></div><label>合言葉(6文字)<input id="onc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="onj" class="onb">部屋に入る</button><button id="onw" class="onb">観戦する</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="onx">閉じる</button>');
     layer.querySelector('.dlg').classList.add('acd'); let stop = null, made = null; const msg = (s, ok) => { const e = $('#acm'); if (e) { e.textContent = s; e.className = ok ? 'acm ok' : 'acm'; } }, busy = v => layer.querySelectorAll('.onl button,.onl input').forEach(b => b.disabled = v);
     const name = () => { const v = $('#onn').value.trim().slice(0, 12); save('nick', v); return v || 'Unknown'; };
+    for (const [id, k] of [['#ontl', 'ntl'], ['#onxm', 'nxm']]) layer.querySelectorAll(id + ' button').forEach(b => b.onclick = () => { opt[k] = +b.dataset.v; save('opt', opt); layer.querySelectorAll(id + ' button').forEach(x => x.classList.toggle('on', x === b)); });
     $('#onx').onclick = () => { if (stop) stop(); if (made) CL.room.drop(made); closeDlg(); };
-    $('#onm').onclick = async () => { if (!okd) return msg('先に、使えるデッキを選んでください。'); busy(true); msg('部屋を作っています…', true); try {
-      const nm = name(), dj = JSON.stringify(d), salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); made = await CL.room.make({ hostName: nm, hostHash: await sha(salt + dj), seed: Math.floor(Math.random() * 2 ** 31) }); // 相手が自分のデッキを決めるまで、デッキの中身は置かない(ハッシュだけ)
-      layer.querySelector('.onl').innerHTML = `<p>相手にこの合言葉を伝えてください。相手が入ると対戦が始まります。</p><p class="acm">合言葉を送ったら、すぐにこの画面に戻ってきてください。この画面を閉じたり、別のアプリを開いたままにしていると、相手は待ったままになります。</p><p class="onk">${made}</p><p class="acm ok">相手を待っています…</p>`;
-      stop = CL.room.watch(made, async rm => { if (rm && rm.guest && rm.guestDeck && stop) { stop(); stop = null; const c = made; made = null; await CL.room.set(c, { hostDeck: dj, hostSalt: salt, state: 'play' }); netBegin({ ...rm, hostDeck: dj }, 0, c); } });
+    $('#onm').onclick = async () => { if (!okd) return msg('使えるデッキがありません。先にデッキを作るか直してください。'); busy(true); msg('部屋を作っています…', true); try {
+      const nm = name(); made = await CL.room.make({ hostName: nm, seed: Math.floor(Math.random() * 2 ** 31), tl: nRule().tl, xm: nRule().xm });
+      layer.querySelector('.onl').innerHTML = `<p>相手にこの合言葉を伝えてください。相手が入ると「準備完了」の画面になります。</p><p class="nrt">${ruleTxt({ tl: nRule().tl, xm: nRule().xm })}</p><p class="acm">合言葉を送ったら、すぐにこの画面に戻ってきてください。この画面を閉じたり、別のアプリを開いたままにしていると、相手は待ったままになります。</p><p class="onk">${made}</p><p class="acm ok">相手を待っています…</p>`;
+      stop = CL.room.watch(made, rm => { if (rm && rm.guest && stop) { stop(); stop = null; const c = made; made = null; netReady(rm, 0, c, msg, f => { stop = f; }); } });
     } catch (e) { console.warn(e); busy(false); msg('部屋を作れませんでした。' + (e.code === 'permission-denied' ? 'Firebaseのルールに部屋の設定がまだありません。' : 'インターネットを確かめてください。')); } };
     $('#onw').onclick = async () => { const c = $('#onc').value.trim().toUpperCase(); if (c.length !== 6) return msg('合言葉は6文字です。'); busy(true); msg('部屋を探しています…', true); let fin = false; const un = CL.room.watch(c, rm => { if (fin) return; fin = true; setTimeout(() => un(), 0); busy(false); if (!rm) return msg('その合言葉の部屋はありません。'); if (rm.state !== 'play' || !rm.hostDeck || !rm.guestDeck) return msg('その部屋は、まだ対戦が始まっていません。始まってからもう一度押してください。'); if (rm.quit !== undefined && rm.quit !== null) return msg('その対戦は、もう終わっています。'); specBegin(rm, c); }); };
-    $('#onj').onclick = async () => { if (!okd) return msg('先に、使えるデッキを選んでください。'); const c = $('#onc').value.trim().toUpperCase(); if (c.length !== 6) return msg('合言葉は6文字です。'); busy(true); msg('部屋に入っています…', true); try {
-      await CL.room.join(c, { guestName: name(), guestDeck: JSON.stringify(d) }); msg('部屋を作った人の画面で対戦の準備をしています…(相手がこの画面を開いていないと始まりません)', true);
-      stop = CL.room.watch(c, async rm => { if (!rm || !rm.hostDeck || !stop) return; stop(); stop = null; if (await sha(rm.hostSalt + rm.hostDeck) !== rm.hostHash) { busy(false); return msg('相手のデッキが部屋を作った時と違うため、対戦を始められませんでした。'); } netBegin(rm, 1, c); });
+    $('#onj').onclick = async () => { if (!okd) return msg('使えるデッキがありません。先にデッキを作るか直してください。'); const c = $('#onc').value.trim().toUpperCase(); if (c.length !== 6) return msg('合言葉は6文字です。'); busy(true); msg('部屋に入っています…', true); try {
+      const rm = await CL.room.join(c, { guestName: name() }); busy(false); netReady(rm, 1, c, msg, f => { stop = f; });
     } catch (e) { console.warn(e); busy(false); msg({ nf: 'その合言葉の部屋はありません。', self: '自分で作った部屋には入れません。', full: 'その部屋は、もう対戦が始まっています。' }[e.message] || (e.code === 'permission-denied' ? 'Firebaseのルールに部屋の設定がまだありません。' : '部屋に入れませんでした。インターネットを確かめてください。')); } };
   }
   const ABOUT = ['現在開発中のアプリなので日々アップデートしていきます。', 'このカードゲームは実物のカードを購入することができます。', '※カードのデザインにはAIは使用しておらず、全て実物をカメラで撮影した写真を使用しています。'];
@@ -2100,7 +2159,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     layer.querySelectorAll('[data-mt]').forEach(x => x.onclick = () => { opt[k] = +x.dataset.mt; save('opt', opt); render(); layer.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y === x)); const bb = $('#mtb'); if (bb) bb.textContent = `マット: ${opt.mat || '標準'}`; });
     $('#mtx').onclick = closeDlg;
   }
-  const choose = (title, opts, text, o = {}) => new Promise(res => { const at = o.at && $(o.at), q = at && at.getBoundingClientRect(); dlg(title, `${text ? `<p>${o.html ? text : esc(text)}</p>` : ''}<div class="opts">${opts.map(([k, l]) => `<button data-k="${esc(k)}">${esc(l)}</button>`).join('')}</div>`, '', { small: !o.html, min: o.min }); if (q) near(() => q); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); }); });
+  const choose = (title, opts, text, o = {}) => new Promise(res => { const at = o.at && $(o.at), q = at && at.getBoundingClientRect(); dlg(title, `${text ? `<p>${o.html ? text : esc(text)}</p>` : ''}<div class="opts">${opts.map(([k, l, c]) => `<button data-k="${esc(k)}" class="${c || ''}">${esc(l)}</button>`).join('')}</div>`, '', { small: !o.html, min: o.min }); if (q) near(() => q); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); }); });
   const pickId = (title, ids, none) => new Promise(res => { dlg(title, `<div class="pg">${ids.map(i => `<button class="pc" data-i="${i}">${img(i)}</button>`).join('')}</div>`, `${none ? `<button id="pn">${none}</button>` : ''}<button id="px">やめる</button>`); layer.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeDlg(); res(+b.dataset.i); }); $('#px').onclick = () => { closeDlg(); res(undefined); }; if (none) $('#pn').onclick = () => { closeDlg(); res(null); }; });
   function pickCards(r, o = {}) {
     return new Promise(res => {
@@ -2180,23 +2239,24 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
 
   // ---------- 対人戦の持ち時間。1手60秒。確定した操作(メイン)と相手の後の最初の選択で60秒に戻る。残り10秒で延長ボタン(+60秒、1対戦2回)。3回続けて時間切れで負け
   let autoA = null, tmr = null;
-  const T60 = 60000, tmEl = () => $('#tmr') || (document.body.insertAdjacentHTML('beforeend', '<div id="tmr" role="timer" hidden><b></b><button id="tmx">延長 +60秒</button></div>'), $('#tmr'));
+  const TL = N => N && N.tl === 0 ? 0 : ((N && N.tl) || 60) * 1000, XM = N => N && typeof N.xm === 'number' ? N.xm : 2; // 1手の持ち時間(0は無制限)と延長の回数(-1は無制限)
+  const tmEl = () => $('#tmr') || (document.body.insertAdjacentHTML('beforeend', '<div id="tmr" role="timer" hidden><b></b><button id="tmx">延長 +60秒</button></div>'), $('#tmr'));
   const tmHide = () => { const e = $('#tmr'); if (e) e.hidden = true; };
   function tmPaint() {
     const N = NET, e = $('#tmr'), now = Date.now(); let who = null, left = 0;
     if (N && G && G.winner === null && !RP && !N.over) { if (N.my) { who = 'me'; left = N.dl - now; } else if (N.fw !== null && N.fw !== undefined && N.fdl) { who = N.fw; left = N.fdl - now; } }
-    if (who === null) { if (e) e.hidden = true; return; }
+    if (who === null || !TL(N)) { if (e) e.hidden = true; return; }
     const el = tmEl(), s = Math.max(0, Math.ceil(left / 1000)), me = who === 'me', x = el.querySelector('#tmx'); el.hidden = false; el.classList.toggle('low', s <= 10); el.classList.toggle('foe', !me);
     const nm = me ? 'あなた' : N.spec ? (G.P[who] ? G.P[who].name : '') : N.foe, pn = $('.pane'), pl = document.querySelectorAll('.plate'), p = pl.length ? pl[me || who === ME ? pl.length - 1 : 0] : null, pr = pn && pn.getBoundingClientRect(), side = !!(pr && p && pr.width >= 140 && pr.right <= p.getBoundingClientRect().left); el.classList.toggle('tms', side);
     el.querySelector('b').innerHTML = side ? `<small>${esc(nm)}の残り</small>${s}秒` : `${esc(nm)}の残り ${s}秒`;
-    x.hidden = !(me && s <= 10); x.textContent = `延長 +60秒(残り${2 - (N.ext || 0)}回)`; x.disabled = (N.ext || 0) >= 2; x.onclick = tmExt;
+    x.hidden = !(me && s <= 10); x.textContent = `延長 +${TL(N) / 1000}秒${XM(N) < 0 ? '' : `(残り${XM(N) - (N.ext || 0)}回)`}`; x.disabled = XM(N) >= 0 && (N.ext || 0) >= XM(N); x.onclick = tmExt;
     if (side) { const h = el.offsetHeight; el.style.transform = 'none'; el.style.left = pr.left + 'px'; el.style.width = pr.width + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, Math.max(innerHeight - h - 16, pr.bottom + 10))) + 'px'; }
     else if (p && p.lastElementChild) { el.style.width = ''; const lc = p.lastElementChild.getBoundingClientRect(), pr = p.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; el.style.transform = 'none'; el.style.left = Math.max(6, Math.min(innerWidth - w - 6, lc.right + 10)) + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, pr.top + pr.height / 2 - h / 2)) + 'px'; } else { el.style.transform = el.style.left = el.style.top = el.style.width = ''; }
   }
-  function tmExt() { const N = NET; if (!N || !N.my || (N.ext || 0) >= 2) return; N.ext = (N.ext || 0) + 1; N.dl = Math.max(N.dl, Date.now()) + T60; CL.room.set(N.code, { ['ext' + ME]: N.ext, ['extAt' + ME]: Date.now() }).catch(() => {}); tmPaint(); }
+  function tmExt() { const N = NET; if (!N || !N.my || !TL(N) || (XM(N) >= 0 && (N.ext || 0) >= XM(N))) return; N.ext = (N.ext || 0) + 1; N.dl = Math.max(N.dl, Date.now()) + TL(N); CL.room.set(N.code, { ['ext' + ME]: N.ext, ['extAt' + ME]: Date.now() }).catch(() => {}); tmPaint(); }
   setInterval(() => { if (NET) tmPaint(); }, 250);
   function timed(r) {
-    const N = NET, fresh = r.t === 'main' || !N.mine; N.mine = true; N.lp = ME; if (fresh || !N.dl) { N.dl = Date.now() + T60; N.auto = false; } if (N.auto) return autoPick(r);
+    const N = NET, fresh = r.t === 'main' || !N.mine; N.mine = true; N.lp = ME; if (!TL(N)) return human(r); if (fresh || !N.dl) { N.dl = Date.now() + TL(N); N.auto = false; } if (N.auto) return autoPick(r);
     const h = human(r); let done = false; N.my = true; tmPaint();
     const auto = new Promise(res => {
       const step = () => { if (done || NET !== N) return; if (N.dl - Date.now() <= 0) { done = true; N.my = false; tmPaint(); res(timeUp(r)); return; } tmr = setTimeout(step, 250); };
@@ -2219,7 +2279,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     return new Promise(res => {
       pend = { r, res }; sel = null; if (r.card) pvId = r.card.id;
       const ct = cryTo; cryTo = null; if (ct && r.t === 'cell' && r.why === 'crystal' && r.cells.some(m => m[0] === ct[0] && m[1] === ct[1])) return answer(ct);
-      if (r.t === 'opt') { const c = ASKS[r.why], was = [pvId, pvU]; if (c) { pvId = c; pvU = null; } pend.acts = { title: r.title, card: c, list: r.opts.map(o => ({ l: o.l, ic: EQB(r.why) && G.P[1 - r.p][o.k] ? (o.k === 'weapon' ? 'wp' : 'ar') : null, id: EQB(r.why) && G.P[1 - r.p][o.k] ? G.P[1 - r.p][o.k].id : null, f: () => { if (c) [pvId, pvU] = was; answer(o.k); } })) }; }
+      if (r.t === 'opt') { const c = ASKS[r.why], was = [pvId, pvU]; if (c) { pvId = c; pvU = null; } pend.acts = { title: r.title, card: c, hand: r.why === 'mulligan' && r.p === ME, list: r.opts.map(o => ({ l: o.l, ic: EQB(r.why) && G.P[1 - r.p][o.k] ? (o.k === 'weapon' ? 'wp' : 'ar') : null, id: EQB(r.why) && G.P[1 - r.p][o.k] ? G.P[1 - r.p][o.k].id : null, f: () => { if (c) [pvId, pvU] = was; answer(o.k); } })) }; }
       if (r.t === 'counter') pend.acts = { title: 'カードを使って反撃できます', list: r.list.map(o => ({ l: o.k === 'card' ? `「${C[o.x.id].name}」を使う` : `${G.name(o.u)}が攻撃を引き受ける(防御力${G.def(o.u) + (o.plus ? 2 : 0)})`, id: o.k === 'card' ? o.x.id : null, f: () => answer(o) })).concat({ l: '反撃しない', f: () => answer(null) }) };
       render();
     });
@@ -2390,7 +2450,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     } await wait(ms);
   }
   async function over() { if (RP) return rpEnd(); if (match && match.puz !== undefined) return puzOver(); if (NET && NET.spec) { NET.over = true; vf.clear(); thk(null); render(); const k = await choose('対戦が終わりました', [['see', '盤面を見る'], ['home', 'ホームに戻る']], `${G.P[G.winner] ? G.P[G.winner].name : ''}の勝ちです。${G.why ? `(${G.why})` : ''}`); if (k === 'home') leave(); return; } vf.clear(); thk(null); G.attack = null; pend = sel = pvU = null; render(); // 攻撃の途中で決着すると攻撃中の画面のままになり、戻るボタンが隠れていた
-    if (NET) { NET.ov = true; NET.reShow = null; } const k = await choose(G.winner === ME ? 'あなたの勝ちです' : 'あなたの負けです', (NET ? (NET.foeGone ? [] : [['re', NET.foeAgain ? '再戦を受ける' : '再戦を申し込む']]) : [['again', 'もう一度対戦する']]).concat([['rep', 'リプレイを見る'], ['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), `${G.why}(${G.turn}ターン目)`); if (NET) NET.ov = false; if (k === 're') return again(); if (k === 'rep') return playRep({ at: 0, ver: VER, match: JSON.parse(JSON.stringify(match)), hist: hist.slice(), seat: ME, foe: NET ? NET.foe : undefined }); if (k === 'again') { if (match.tut) { const ST = BF.DECKS.filter(d => /スターター$/.test(d.name)), md = ST.find(d => d.name === match.decks[0].name) || match.decks[0], rest = ST.filter(d => d.name !== md.name); return tutStart(md, rest[Math.floor(Math.random() * rest.length)] || match.decks[1]); } return start(match.decks[1], match.how); } if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
+    if (NET) { NET.ov = true; NET.reShow = null; } const k = await choose(G.winner === ME ? 'あなたの勝ちです' : 'あなたの負けです', (NET ? (NET.foeGone ? [] : [['re', NET.foeAgain ? '再戦を受ける' : '再戦を申し込む', NET.foeAgain ? 'rmt' : '']]) : [['again', 'もう一度対戦する']]).concat([['rep', 'リプレイを見る'], ['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), `${G.why}(${G.turn}ターン目)`); if (NET) NET.ov = false; if (k === 're') return again(); if (k === 'rep') return playRep({ at: 0, ver: VER, match: JSON.parse(JSON.stringify(match)), hist: hist.slice(), seat: ME, foe: NET ? NET.foe : undefined }); if (k === 'again') { if (match.tut) { const ST = BF.DECKS.filter(d => /スターター$/.test(d.name)), md = ST.find(d => d.name === match.decks[0].name) || match.decks[0], rest = ST.filter(d => d.name !== md.name); return tutStart(md, rest[Math.floor(Math.random() * rest.length)] || match.decks[1]); } return start(match.decks[1], match.how); } if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
   function leave() { tmHide(); clearTimeout(tmr); if (NET) { if (!NET.spec) { if (G && G.winner === null && !NET.over) CL.room.set(NET.code, { quit: ME }).catch(() => {}); if (G && G.winner !== null) CL.room.set(NET.code, { ['bye' + ME]: true }).catch(() => {}); } NET.stop(); specOff(); NET = null; ME = 0; OP = 1; } forget(); rpOff(); tutOff(); run++; G = BF.G = null; music(); document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
   async function copyLog(ex) { const s = G.log.map(l => l.s).join('\n') + `\n[再現用 ${JSON.stringify({ ...match, hist })}]` + (ex ? '\n' + ex : ''); try { await navigator.clipboard.writeText(s); toast('記録をコピーしました'); } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast(ok ? '記録をコピーしました' : 'コピーできませんでした'); } }
 
@@ -2441,7 +2501,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const list = acts && !off ? actsHtml(acts) : '';
     return (fight ? clash() : '') + (big || fight || list ? `<div class="two">${big}${list}</div>` : '<div class="ph">カードやキャラを選ぶと、ここに大きく表示します。</div>');
   }
-  const actsHtml = acts => `<div class="acts"><h4>${esc(acts.title)}</h4><div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id ? `<img src="${src(a.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div></div>`;
+  const actsHtml = acts => `<div class="acts"><h4>${esc(acts.title)}</h4>${acts.hand && G ? `<p class="mlp">今の手札(${G.P[ME].hand.length}枚)。カードを押すと拡大します。</p><div class="mlh">${G.P[ME].hand.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(C[x.id].name)}を拡大"><img src="${src(x.id)}" alt=""></button>`).join('')}</div>` : ''}<div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id ? `<img src="${src(a.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div></div>`;
   // PCでは、選ぶための窓をすべて、関係するカードのすぐそばに出す
   let lastQ = null, nearBy = null; const unitEl = u => u && $(`.cell[data-uid="${u.uid}"]`), seen = e => { const q = e && e.getBoundingClientRect(); return q && q.width ? q : null; };
   const popMsg = r => wide() && G.winner === null && (isMain() ? !!sel && ['move', 'attack', 'place', 'switch'].includes(sel.mode) : !!r && (r.t === 'unit' || r.t === 'cell') && r.why !== 'setup');
@@ -2528,7 +2588,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     popAt(r); matLay(); avLay(); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
     on('[data-s]', b => { const x = r.list.find(x => x.uid === +b.dataset.s); if (!x) return r.why === 'shift' ? (snd('undo'), boot(hist.slice(0, shiftAt), true)) : canCancel() && cancel(); pick = pick === x.uid && r.list.length > 1 ? null : x.uid; pvId = x.id; snd('pick'); render(); }); on('.cell', b => cellClick(+b.dataset.g, +b.dataset.c)); on('[data-v]', b => zoomIn(+b.dataset.v)); on('[data-gr]', b => showPile(G.P[b.dataset.gr].grave, `${G.P[b.dataset.gr].name}の墓地`)); on('[data-ex]', b => showPile(G.P[b.dataset.ex].exile, `${G.P[b.dataset.ex].name}の除外カード`)); on('#oh', () => showPile(foe.hand, 'CPUの手札'));
     if (r && EQB(r.why) && pend.acts) r.opts.forEach((o, i) => { const e = app.querySelector(`button[data-eq="1${o.k}"]`); if (!e) return; e.classList.add('axe'); e.setAttribute('aria-label', `${o.l}を破壊する`); e.onclick = () => pend.acts.list[i].f(); });
-    on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
+    on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('[data-mz]', b => zoomIn(+b.dataset.mz)); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
     on('#et', async () => { if (me.units.some(u => !G.cantAttack(u)) && await choose('ターンを終了しますか', [['yes', '攻撃せずに終了する'], ['no', '続ける']], 'まだ攻撃できるキャラがいます。', { at: '#et' }) !== 'yes') return; answer({ a: 'end' }); });
     on('#cs', () => { delete sel.mode; render(); }); on('#sk', () => answer(null)); on('#rs', over); on('#cl', () => copyLog()); on('#sp', b => { if (spAt && Date.now() - spAt < 800) return; setFast(!opt.fast); b.textContent = `速さ: ${opt.fast ? '速い' : '普通'}`; }); on('#lv', () => { opt.level = opt.level === 'hard' ? 'normal' : 'hard'; save('opt', opt); render(); }); on('#sw', () => { opt.show = opt.show === 'quick' ? 'tap' : 'quick'; save('opt', opt); render(); }); on('#mtb', () => { const lg = $('.log'); if (lg && !pcv()) lg.classList.remove('open'); matPick(); }); sndOn(); on('#ol', () => $('.log').classList.add('open')); on('#lx', () => $('.log').classList.remove('open'));
     on('#sur', async () => { if (!NET || G.winner !== null) return; const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('降参しますか', [['yes', '降参する'], ['no', '続ける']], 'あなたの負けになり、対戦が終わります。', { at: '#sur' }) !== 'yes' || !NET || G.winner !== null) return layer.append(...keep); closeDlg(); CL.room.set(NET.code, { quit: ME, sur: ME }).catch(() => {}); run++; G.log.push({ p: ME, s: 'あなたは降参しました' }); G.winner = OP; G.why = '降参しました'; record(); forget(); music(); over(); });
