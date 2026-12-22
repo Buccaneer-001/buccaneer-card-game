@@ -1854,7 +1854,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   }
   const s2drop = () => { if (load('s2', null)) { save('s2', null); idb('readwrite', t => t.clear()).catch(() => {}); } };
   async function s2sync() { // サーバーの版が新しければ受け取る
-    if (!isAdm()) return; const d = await CL.getSet2(s2v); if (!d) return; await idb('readwrite', t => t.put(d, 'pack')).then(() => save('s2', d.v)).catch(e => console.warn(e)); const n = s2install(d); if ($('.prep') && !layer.firstChild) home(); if (n) toast('第2弾のカードを読み込みました'); else toast('第2弾のカードの新しい版は、アプリを開き直すと使えます');
+    if (!isAdm()) return; const d = await CL.getSet2(s2v); if (!d) return; await idb('readwrite', t => t.put(d, 'pack')).then(() => save('s2', d.v)).catch(e => console.warn(e)); const n = s2install(d); if ($('.prep')) home(); if (n) toast('第2弾のカードを読み込みました'); else toast('第2弾のカードの新しい版は、アプリを開き直すと使えます');
   }
   const admSync = () => { admBadge(); if (isAdm()) s2sync().catch(e => console.warn(e)); if ($('.prep') && !layer.firstChild) home(); };
   const admBadge = () => { let e = $('#admb'); if (!admOn()) { if (e) e.remove(); return; } if (!e) document.body.insertAdjacentHTML('beforeend', '<div id="admb">管理者モード</div>'); };
