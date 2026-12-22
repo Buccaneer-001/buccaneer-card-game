@@ -585,6 +585,13 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 .admf .mts{margin:0}
 .admf .mts button{white-space:nowrap;flex:none;min-width:88px}
 .admf button:disabled{opacity:.45}
+
+/* カウンターの数と、フィールドのカードの起動効果 */
+.ctb{position:absolute;z-index:3;right:-3px;top:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#8f101d;border:1.5px solid #f0b0a8;color:#fff;font:800 13px/19px var(--sans);text-align:center;font-style:normal;box-shadow:0 1px 4px #000a;pointer-events:none}
+.udot{position:absolute;z-index:3;left:50%;bottom:2px;transform:translateX(-50%);padding:1px 7px;border-radius:9px;background:#d9b04a;color:#201400;font:700 11px/1.45 var(--sans);font-style:normal;white-space:nowrap;box-shadow:0 0 8px #ffd94faa;pointer-events:none}
+.cell>.ctb{right:auto;left:50%;top:52%;transform:translate(-50%,-50%);padding:0 6px}
+@media(max-width:1080px){.cell>.ctb{left:3px;top:3px;transform:none;min-width:0;height:18px;padding:0 4px;font-size:11px;line-height:15px}}
+.me .eq.z-art,.foe .eq.z-art{height:calc(50% - 2px)}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -796,15 +803,15 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     blockPlace: { no: 11, text: '封鎖マスや「伝説の結晶」のマスには、手札からの配置もできない', v: true },
     secAwk: { no: 12, text: 'セクレアのサイコロは、覚醒キャラカードを墓地から手札に戻す時も対象', v: false }
   };
-  const card = x => C[x.id];
+  const card = x => C[x.id], SLOTS = ['weapon', 'armor', 'artifact'], SLN = { weapon: '武器', armor: '防具', artifact: 'アーティファクト' };
   const KN = BF.KIND;
 
   function checkDeck(d) {
-    const e = []; const b = d.base || [];
+    const e = []; const b = d.base || []; if (b.concat(d.cards.map(c => c[0])).some(i => !C[i])) return ['このアプリにないカードが入っています'];
     if (b.length !== 5) e.push(`基本キャラは5枚必要です(現在${b.length}枚)`);
     if (new Set(b).size !== b.length) e.push('同じ基本キャラが2枚以上あります');
-    if (b.filter(i => i >= 25).length > 1) e.push('エリーナ(流浪の剣士・狩人・魔術師)は、いずれか1体だけ編成できます');
-    if (!d.leader || !b.includes(d.leader)) e.push('リーダーが選ばれていません'); else if (d.leader >= 25) e.push(C[d.leader].name + 'はリーダーにできません');
+    if (b.filter(i => i >= 25 && i <= 27).length > 1) e.push('エリーナ(流浪の剣士・狩人・魔術師)は、いずれか1体だけ編成できます');
+    if (!d.leader || !b.includes(d.leader)) e.push('リーダーが選ばれていません'); else if (d.leader >= 25 && d.leader <= 27) e.push(C[d.leader].name + 'はリーダーにできません');
     if (new Set(b.map(i => C[i].el)).size < 2 && b.length) e.push('キャラは2属性以上で編成します');
     const n = d.cards.reduce((a, c) => a + c[1], 0); if (n < 60) e.push(`デッキは60枚以上必要です(現在${n}枚)`);
     const m = {}; d.cards.forEach(([i, k]) => { m[i] = (m[i] || 0) + k; }); for (const i in m) if (m[i] > 4) e.push(`${BF.full(i)}が4枚を超えています`);
@@ -820,7 +827,9 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = roll(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const ask = async (p, req) => { req.p = p; return G.ctrl[p](req, G); };
     const nm = p => G.P[p].name;
-    const dice = async (p, why) => { const n = roll(6) + 1; say(`サイコロ(${why}): ${n}`, p); await G.fx({ t: 'dice', n, p, why }); return n; };
+    const dice = async (p, why) => { for (;;) { const n = roll(6) + 1; say(`サイコロ(${why}): ${n}`, p); await G.fx({ t: 'dice', n, p, why }); if (!(await hk('reroll', p, n, why))) return n; } };
+    // 後から追加するカードの処理。BF.ext(道具) が、場面の名前ごとの関数を返す。なければ何も起きない
+    let X = {}; const hk = (k, ...a) => X[k] ? X[k](...a) : undefined;
 
     // ---- 位置 (g: 0..5の行。0が相手の後衛、5が自分の後衛)
     const fwd = p => p === 0 ? -1 : 1;
@@ -831,10 +840,14 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const at = (g, c) => units().find(u => u.g === g && u.c === c) || null;
     const isBlocked = (g, c) => G.blocked.some(b => b.g === g && b.c === c);
     const nul = p => G.P[p].nulFrom <= G.turn && G.turn <= G.P[p].nulTo;
-    const crystalAt = (g, c) => { for (const q of G.P) if (q.crystal && q.crystal.g === g && q.crystal.c === c && !nul(q.i)) return q.crystal; return null; };
+    const hasSet = p => !!(G.P[p].crystal || (G.P[p].sets || []).length), SET1 = '設置型のカードは、自分のフィールドに1枚までしか設置できません'; // 設置型(伝説の結晶も含む)は1人1枚まで
+    const crystalAt = (g, c) => { for (const q of G.P) if (!nul(q.i)) { if (q.crystal && q.crystal.g === g && q.crystal.c === c) return q.crystal; const s = (q.sets || []).find(z => z.g === g && z.c === c); if (s) return s; } return null; };
+    const setAt = (g, c) => { for (const q of G.P) for (const z of (q.crystal ? [q.crystal] : []).concat(q.sets || [])) if (z.g === g && z.c === c) return z; return null; }; // 表示用: マスに置かれた設置カード
     const free = (g, c) => c >= 0 && c <= 2 && g >= 0 && g <= 5 && !at(g, c) && !isBlocked(g, c) && !crystalAt(g, c);
     const cellsOf = p => { const r = []; for (let g = 0; g < 6; g++) for (let c = 0; c < 3; c++) if (half(p, g)) r.push([g, c]); return r; };
-    const steps = (u, n = 1) => { // 縦横n歩で行けるマス(飛び越えなし)
+    const fixed = u => u.mods.some(m => m.ns), canShift = u => !fixed(u); // カードの効果で動かせない
+    const steps = (u, n = 1, walk) => { // 縦横n歩で行けるマス(飛び越えなし)。walk: 通常移動
+      if (!walk && fixed(u)) return [];
       const out = [], seen = new Set([u.g + ',' + u.c]); let cur = [[u.g, u.c]];
       for (let k = 0; k < n; k++) { const nx = []; for (const [g, c] of cur) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = [g + a, c + b]; if (half(u.p, q[0]) && free(...q) && !seen.has(q.join())) { seen.add(q.join()); nx.push(q); out.push(q); } } cur = nx; }
       return out;
@@ -847,20 +860,23 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const abil = u => !nul(u.p) && !has(u, 'noAbil');
     const mod = (u, k) => u.mods.reduce((a, m) => a + (m[k] && !(m.fr && !own(u.p, front(u))) ? m[k] : 0), 0);
     const team = (p, k) => (G.P[p].team || []).reduce((a, m) => a + (m.until >= G.turn ? m[k] || 0 : 0), 0); // 攻撃準備・防御体制: 後から出た味方にも効く
+    const typ = u => { const m = u.mods.filter(x => x.typ).pop(); return m ? m.typ : top(u).at; }, shp = u => { const m = u.mods.filter(x => x.shape).pop(); return m ? m.shape : top(u).shape; }; // 攻撃タイプと射程
     const attrs = u => { const m = u.mods.filter(x => x.attr).pop(); if (m) return [m.attr]; return u.awk && u.awk.id === 6 && abil(u) ? ['光', '闇'] : [top(u).el]; };
-    const gear = p => [G.P[p].weapon, G.P[p].armor].filter(Boolean).map(card);
-    const eqOn = p => !(rules.boxEquip && nul(p));
-    const atk = u => { let v = top(u).atk + (u.leader ? 1 : 0) + mod(u, 'atk') + team(u.p, 'atk'); if (eqOn(u.p)) for (const e of gear(u.p)) { v += e.atk; if (e.slot === 'weapon' && e.el && attrs(u).includes(e.el)) v += e.bonus; } return v; };
-    const def = u => {
-      let v = top(u).def + (u.leader ? 1 : 0) + mod(u, 'def') + team(u.p, 'def'); if (eqOn(u.p)) for (const e of gear(u.p)) { v += e.def; if (e.slot === 'armor' && e.el && attrs(u).includes(e.el)) v += e.bonus; }
+    const gear = p => SLOTS.map(s => G.P[p][s]).filter(Boolean).map(card);
+    const eqOff = p => G.P[p].eqNul >= G.turn, eqOn = p => !(rules.boxEquip && nul(p)) && !eqOff(p), flat = u => G.P[u.p].flat >= G.turn;
+    const foeBy = (u, by) => by || (G.attack && G.attack.u.p !== u.p ? G.attack.u : null);
+    const gv = (u, e, k, by) => e[k] + (e.slot === (k === 'atk' ? 'weapon' : 'armor') && e.el && attrs(u).includes(e.el) ? e.bonus : 0) + (e.fn ? e.fn(u, k, by, G) : 0); // 装備1枚で変わる数
+    const atk = u => { if (flat(u)) return top(u).atk; let v = top(u).atk + (u.leader ? 1 : 0) + mod(u, 'atk') + team(u.p, 'atk') + (X.stat ? X.stat(u, 'atk') : 0); if (eqOn(u.p)) for (const e of gear(u.p)) v += gv(u, e, 'atk'); return v; };
+    const def = (u, by0) => { // by: 攻撃してくる相手(攻撃中は省略できる)
+      if (flat(u)) return top(u).def; const by = foeBy(u, by0); let v = top(u).def + (u.leader ? 1 : 0) + mod(u, 'def') + team(u.p, 'def') + (X.stat ? X.stat(u, 'def') : 0); if (eqOn(u.p)) for (const e of gear(u.p)) v += gv(u, e, 'def', by);
       if (u.leader && u.base.id === 3 && abil(u)) v -= 3;
       for (const w of units(u.p)) if (w !== u && !w.awk && w.base.id === 17 && abil(w) && adjacent(w, u)) v -= 1;
       return v;
     };
-    const parts = u => { // 表示用の内訳 (lead:リーダー wp:武器 ar:防具 fx:その他の効果)
-      const q = G.P[u.p], sum = (x, k, sl) => { if (!x || !eqOn(u.p)) return 0; const e = card(x); return e[k] + (sl === e.slot && e.el && attrs(u).includes(e.el) ? e.bonus : 0); }, L = u.leader ? 1 : 0;
-      const a = { lead: L, wp: sum(q.weapon, 'atk', 'weapon'), ar: sum(q.armor, 'atk') }, d = { lead: L, wp: sum(q.weapon, 'def'), ar: sum(q.armor, 'def', 'armor') };
-      a.fx = atk(u) - top(u).atk - a.lead - a.wp - a.ar; d.fx = def(u) - top(u).def - d.lead - d.wp - d.ar; return { atk: a, def: d };
+    const parts = u => { // 表示用の内訳 (lead:リーダー wp:武器 ar:防具 af:アーティファクト fx:その他の効果)
+      const q = G.P[u.p], F = flat(u), sum = (x, k) => !x || F || !eqOn(u.p) ? 0 : gv(u, card(x), k, k === 'def' ? foeBy(u) : null), L = u.leader && !F ? 1 : 0;
+      const a = { lead: L, wp: sum(q.weapon, 'atk'), ar: sum(q.armor, 'atk'), af: sum(q.artifact, 'atk') }, d = { lead: L, wp: sum(q.weapon, 'def'), ar: sum(q.armor, 'def'), af: sum(q.artifact, 'def') };
+      a.fx = atk(u) - top(u).atk - a.lead - a.wp - a.ar - a.af; d.fx = def(u) - top(u).def - d.lead - d.wp - d.ar - d.af; return { atk: a, def: d };
     };
     // ---- 今効いている効果(表示用)。until: 効果が終わるターン start: そのターンの開始時に終わる from: そのターンから始まる
     const guards = b => { // バルガがいま攻撃対象を引き受けられる味方
@@ -876,7 +892,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       const b = units(u.p).find(w => w !== u && guards(w).includes(u)); if (b) o.push({ i: 'cover', s: 'かばえる', text: `${name(b)}が攻撃を引き受けられる`, by: top(b).id, always: true });
       const a = u.mods.filter(m => m.attr).pop(); if (a) o.push({ i: 'el' + a.attr, s: a.attr + 'に変化', text: `${a.attr}属性になっている`, by: a.by, until: a.until });
       if (u.move2 === T) o.push({ i: 'two', s: '2マス', text: '通常移動で2マスまで動ける', by: 26, until: T });
-      return o;
+      if (fixed(u)) { const m = u.mods.find(x => x.ns); o.push({ i: 'noMove', s: '固定', text: 'カードの効果で移動できない', bad: true, by: m.by, until: m.until }); } hk('marks', u, o); return o;
     };
     const effects = p => { // プレイヤーの場に効いている効果の一覧
       const q = G.P[p], T = G.turn, o = [], us = units(p);
@@ -884,9 +900,9 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       if (q.beetle >= T) o.push({ i: 'bug', by: 56, bad: true, text: '攻撃力13以上のキャラは攻撃できない', until: q.beetle });
       if (q.noAttack >= T) o.push({ i: 'noAtk', by: q.noAttackBy, bad: true, text: '攻撃できない', until: q.noAttack });
       if (q.noMove === T) o.push({ i: 'noMove', by: q.noMoveBy, bad: true, text: '通常移動できない', until: T });
-      if (q.noEquip === T) o.push({ i: 'noUse', by: 55, bad: true, text: '装備できない', until: T });
+      if (q.noEquip === T) o.push({ i: 'noUse', by: 55, bad: true, text: '武器と防具を装備できない', until: T });
       if (q.banned && q.banned.t === T) o.push({ i: 'noUse', by: 46, bad: true, text: '手札に戻したキャラは登場できない', until: T });
-      for (const m of q.team || []) if (m.until >= T) o.push({ i: 'up', by: m.by, text: m.atk ? `攻撃力+${m.atk}` : `防御力+${m.def}`, until: m.until, all: 1 });
+      for (const m of q.team || []) if (m.until >= T) { const v = m.atk || m.def || 0; if (v) o.push({ i: v < 0 ? 'dn' : 'up', bad: v < 0, by: m.by, text: `${m.atk ? '攻撃力' : '防御力'}${v < 0 ? '' : '+'}${v}`, until: m.until, all: 1 }); } if (eqOff(p)) o.push({ i: 'noUse', by: q.eqNulBy, bad: true, text: '装備の効果が無効', until: q.eqNul }); if (q.flat >= T) o.push({ i: 'nul', by: q.flatBy, text: '攻撃力と防御力の増減がすべて無効', until: q.flat, all: 1 }); hk('effects', p, o);
       if (q.protAll >= T) o.push({ i: 'cover', by: 3, text: '装備がカードの効果で破壊されない', until: q.protAll });
       if (q.protOpp >= T && !(q.protAll >= q.protOpp)) o.push({ i: 'cover', by: 59, text: '装備が相手の効果で破壊されない', until: q.protOpp });
       const push = (u, x) => { const e = o.find(y => y.us && y.by === x.by && y.text === x.text && y.until === x.until && y.start === x.start); if (e) e.us.push(u); else o.push({ ...x, us: [u] }); };
@@ -901,16 +917,16 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const name = u => (u.awk ? '覚醒' : '') + card(u.base).name;
 
     // ---- 攻撃できる相手
-    const inShape = (u, t) => { const k = (t.g - u.g) * fwd(u.p), dx = t.c - u.c; return top(u).shape.some(([a, b]) => a === k && b === dx); };
+    const inShape = (u, t) => { const k = (t.g - u.g) * fwd(u.p), dx = t.c - u.c; return shp(u).some(([a, b]) => a === k && b === dx); };
     const between = (u, t) => units().filter(w => w !== u && w !== t && w.c === t.c && (w.g - u.g) * fwd(u.p) > 0 && (t.g - w.g) * fwd(u.p) > 0);
-    const taunt = u => { const w = at(u.g + fwd(u.p), u.c); return w && w.p !== u.p && top(w).at === '近' && (top(u).at === '魔' || rules.tauntAll) ? w : null; };
+    const taunt = u => { const w = at(u.g + fwd(u.p), u.c); return w && w.p !== u.p && typ(w) === '近' && (typ(u) === '魔' || rules.tauntAll) ? w : null; };
     const razMir = u => { // 覚醒ラズリックは、相手のリーダーに身代わりの鏡が効いていると、攻撃対象が必ずリーダーに移るので攻撃できない
       if (!(u.awk && u.awk.id === 18 && abil(u))) return false; const m = G.P[1 - u.p].mirror;
       return !!(m && m.u && m.u.leader && m.until >= G.turn && units(1 - u.p).includes(m.u) && (rules.redirectFar || inShape(u, m.u)));
     };
-    const hits = (u, t) => { const at1 = top(u).at, b = between(u, t); return inShape(u, t) && (at1 === '近' ? !b.length : at1 === '遠' ? !b.some(w => w.p !== u.p) : true); }; // 遮るキャラがいないか
+    const hits = (u, t) => { const at1 = typ(u), b = between(u, t); return inShape(u, t) && (at1 === '近' ? !b.length : at1 === '遠' ? !b.some(w => w.p !== u.p) : true); }; // 遮るキャラがいないか
     const reach = u => {
-      const at1 = top(u).at; if (razMir(u)) return [];
+      const at1 = typ(u); if (razMir(u)) return [];
       if (at1 === '近' && rules.meleeBlock && units(u.p).some(w => w !== u && w.c === u.c && (w.g - u.g) * fwd(u.p) > 0)) return [];
       const tw = taunt(u);
       return units(1 - u.p).filter(t => {
@@ -925,22 +941,24 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       if (u.since === G.turn) return '登場したターンは攻撃できません'; if (u.mods.some(m => m.k === 'noAtk' && !m.self)) return '状態異常「攻撃不可」です'; if (has(u, 'noAtk')) return 'カードの効果で、このターンは攻撃できません';
       if (q.beetle >= G.turn && atk(u) >= 13) return '「虫の囁き」で攻撃できません';
       if (u.base.id === 7 && q.life.length > (u.awk ? 3 : 2)) return `ライフが${u.awk ? 3 : 2}枚以下の時だけ攻撃できます`;
-      if (razMir(u)) return '相手のリーダーに「身代わりの鏡」が効いているため攻撃できません'; if (!reach(u).length) return '射程内に攻撃できる相手がいません'; return null;
+      const xa = hk('cantAttack', u); if (xa) return xa; if (razMir(u)) return '相手のリーダーに「身代わりの鏡」が効いているため攻撃できません'; if (!reach(u).length) return '射程内に攻撃できる相手がいません'; return null;
     };
     const stuck = u => { // 画面に「攻撃不可」と出す理由。攻撃済みと、射程内に相手がいない場合は含めない
       const q = G.P[u.p], T = G.turn, now = G.active === u.p; if (!T) return null; if (now && T <= 2) return '1ターン目'; if (now && u.since === T) return '登場したターン'; if (has(u, 'noAtk') || q.noAttack >= T) return 'カードの効果';
-      if (q.beetle >= T && atk(u) >= 13) return '虫の囁き'; if (u.base.id === 7 && q.life.length > (u.awk ? 3 : 2)) return `ライフ${u.awk ? 3 : 2}枚以下で可`; if (razMir(u)) return '身代わりの鏡'; return null;
+      if (q.beetle >= T && atk(u) >= 13) return '虫の囁き'; if (u.base.id === 7 && q.life.length > (u.awk ? 3 : 2)) return `ライフ${u.awk ? 3 : 2}枚以下で可`; if (razMir(u)) return '身代わりの鏡'; return hk('cantAttack', u) ? '防具の効果' : null;
     };
-    const moveRange = u => (u.base.id === 11 && abil(u)) || u.move2 === G.turn ? 2 : 1;
+    const moveRange = u => (u.base.id === 11 && abil(u)) || u.move2 === G.turn || hk('far', u) ? 2 : 1;
+    const line = (u, dirs, n, walk) => { const r = []; if (!walk && fixed(u)) return r; for (const [a, b] of dirs) for (let k = 1; k <= n; k++) { const q = [u.g + a * k, u.c + b * k]; if (!half(u.p, q[0]) || !free(...q)) break; r.push(q); } return r; }; // まっすぐ n マスまで
+    const walk = u => { const r = steps(u, moveRange(u), true); for (const c of hk('walk', u) || []) if (!r.some(z => z[0] === c[0] && z[1] === c[1])) r.push(c); return r; }; // 通常移動で行けるマス
     const cantMove = u => {
       const q = G.P[u.p]; if (q.moved) return '通常移動は1ターンに1回です'; if (q.noMove === G.turn) return 'このターンは通常移動できません'; if (has(u, 'noMove')) return '状態異常「通常移動不可」です';
       if (units(1 - u.p).some(w => w.base.id === 3 && abil(w) && adjacent(w, u))) return '隣接する相手のリリィセアの効果で通常移動できません';
-      if (!steps(u, moveRange(u)).length) return '移動できるマスがありません'; return null;
+      if (!walk(u).length) return '移動できるマスがありません'; return null;
     };
 
     // ---- カードの移動
     const lose = (p, why) => { G.winner = 1 - p; G.why = why; say(`${nm(1 - p)}の勝利(${why})`); throw new GameOver(); };
-    const draw = async (p, n = 1) => { const q = G.P[p]; for (let i = 0; i < n; i++) { if (!q.deck.length) lose(p, `${nm(p)}はデッキが0枚でドローできない`); q.hand.push(q.deck.shift()); } say(`${nm(p)}は${n}枚ドロー`, p); await G.fx({ t: 'draw', p, n }); };
+    const draw = async (p, n = 1, turnDraw) => { const q = G.P[p]; for (let i = 0; i < n; i++) { if (!q.deck.length) lose(p, `${nm(p)}はデッキが0枚でドローできない`); q.hand.push(q.deck.shift()); } say(`${nm(p)}は${n}枚ドロー`, p); await G.fx({ t: 'draw', p, n }); if (!turnDraw) await hk('drew', p, n); };
     const take = (arr, x) => { const i = arr.indexOf(x); if (i < 0) throw new Error('カードが見つかりません ' + x.id); arr.splice(i, 1); return x; };
     const discard = async (p, xs, effect = true, forced) => { const q = G.P[p]; for (const x of xs) { take(q.hand, x); q.grave.push(x); } if (xs.length) say(`${nm(p)}は${xs.map(x => BF.full(x.id)).join('、')}を捨てた`, p); if (forced && xs.length) await G.fx({ t: 'hdes', p, cards: xs.slice(), seen: forced.slice() }); if (effect) for (const x of xs) if (x.id === 33) { say('冥府の銀貨の効果', p); const n = G.log.length; await draw(p); await fire(p, 33, '捨てた時の効果', n); } };
     const pick = async (p, o) => { // カードをmin〜max枚選ぶ
@@ -976,13 +994,15 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const toGrave = (p, x) => { G.P[p].grave.push(x); };
     const stripAwk = u => { if (u.awk) { toGrave(u.p, u.awk); u.awk = null; } };
     const leave = u => { const q = G.P[u.p]; q.units.splice(q.units.indexOf(u), 1); };
-    const kill = async u => { say(`${nm(u.p)}の${name(u)}は戦闘不能`, u.p); await G.fx({ t: 'ko', u }); if (u.leader) lose(u.p, 'リーダー撃破'); leave(u); toGrave(u.p, u.base); stripAwk(u); };
+    const setEc = (p, s, v) => { const q = G.P[p]; q.ec = { ...q.ec, [s]: v ? { ...(q.ec || {})[s], ...v } : undefined }; }, ec = (p, s) => (G.P[p].ec || {})[s] || {}; // 装備に付いた数(カウンターやサイコロの目)
+    const dropGear = async (p, ss) => { const q = G.P[p], xs = ss.map(s => q[s]).filter(Boolean); for (const s of ss) { q[s] = null; setEc(p, s); } q.grave.push(...xs); for (const x of xs) await hk('buried', p, x); }; // 装備を墓地に置く
+    const kill = async (u, bot) => { say(`${nm(u.p)}の${name(u)}は戦闘不能`, u.p); await G.fx({ t: 'ko', u }); if (u.leader) lose(u.p, 'リーダー撃破'); leave(u); if (bot) G.P[u.p].deck.push(u.base); else toGrave(u.p, u.base); stripAwk(u); };
     const toHand = (u, keepAwk) => { leave(u); G.P[u.p].hand.push(u.base); if (u.awk) { if (keepAwk) G.P[u.p].hand.push(u.awk); else toGrave(u.p, u.awk); } };
-    const guarded = (p, byOpp) => G.P[p].protAll >= G.turn || (byOpp && G.P[p].protOpp >= G.turn); // 装備が効果で守られている
-    const breakEquip = async (p, slot, byOpp, force) => { const q = G.P[p], x = q[slot]; if (!x) return false; if (!force && guarded(p, byOpp)) { say(`${BF.full(x.id)}は効果で守られた`, p); return false; } await G.fx({ t: 'break', p, slots: [slot] }); q[slot] = null; q.grave.push(x); say(`${nm(p)}の${BF.full(x.id)}が破壊された`, p); return true; };
+    const guarded = (p, byOpp, slot) => G.P[p].protAll >= G.turn || (byOpp && G.P[p].protOpp >= G.turn) || !!(byOpp && hk('guard', p, slot)); // 装備が効果で守られている
+    const breakEquip = async (p, slot, byOpp, force) => { const q = G.P[p], x = q[slot]; if (!x) return false; if (!force && guarded(p, byOpp, slot)) { say(`${BF.full(x.id)}は効果で守られた`, p); return false; } await G.fx({ t: 'break', p, slots: [slot] }); say(`${nm(p)}の${BF.full(x.id)}が破壊された`, p); await dropGear(p, [slot]); return true; };
     const add = (u, m, until) => u.mods.push(Object.assign({ until, by: G.by }, m)); // by: 元になったカード
     const hop = async (by, u, n, why, title, optional) => { // 効果による1マス移動
-      const cs = steps(u, n); if (!cs.length) return false; const to = await pickCell(by, why, title || `${name(u)}の移動先`, cs, u, optional); if (!to) return false;
+      const cs = Array.isArray(n) ? n : steps(u, n); if (!cs.length) return false; const to = await pickCell(by, why, title || `${name(u)}の移動先`, cs, u, optional); if (!to) return false;
       await put(u, to); return true;
     };
     const put = async (u, to) => { u.g = to[0]; u.c = to[1]; say(`${nm(u.p)}の${name(u)}が${posName(u)}へ移動`, u.p); await G.fx({ t: 'move', u }); };
@@ -999,22 +1019,22 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 
     // ---- コスト
     const crystalOk = p => G.P[p].crystal && !nul(p);
-    const cantPay = (p, x) => { const c = card(x).cost, o = G.P[p].hand.filter(y => y !== x); if (c === 'any' && !o.length && !crystalOk(p)) return '捨てる手札がありません'; if (c === 'base' && !o.some(y => card(y).kind === 'base')) return '捨てる基本キャラカードが手札にありません'; return null; };
+    const cantPay = (p, x) => { const c = card(x).cost, o = G.P[p].hand.filter(y => y !== x); if (c === 'any' && !o.length && !crystalOk(p)) return '捨てる手札がありません'; if (c && c.f && !o.some(c.f)) return `捨てる${c.n}が手札にありません`; if (c === 'base' && !o.some(y => card(y).kind === 'base')) return '捨てる基本キャラカードが手札にありません'; return null; };
     const payAny = async (p, n = 1, legend) => {
-      const q = G.P[p];
+      const q = G.P[p]; if (!legend && n === 1 && await hk('payMat', p)) return;
       if (legend && crystalOk(p) && (!q.hand.length || await opt(p, 'crystal', '伝説の結晶のカウンターを使いますか', [['yes', `カウンターを1つ減らす(残り${q.crystal.n})`], ['no', '手札を1枚捨てる']]) === 'yes')) {
         q.crystal.n--; say(`伝説の結晶のカウンターを使用(残り${q.crystal.n})`, p); if (!q.crystal.n) { toGrave(p, q.crystal.x); q.crystal = null; } return;
       }
       await discard(p, await pick(p, { why: 'discard', title: `捨てる手札を${n}枚選んでください`, cards: q.hand.slice(), max: n }));
     };
-    const pay = async (p, x) => { const q = G.P[p], c = card(x).cost; if (c === 'any') await payAny(p, 1, true); if (c === 'base') await discard(p, await pick(p, { why: 'discard', title: '捨てる基本キャラカード', cards: q.hand.filter(y => card(y).kind === 'base') })); if (c === 'all') await discard(p, q.hand.slice()); };
+    const pay = async (p, x) => { const q = G.P[p], c = card(x).cost; if (c === 'any') await payAny(p, 1, true); if (c && c.f) await discard(p, await pick(p, { why: 'discard', title: `捨てる${c.n}`, cards: q.hand.filter(c.f) })); if (c === 'base') await discard(p, await pick(p, { why: 'discard', title: '捨てる基本キャラカード', cards: q.hand.filter(y => card(y).kind === 'base') })); if (c === 'all') await discard(p, q.hand.slice()); };
 
     // ---- 効果の発動を画面に知らせる。from より後の記録が、効果の内容になる
     const NOTE = { 33: '墓地の3枚をデッキに戻した', 37: 'デッキの上のカードを並べ替えた', 38: '墓地のカードをデッキに戻した', 41: '相手の手札を見た', 45: '味方を移動した(このターン攻撃不可)', 53: 'フィールドに結晶を置いた', 63: '相手キャラを移動した' };
     const fire = async (p, id, tag, from, always) => { if (o.silent) return; const ls = G.log.slice(from).filter(l => l.p !== undefined).map(l => l.s.replace(/^[^:「]*(登場|覚醒|反応)効果: /, '').replace(/^身代わりの鏡: /, '')); if (tag === '起動効果' && ls.length > 1 && /を捨てた$/.test(ls[0])) ls.shift(); if (!ls.length && NOTE[id] && !(id === 33 && !tag)) ls.push(NOTE[id]); if (ls.length || always) await G.fx({ t: 'fire', p, id, tag, lines: ls }); };
 
     // ---- 登場・覚醒
-    const enter = async u => { const n = G.log.length, id = u.base.id; await enter0(u); await fire(u.p, id, '登場効果', n); };
+    const enter = async u => { const n = G.log.length, id = u.base.id; await enter0(u); if (abil(u)) await hk('enter', u); await fire(u.p, id, '登場効果', n); };
     const enter0 = async u => {
       const p = u.p, T = G.turn, id = u.base.id; G.by = id; if (!abil(u)) return;
       if (id === 3) { G.P[p].protAll = T + 1; say('リリィセアの登場効果: 装備が効果で破壊されない', p); }
@@ -1024,7 +1044,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       if (id === 26) { u.move2 = T; say('流浪の狩人は通常移動で2マスまで移動できる', p); }
       if (id === 27) { const w = await pickUnit(p, 'buffatk', '攻撃力+1する味方', units(p)); add(w, { atk: 1 }, T + 1); say(`${name(w)}の攻撃力+1`, p); }
     };
-    const awakened = async u => { const n = G.log.length, id = u.awk.id; await awakened0(u); await fire(u.p, id, '覚醒効果', n); };
+    const awakened = async u => { const n = G.log.length, id = u.awk.id; await awakened0(u); if (abil(u)) await hk('awakened', u); await fire(u.p, id, '覚醒効果', n); };
     const awakened0 = async u => {
       const p = u.p, id = u.awk.id, q = G.P[p]; G.by = id; if (!abil(u)) return;
       if (id === 6) { const hs = q.hand.filter(x => card(x).kind === 'awk'), ts = units(1 - p).filter(v => v.awk); if (hs.length && ts.length && await opt(p, 'amonel', 'アモネルの覚醒効果: 手札の覚醒キャラカード1枚を除外して、相手の覚醒をはがしますか', [['yes', 'はがす'], ['no', '使わない']]) === 'yes') { const [x] = await pick(p, { why: 'discard', title: '除外する覚醒キャラカード', cards: hs }); q.exile.push(take(q.hand, x)); const t = await pickUnit(p, 'strip', '覚醒をはがす相手キャラ', ts); say(`${name(t)}の覚醒がはがされた`, p); await G.fx({ t: 'strip', u: t, x: t.awk }); stripAwk(t); } }
@@ -1038,26 +1058,26 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const own = (p, [g, c]) => { const w = at(g, c); return w && w.p === p ? w : null; };
     const abilities = u => {
       const p = u.p, q = G.P[p], T = G.turn, r = []; const push = (k, l, no) => r.push({ k, l, no: !abil(u) ? 'アビリティが使えない状態です' : u.used[k] === T ? 'このターンは使用済みです' : no || null });
-      const cost = n => q.hand.length < n ? '捨てる手札がありません' : null; const id = (u.awk || u.base).id;
+      const cost = n => q.hand.length < n && !(n === 1 && hk('mat', p)) ? '捨てる手札がありません' : null; const id = (u.awk || u.base).id;
       if (id === 1 || id === 2) push('cap', `手札を捨てて味方1体の攻撃力+2${id === 2 ? '/+3' : ''}`, cost(1));
       if (id === 2) push('capS', '覚醒キャラカードを加える(ゲーム中1度)', q.once.capS ? 'ゲーム中1度だけの効果です' : !q.deck.length || !q.deck.concat(q.grave).some(x => card(x).kind === 'awk') ? '対象のカードがありません' : null);
-      if (id === 4) { const w = own(p, behind(u)), s = w && [[u.g, u.c - 1], [u.g, u.c + 1]].filter(c => free(...c)); push('lily', '1マス後ろの味方を支援', !w ? '1マス後ろに味方がいません' : top(w).at === '遠' && !s.length ? '移動先がありません' : null); }
+      if (id === 4) { const w = own(p, behind(u)), s = w && [[u.g, u.c - 1], [u.g, u.c + 1]].filter(c => canShift(w) && free(...c)); push('lily', '1マス後ろの味方を支援', !w ? '1マス後ろに味方がいません' : typ(w) === '近' && (fixed(w) || fixed(u)) ? 'カードの効果で移動できない状態です' : typ(w) === '遠' && !s.length ? '移動先がありません' : null); }
       if (id === 9) push('owl', '前の味方の防御力-3、このキャラの攻撃力+5', own(p, front(u)) ? null : '1マス前に味方がいません');
-      if (id === 10) { push('owl', '1マス前に味方がいれば攻撃力+5', own(p, front(u)) ? null : '1マス前に味方がいません'); push('owlM', '隣接する味方を1マス前に移動', !half(p, front(u)[0]) || !free(...front(u)) ? '1マス前が空いていません' : units(p).some(w => w !== u && adjacent(w, u)) ? null : '隣接する味方がいません'); }
+      if (id === 10) { push('owl', '1マス前に味方がいれば攻撃力+5', own(p, front(u)) ? null : '1マス前に味方がいません'); push('owlM', '隣接する味方を1マス前に移動', !half(p, front(u)[0]) || !free(...front(u)) ? '1マス前が空いていません' : units(p).some(w => w !== u && canShift(w) && adjacent(w, u)) ? null : '隣接する味方がいません'); }
       if (id === 13 || id === 14) push('sec', id === 13 ? '手札を1枚捨てて1マス封鎖' : '1マス封鎖', (q.moved ? '通常移動した後は使えません' : null) || (id === 13 ? cost(1) : null));
       if (id === 15 || id === 16) push('ast', id === 15 ? '墓地1枚をデッキの下に置き、ターン終了' : '墓地1枚をデッキの下に置き1枚ドロー、ターン終了', q.grave.length ? null : '墓地にカードがありません');
       if (id === 16) { push('astB', '墓地3枚を除外して味方1体の攻撃力+2', q.grave.length < 3 ? '墓地が3枚必要です' : null); push('astR', '墓地の基本キャラを手札に(ゲーム中1度)', q.once.astR ? 'ゲーム中1度だけの効果です' : q.grave.some(x => card(x).kind === 'base') ? null : '墓地に基本キャラがいません'); }
-      if (id === 22) push('balM', '隣接する味方を1マス後ろに移動', !half(p, behind(u)[0]) || !free(...behind(u)) ? '1マス後ろが空いていません' : units(p).some(w => w !== u && adjacent(w, u)) ? null : '隣接する味方がいません');
-      return r;
+      if (id === 22) push('balM', '隣接する味方を1マス後ろに移動', !half(p, behind(u)[0]) || !free(...behind(u)) ? '1マス後ろが空いていません' : units(p).some(w => w !== u && canShift(w) && adjacent(w, u)) ? null : '隣接する味方がいません');
+      hk('abilities', u, push, cost); return r;
     };
     const useAbility = async (u, k) => { const n = G.log.length + 1, id = top(u).id; await useAbility0(u, k); await fire(u.p, id, '起動効果', n); };
     const useAbility0 = async (u, k) => {
-      const p = u.p, q = G.P[p], T = G.turn; G.by = top(u).id; u.used[k] = T; say(`${nm(p)}の${name(u)}がアビリティを使用`, p); await G.fx({ t: 'abil', u });
+      const p = u.p, q = G.P[p], T = G.turn; G.by = top(u).id; u.used[k] = T; say(`${nm(p)}の${name(u)}がアビリティを使用`, p); await G.fx({ t: 'abil', u }); await hk('useAbility', u, k);
       if (k === 'cap') { const two = u.awk && q.hand.length > 1 && await opt(p, 'cap2', '捨てる枚数', [['1', '1枚(攻撃力+2)'], ['2', '2枚(攻撃力+3)']]) === '2'; await payAny(p, two ? 2 : 1); const w = await pickUnit(p, 'buffatk', '攻撃力を上げる味方', units(p)); add(w, { atk: two ? 3 : 2 }, T); say(`${name(w)}の攻撃力+${two ? 3 : 2}`, p); }
       if (k === 'capS') { q.once.capS = 1; await searchAwk(p); if (q.deck.length) { const x = q.deck.shift(); toGrave(p, x); say(`デッキの上の${BF.full(x.id)}を墓地へ`, p); } }
-      if (k === 'lily') { const w = own(p, behind(u)), a = top(w).at; if (a === '近') { [u.g, w.g] = [w.g, u.g]; say(`${name(u)}と${name(w)}の配置を入れ替え`, p); } else if (a === '遠') { const t = await pickCell(p, 'helpmove', `${name(w)}の移動先`, [[u.g, u.c - 1], [u.g, u.c + 1]].filter(c => free(...c)), w); await put(w, t); } else { add(w, { atk: 2, def: -2 }, T + 1); say(`${name(w)}の攻撃力+2/防御力-2`, p); } }
+      if (k === 'lily') { const w = own(p, behind(u)), a = typ(w); if (a === '近') { [u.g, w.g] = [w.g, u.g]; say(`${name(u)}と${name(w)}の配置を入れ替え`, p); } else if (a === '遠') { const t = await pickCell(p, 'helpmove', `${name(w)}の移動先`, [[u.g, u.c - 1], [u.g, u.c + 1]].filter(c => free(...c)), w); await put(w, t); } else { add(w, { atk: 2, def: -2 }, T + 1); say(`${name(w)}の攻撃力+2/防御力-2`, p); } }
       if (k === 'owl') { if (!u.awk) add(own(p, front(u)), { def: -3 }, T + 1); add(u, u.awk ? { atk: 5, fr: 1 } : { atk: 5 }, T + 1); say(`${name(u)}の攻撃力+5`, p); }
-      if (k === 'owlM' || k === 'balM') { const to = k === 'owlM' ? front(u) : behind(u); const w = await pickUnit(p, 'helpmove', '移動する味方', units(p).filter(v => v !== u && adjacent(v, u))); await put(w, to); if (k === 'owlM') add(w, { k: 'noAtk', self: 1 }, T); }
+      if (k === 'owlM' || k === 'balM') { const to = k === 'owlM' ? front(u) : behind(u); const w = await pickUnit(p, 'helpmove', '移動する味方', units(p).filter(v => v !== u && canShift(v) && adjacent(v, u))); await put(w, to); if (k === 'owlM') add(w, { k: 'noAtk', self: 1 }, T); }
       if (k === 'sec') { if (!u.awk) await payAny(p); q.noMove = T; q.noMoveBy = top(u).id; await blockCell(p); }
       if (k === 'ast') { const [x] = await pick(p, { why: 'recycle', title: 'デッキの下に置くカード', cards: q.grave.slice() }); take(q.grave, x); q.deck.push(x); say(`${BF.full(x.id)}をデッキの下へ`, p); if (u.awk) await draw(p); q.end = true; }
       if (k === 'astB') { for (const x of await pick(p, { why: 'exile', title: '除外する墓地のカードを3枚', cards: q.grave.slice(), max: 3 })) q.exile.push(take(q.grave, x)); const ws = rules.astaAll ? units(p) : [await pickUnit(p, 'buffatk', '攻撃力+2する味方', units(p))]; ws.forEach(w => add(w, { atk: 2 }, T)); say(`${ws.map(name).join('、')}の攻撃力+2`, p); }
@@ -1072,10 +1092,10 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     // ---- アイテム・伝説の使用可否
     const cantPlay = (p, x) => {
       if (x.id === 33) return '単独では使えません。他のカードの効果で手札から捨てると、1枚ドローします';
-      const q = G.P[p], k = card(x), T = G.turn, foe = G.P[1 - p];
+      const q = G.P[p], k = card(x), T = G.turn, foe = G.P[1 - p]; if (k.only) return k.only;
       if (k.counter) return '相手の攻撃宣言後にのみ使えます'; if (k.kind !== 'item' && k.kind !== 'legend') return '使用するカードではありません';
       if (k.kind === 'legend' && nul(p)) return '「白夜の箱」で伝説カードが無効です'; if (k.once && q.once[x.id] === T) return '1ターンに1枚だけ使えます';
-      const c = cantPay(p, x); if (c) return c; const ei = y => ['item', 'equip'].includes(card(y).kind);
+      const c = cantPay(p, x); if (c) return c; const xn = hk('no', p, x); if (xn !== undefined) return xn; const ei = y => ['item', 'equip'].includes(card(y).kind);
       switch (x.id) {
         case 32: return q.hand.length < 2 ? 'デッキの下に置く手札がありません' : null;
         case 34: case 35: case 36: case 37: return q.deck.length ? null : 'デッキがありません';
@@ -1086,11 +1106,12 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         case 44: return units(1 - p).some(u => steps(u).length) ? null : '移動できる相手がいません';
         case 58: return allMoves(units(1 - p)).length ? null : '相手のキャラ全員を1マスずつ動かせる配置ではありません';
         case 46: return units(p).length > 1 ? null : 'リーダー以外の味方がいません';
+        case 45: return units(p).some(canShift) ? null : '移動できる味方がいません'; case 63: return units(1 - p).some(canShift) ? null : '移動できる相手がいません';
         case 47: case 48: return null;
         case 49: return q.moved ? '通常移動した後は使えません' : null;
-        case 53: return q.crystal ? '1枚までしか配置できません' : null;
+        case 53: return hasSet(p) ? SET1 : null;
         case 55: return q.weapon || q.armor ? '武器か防具を装備している時は使えません' : null;
-        case 60: return !(foe.weapon || foe.armor) ? '相手の装備がありません' : guarded(1 - p, true) ? '相手の装備は効果で守られています' : null;
+        case 60: return !SLOTS.some(s => foe[s]) ? '相手の装備がありません' : !SLOTS.some(s => foe[s] && !guarded(1 - p, true, s)) ? '相手の装備は効果で守られています' : null;
         case 61: return q.grave.concat(q.hand.filter(y => y !== x)).some(y => card(y).kind === 'base') ? null : '墓地に基本キャラがいません';
         case 62: return q.deck.concat(q.grave).some(y => card(y).kind === 'awk') ? null : '覚醒キャラカードがありません';
         case 64: return q.deck.length ? null : 'デッキがありません';
@@ -1123,7 +1144,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         const w = await pickUnit(p, 'helpmove', '1マス移動する味方(2体目)', units(p).filter(v => v !== u && steps(v).length)); await hop(p, w, 1, 'helpmove', `${name(w)}の移動先(2体目)`);
       },
       44: async p => { const u = await pickUnit(p, 'pushmove', '移動させる相手キャラ', units(1 - p).filter(v => steps(v).length)); await hop(p, u, 1, 'pushmove'); },
-      45: async p => { const u = await pickUnit(p, 'helpmove', '移動させる味方', units(p)); const t = await pickCell(p, 'helpmove', '移動先', cellsOf(p).filter(c => free(...c)), u); if (t) await put(u, t); add(u, { k: 'noAtk', self: 1 }, G.turn); },
+      45: async p => { const u = await pickUnit(p, 'helpmove', '移動させる味方', units(p).filter(canShift)); const t = await pickCell(p, 'helpmove', '移動先', cellsOf(p).filter(c => free(...c)), u); if (t) await put(u, t); add(u, { k: 'noAtk', self: 1 }, G.turn); },
       46: async p => { const u = await pickUnit(p, 'retreat', '手札に戻す味方', units(p).filter(v => !v.leader)); const k = u.awk && await opt(p, 'keepawk', '覚醒キャラカードも手札に戻しますか', [['yes', '手札に戻す'], ['no', '墓地に送る']]) === 'yes'; G.P[p].banned = { uid: u.base.uid, t: G.turn }; say(`${name(u)}を手札に戻した`, p); toHand(u, k); },
       47: async p => { G.P[p].team = (G.P[p].team || []).concat({ atk: 5, until: G.turn + 2, by: 47 }); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の攻撃力+5(このターンは攻撃不可)', p); },
       48: async p => { G.P[p].team = (G.P[p].team || []).concat({ def: 5, until: G.turn + 1, by: 48 }); G.P[p].noAttack = G.turn; G.P[p].noAttackBy = G.by; say('味方全員の防御力+5(このターンは攻撃不可)', p); },
@@ -1134,18 +1155,18 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       54: p => blockCell(p),
       55: async p => { const u = await pickUnit(p, 'buffatk', '攻撃力+5/防御力+5する味方', units(p)); add(u, { atk: 5, def: 5 }, G.turn + 1); G.P[p].noEquip = G.turn; say(`${name(u)}の攻撃力+5/防御力+5(このターンは装備不可)`, p); },
       56: async p => { G.P[1 - p].beetle = G.turn + 1; say('攻撃力13以上の相手キャラは攻撃できない', p); },
-      57: async p => { const us = units(p).slice(), rest = us.slice(); for (const u of us) u.g = -9; while (rest.length) { const t = await ask(p, { t: 'cell', why: 'shift', title: rest.length > 1 ? '先に置くキャラを選んでください' : `${name(rest[0])}の移動先`, cells: cellsOf(p).filter(c => free(...c)), unit: rest[0], list: rest.map(u => ({ uid: u.uid, id: top(u).id })), all: us.map(u => ({ uid: u.uid, id: top(u).id, put: u.g >= 0 })) }); const u = rest.splice(Math.max(0, rest.findIndex(v => v.uid === t[2])), 1)[0]; u.g = t[0]; u.c = t[1]; } say(`${nm(p)}のキャラが自由に移動`, p); await G.fx({ t: 'move' }); },
+      57: async p => { const us = units(p).filter(canShift), rest = us.slice(); for (const u of us) u.g = -9; while (rest.length) { const t = await ask(p, { t: 'cell', why: 'shift', title: rest.length > 1 ? '先に置くキャラを選んでください' : `${name(rest[0])}の移動先`, cells: cellsOf(p).filter(c => free(...c)), unit: rest[0], list: rest.map(u => ({ uid: u.uid, id: top(u).id })), all: us.map(u => ({ uid: u.uid, id: top(u).id, put: u.g >= 0 })) }); const u = rest.splice(Math.max(0, rest.findIndex(v => v.uid === t[2])), 1)[0]; u.g = t[0]; u.c = t[1]; } say(`${nm(p)}のキャラが自由に移動`, p); await G.fx({ t: 'move' }); },
       58: async p => { // 相手の全員を必ず1マスずつ動かす
         const left = units(1 - p).slice(), n = left.length; while (left.length) { let M = allMoves(left); if (!M.length) M = left.map(u => [u, steps(u)]).filter(z => z[1].length); if (!M.length) break; const k = n > 1 ? `(${n - left.length + 1}体目/全${n}体)` : '';
           const u = await pickUnit(p, 'pushmove', `1マス移動させる相手キャラ${k}`, M.map(z => z[0])); left.splice(left.indexOf(u), 1); await put(u, await pickCell(p, 'pushmove', `${name(u)}の移動先${k}`, M.find(z => z[0] === u)[1], u)); }
       },
       59: async p => { const u = await pickUnit(p, 'buffdef', '防御力+30する味方', units(p)); add(u, { def: 30 }, G.turn + 1); G.P[p].protOpp = G.turn + 1; say(`${name(u)}の防御力+30`, p); say('自分の装備は相手の効果で破壊されない', p); },
-      60: async p => { const q = G.P[1 - p]; const s = q.weapon && q.armor ? await opt(p, 'breakeq', '墓地に送る相手の装備', [['weapon', BF.full(q.weapon.id)], ['armor', BF.full(q.armor.id)]]) : q.weapon ? 'weapon' : 'armor'; await breakEquip(1 - p, s, true); },
+      60: async p => { const q = G.P[1 - p]; const ss = SLOTS.filter(z => q[z] && !guarded(1 - p, true, z)), s = ss.length > 1 ? await opt(p, 'breakeq', '墓地に送る相手の装備', ss.map(z => [z, BF.full(q[z].id)])) : ss[0]; await breakEquip(1 - p, s, true); },
       61: async p => graveToHand(p, await pick(p, { why: 'search', title: '手札に加える基本キャラ', cards: G.P[p].grave.filter(y => card(y).kind === 'base') })),
       62: p => searchAwk(p),
-      63: async p => { const u = await pickUnit(p, 'pushmove', '移動させる相手キャラ', units(1 - p)); const t = await pickCell(p, 'pushmove', `${name(u)}の移動先`, cellsOf(1 - p).filter(c => free(...c)), u); if (t) await put(u, t); },
+      63: async p => { const u = await pickUnit(p, 'pushmove', '移動させる相手キャラ', units(1 - p).filter(canShift)); const t = await pickCell(p, 'pushmove', `${name(u)}の移動先`, cellsOf(1 - p).filter(c => free(...c)), u); if (t) await put(u, t); },
       65: async p => graveToHand(p, await pick(p, { why: 'search', title: '手札に加えるカードを2枚', cards: G.P[p].grave.filter(y => card(y).kind !== 'base'), max: 2 })),
-      66: async p => { for (const q of G.P) { for (const s of ['weapon', 'armor']) if (q[s]) { q.deck.push(q[s]); q[s] = null; } q.deck.push(...q.grave.splice(0), ...q.hand.splice(0)); shuffle(q.deck); } say('お互いの装備・墓地・手札をデッキに戻した', p); if (G.P.some(q => q.crystal)) say('伝説の結晶はデッキに戻らず、フィールドに残る', p); await draw(p, 7); await draw(1 - p, 7); for (const q of G.P) { q.noAttack = G.turn + 1; q.noAttackBy = 66; } },
+      66: async p => { for (const q of G.P) { for (const s of SLOTS) if (q[s]) { q.deck.push(q[s]); q[s] = null; setEc(q.i, s); } q.deck.push(...q.grave.splice(0), ...q.hand.splice(0)); shuffle(q.deck); } say('お互いの装備・墓地・手札をデッキに戻した', p); if (G.P.some(q => q.crystal)) say('伝説の結晶はデッキに戻らず、フィールドに残る', p); await draw(p, 7); await draw(1 - p, 7); for (const q of G.P) { q.noAttack = G.turn + 1; q.noAttackBy = 66; } },
       67: async p => {
         const q = G.P[p], n = await dice(p, '混沌の賽');
         if (n === 1) await discard(p, q.hand.slice()); if (n === 2) { const cs = q.deck.splice(0, 5); q.grave.push(...cs); say(`デッキの上${cs.length}枚を墓地へ`, p); } if (n === 3) await draw(1 - p, 2);
@@ -1161,7 +1182,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const play = async (p, x) => {
       const q = G.P[p]; take(q.hand, x); G.limbo.push(x); if (card(x).once) q.once[x.id] = G.turn;
       say(`${nm(p)}は「${card(x).name}」を使用`, p); await G.fx({ t: 'play', p, x }); await pay(p, x); G.by = x.id; const n = G.log.length;
-      const stay = await FX[x.id](p, x); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true)) finish(p, x); await fire(p, x.id, '', n, true);
+      const stay = await ((X.FX && X.FX[x.id]) || FX[x.id])(p, x); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true) && stay !== 'stay') finish(p, x); await fire(p, x.id, '', n, true);
     };
 
     // ---- 配置・装備
@@ -1173,7 +1194,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const placeCells = (p, x) => { const g = rowG(p, { 近: 0, 遠: 1, 魔: 2 }[card(x).at]); return [0, 1, 2].filter(c => rules.blockPlace ? free(g, c) : !at(g, c)).map(c => [g, c]); };
     const cantSwitch = (p, x, u) => { const q = G.P[p]; if (card(x).kind !== 'base') return '基本キャラカードではありません'; if (q.switched || (!rules.sepSwitch && q.placed)) return 'このターンはもうスイッチできません'; if (q.banned && q.banned.uid === x.uid && q.banned.t === G.turn) return '「戦線離脱」で戻したキャラはこのターン登場できません'; if (u ? u.leader : !q.units.some(v => !v.leader)) return 'リーダーはスイッチできません'; return null; };
     const cantAwaken = (p, x, u) => { if (card(x).kind !== 'awk') return '覚醒キャラカードではありません'; const w = G.P[p].units.find(v => v.base.id === x.id - 1); if (!w || (u && u !== w)) return `フィールドに${card(x).name}がいません`; if (w.awk) return 'すでに覚醒しています'; return null; };
-    const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn) return 'このターンは装備できません'; if (q.eq[k.slot] === G.turn) return `${k.slot === 'weapon' ? '武器' : '防具'}の装備は1ターンに1回です`; return null; };
+    const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の装備は1ターンに1回です`; return null; };
     const newUnit = (p, x, g, c, leader) => ({ uid: x.uid, p, base: x, awk: null, g, c, leader: !!leader, since: G.turn, mods: [], used: {} });
 
     // ---- 攻撃
@@ -1183,29 +1204,30 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       if (!A.far) {
         if (!inShape(u, t)) return { r: 'miss', t };
         const tw = taunt(u); if (tw && tw !== t) return { r: 'miss', t, by: tw, tn: true };
-        if (top(u).at !== '魔') { const b = between(u, t).filter(w => w.p !== u.p).sort((x, y) => Math.abs(x.g - u.g) - Math.abs(y.g - u.g))[0]; if (b) { if (A.mv === t && hits(u, b)) return { r: atk(u) >= def(b) ? 'ok' : 'hit', t: b }; return { r: 'miss', t, by: b }; } }
+        if (typ(u) !== '魔') { const b = between(u, t).filter(w => w.p !== u.p).sort((x, y) => Math.abs(x.g - u.g) - Math.abs(y.g - u.g))[0]; if (b) { if (A.mv === t && hits(u, b)) return { r: atk(u) >= def(b) ? 'ok' : 'hit', t: b }; return { r: 'miss', t, by: b }; } }
       }
       return { r: atk(u) >= def(t) ? 'ok' : 'hit', t };
     };
     async function attack(u, t) {
       const p = u.p, q = G.P[p], d = 1 - p, foe = G.P[d]; q.attacked = true; let times = 1;
-      if (u.awk && u.awk.id === 12 && abil(u) && q.hand.length && u.used.fer !== G.turn && await opt(p, 'ferro', 'フェルロの起動効果: 手札を1枚捨て、攻撃力-3で2回攻撃しますか', [['yes', '2回攻撃する'], ['no', '1回だけ攻撃する']]) === 'yes') { u.used.fer = G.turn; await payAny(p); add(u, { atk: -3, by: 12 }, G.turn); times = 2; say('フェルロは攻撃力-3で2回攻撃', p); await fire(p, 12, '起動効果', G.log.length - 1); }
+      if (u.awk && u.awk.id === 12 && abil(u) && (q.hand.length || hk('mat', p)) && u.used.fer !== G.turn && await opt(p, 'ferro', 'フェルロの起動効果: 手札を1枚捨て、攻撃力-3で2回攻撃しますか', [['yes', '2回攻撃する'], ['no', '1回だけ攻撃する']]) === 'yes') { u.used.fer = G.turn; await payAny(p); add(u, { atk: -3, by: 12 }, G.turn); times = 2; say('フェルロは攻撃力-3で2回攻撃', p); await fire(p, 12, '起動効果', G.log.length - 1); }
       for (let i = 0; i < times; i++) {
         if (!units(p).includes(u)) break;
         if (i) { const ts = reach(u); if (!ts.length) { say('2回目の攻撃対象がいない', p); break; } t = await pickUnit(p, 'target', '2回目の攻撃対象', ts); }
-        await strike(u, t);
+        await strike(u, t, !i);
       }
-      G.attack = null;
+      const t2 = units(p).includes(u) && await hk('second', u, t); if (t2) await strike(u, t2, false);
+      G.attack = null; await hk('attacked', u);
     }
-    async function strike(u, t) {
-      const p = u.p, d = 1 - p, foe = G.P[d], A = G.attack = { u, t, far: false, mv: null }; say(`${nm(p)}の${name(u)}(攻撃力${atk(u)})が${name(t)}(防御力${def(t)})に攻撃宣言`, p); await G.fx({ t: 'declare', A });
+    async function strike(u, t, first) {
+      const p = u.p, d = 1 - p, foe = G.P[d], A = G.attack = { u, t, far: false, mv: null }; say(`${nm(p)}の${name(u)}(攻撃力${atk(u)})が${name(t)}(防御力${def(t)})に攻撃宣言`, p); await G.fx({ t: 'declare', A }); await hk('declare', A, first); if (!units(p).includes(u) || !units(d).includes(t)) return;
       const redirect = (w, why) => { A.t = w; A.mv = null; A.far = rules.redirectFar; say(`${why}: 攻撃対象が${name(w)}に移った`, d); };
       const m = foe.mirror; if (m && m.until >= G.turn && units(d).includes(m.u) && m.u !== A.t && (rules.redirectFar || inShape(u, m.u))) { redirect(m.u, '身代わりの鏡'); await fire(d, 50, '', G.log.length - 1); }
       // カウンターフェイズ
       for (let used = 0; ;) {
         const f0 = forecast(A); if (f0.r !== 'miss' && f0.t !== A.t) { A.t = f0.t; A.mv = null; say(`攻撃対象が前にいる${name(A.t)}に移った`, p); await G.fx({ t: 'declare', A }); }
         const list = [];
-        if (rules.multiCounter || !used) for (const x of foe.hand) if (card(x).counter && !(card(x).kind === 'legend' && (nul(d) || cantPay(d, x)))) list.push({ k: 'card', x });
+        if (rules.multiCounter || !used) for (const x of foe.hand) if (card(x).counter && !card(x).late && !(card(x).kind === 'legend' && (nul(d) || cantPay(d, x)))) list.push({ k: 'card', x });
         for (const b of units(d)) {
           if (b.base.id !== 21 || b === A.t || !abil(b) || (!rules.redirectFar && !inShape(u, b))) continue;
           const eff = foe.balga && foe.balga.u === b && foe.balga.until >= G.turn && b.awk, col = b.awk ? b.c === A.t.c : own(d, behind(b)) === A.t;
@@ -1216,6 +1238,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         if (r.k === 'balga') { redirect(r.u, 'バルガの反応効果'); if (r.plus) add(r.u, { def: 2, by: 22 }, G.turn); await fire(d, top(r.u).id, '反応効果', G.log.length - 1); await G.fx({ t: 'declare', A }); continue; }
         used++; const x = r.x; take(foe.hand, x); G.limbo.push(x); say(`${nm(d)}は「${card(x).name}」で反撃`, d); await G.fx({ t: 'play', p: d, x }); await pay(d, x); const n = G.log.length;
         if (x.id === 52) { const ws = rules.finAll ? units(d) : [await pickUnit(d, 'findef', '防御力+3する味方', units(d))]; ws.forEach(w => add(w, { def: 3, start: G.turn + 1, by: 52 }, G.turn + 1)); say(`${ws.map(name).join('、')}の防御力+3`, d); }
+        else if (card(x).react) await hk('react', d, x, A);
         else { const w = await pickUnit(d, 'bailout', '1マス移動するキャラ', units().filter(v => steps(v).length)); if (w && await hop(d, w, 1, 'bailout')) A.mv = w; } // 最後に動いたキャラ(対象自身が動いて後ろに入った時だけ、前のキャラに移る)
         G.limbo.splice(G.limbo.indexOf(x), 1); finish(d, x); await fire(d, x.id, '反撃', n, true);
       }
@@ -1224,20 +1247,20 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       if (f.r === 'miss') { say((f.tn ? `正面の${name(f.by)}に攻撃を引きつけられて攻撃失敗` : f.by ? `${name(f.by)}に遮られて攻撃失敗` : '射程から外れて攻撃失敗') + '(回避成功)', p); await G.fx({ t: 'result', A, r: 'miss' }); return; }
       if (f.t !== A.t) { A.t = f.t; say(`攻撃対象が前にいる${name(f.t)}に移った`, p); await G.fx({ t: 'declare', A }); }
       t = A.t; const a = atk(u), b = def(t), ok = a >= b; A.a = a; A.b = b; say(`攻撃力${a} 対 防御力${b}: ${ok ? '攻撃成功' : '攻撃命中(防いだ)'}`, p); await G.fx({ t: 'result', A, r: ok ? 'ok' : 'hit' });
-      let gone = false; const onHit = !ok || rules.hitOnSuccess, weaponX = G.P[p].weapon, armorX = foe.armor, aid = (u.awk || u.base).id, can = abil(u), T = G.turn, alive = () => units(d).includes(t);
+      let gone = false; const onHit = !ok || rules.hitOnSuccess, weaponX = G.P[p].weapon, armorX = foe.armor, aid = (u.awk || u.base).id, can = abil(u) && !A.neg, T = G.turn, alive = () => units(d).includes(t);
       if (ok) {
         if (aid === 18 && can && t.leader) { say(`${name(t)}はゲームから除外された`, d); await G.fx({ t: 'ko', u: t }); leave(t); foe.exile.push(t.base); if (t.awk) foe.exile.push(t.awk); lose(d, 'リーダーが除外された'); }
         if (aid === 18 && can && !t.leader) {
           say(`${name(t)}はゲームから除外された`, d); await G.fx({ t: 'ko', u: t }); leave(t); foe.exile.push(t.base); if (t.awk) foe.exile.push(t.awk); if (foe.life.length) { foe.grave.push(foe.life.shift()); say(`${nm(d)}のライフの上1枚が墓地へ`, d); }
           say('ラズリックも除外された', p); await G.fx({ t: 'ko', u }); G.P[p].exile.push(u.base, u.awk); leave(u); gone = true; if (u.leader) lose(p, 'リーダーが除外された');
         } else {
-          const o = []; if (foe.life.length) o.push(['life', aid === 8 && can ? 'ライフ(上の1枚は墓地へ)' : 'ライフ(上の1枚を手札へ)']); if (foe.weapon && foe.armor) o.push(['equip', '装備破壊(武器と防具の両方)']); if (!t.leader) o.push(['ko', '戦闘不能(このキャラを墓地へ)']);
+          const o = []; if (foe.life.length) o.push(['life', aid === 8 && can ? 'ライフ(上の1枚は墓地へ)' : 'ライフ(上の1枚を手札へ)']); if (foe.weapon && foe.armor) o.push(['equip', '装備破壊(武器と防具の両方)']); if (!t.leader) o.push(['ko', '戦闘不能(このキャラを墓地へ)']); hk('damage', A, o);
           if (!o.length) await kill(t);
-          const s = o.length === 1 ? o[0][0] : await opt(d, 'damage', `${name(t)}への攻撃が成功しました。ダメージの受け方を選んでください`, o);
+          const s = !o.length ? null : o.length === 1 ? o[0][0] : await opt(d, 'damage', `${name(t)}への攻撃が成功しました。ダメージの受け方を選んでください`, o);
           if (s === 'life') { const x = foe.life.shift(); if (aid === 8 && can) { foe.grave.push(x); say(`${nm(d)}はライフで受けた。${BF.full(x.id)}は墓地へ(残り${foe.life.length})`, d); } else { foe.hand.push(x); say(`${nm(d)}はライフで受けた(残り${foe.life.length})`, d); } }
-          if (s === 'equip') { say(`${nm(d)}は装備破壊で受けた`, d); await G.fx({ t: 'break', p: d, slots: ['weapon', 'armor'] }); foe.grave.push(foe.weapon, foe.armor); foe.weapon = foe.armor = null; } if (s === 'ko') await kill(t);
+          if (s === 'equip') { say(`${nm(d)}は装備破壊で受けた`, d); await G.fx({ t: 'break', p: d, slots: ['weapon', 'armor'] }); await dropGear(d, ['weapon', 'armor']); } if (s === 'ko' && !(await hk('ko', A))) await kill(t);
         }
-        const n1 = G.log.length, succ = units(p).filter(w => abil(w) && w === u);
+        const n1 = G.log.length, succ = units(p).filter(w => can && w === u);
         for (const w of succ) {
           const id = (w.awk || w.base).id;
           if ((id === 5 || id === 6) && G.P[p].deck.length) { const k = await declare(p), x = G.P[p].deck.shift(); for (const z of [0, 1]) await reveal(z, `アモネルの効果: 「${KN[k]}」を宣言`, [x]); if (card(x).kind === k) { G.P[p].hand.push(x); say(`「${KN[k]}」を宣言。${BF.full(x.id)}を手札に加えた`, p); } else { G.P[p].deck.push(x); say(`「${KN[k]}」を宣言。${BF.full(x.id)}はデッキの下へ`, p); } }
@@ -1245,24 +1268,24 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           if (id === 20) await look(p, 3, () => true, 1, '手札に加えるカード(デッキの上3枚)', 1);
         }
         if (aid === 23 && can && alive()) { add(t, { k: 'noMove', by: 23 }, T + 1); say(`${name(t)}は通常移動不可`, p); }
-        if (aid === 24 && can) { const c = await pickCell(p, 'helpmove', 'シエンの効果: 空いているマスに移動できます', cellsOf(p).filter(v => free(...v)), u, true); if (c) await put(u, c); }
-        await fire(p, aid, '攻撃成功時の効果', n1);
+        if (aid === 24 && can) { const c = await pickCell(p, 'helpmove', 'シエンの効果: 空いているマスに移動できます', canShift(u) ? cellsOf(p).filter(v => free(...v)) : [], u, true); if (c) await put(u, c); }
+        await fire(p, aid, '攻撃成功時の効果', n1); if (!A.neg) await hk('success', A, alive, weaponX);
       }
       if (onHit) {
         const n2 = G.log.length;
         if (aid === 24 && can && alive()) { add(t, { k: 'noMove', by: 24 }, T + 1); say(`${name(t)}は通常移動不可`, p); }
         await fire(p, aid, '攻撃命中時の効果', n2); const n3 = G.log.length;
-        const W = weaponX && G.P[p].weapon === weaponX && !nul(p) && (units(p).includes(u) || gone) ? card(weaponX) : null;
+        const W = weaponX && !A.neg && G.P[p].weapon === weaponX && !nul(p) && !eqOff(p) && (units(p).includes(u) || gone) ? card(weaponX) : null;
         if (W && W.sp) {
-          if (W.id === 76) { const o = guarded(d, true) ? [] : ['weapon', 'armor'].filter(s => foe[s]).map(s => [s, BF.full(foe[s].id)]); if (!o.length && (foe.weapon || foe.armor)) say('相手の装備は効果で守られているため、破壊の斧のSP効果は使えない', p); if (o.length) { const s = await opt(p, 'axe', '破壊の斧のSP効果: 相手の装備を1枚墓地に送りますか(斧も墓地へ)', o.concat([['no', '使わない']])); if (s !== 'no') { await breakEquip(d, s, true); await G.fx({ t: 'break', p, slots: ['weapon'] }); G.P[p].weapon = null; G.P[p].grave.push(weaponX); say('破壊の斧は墓地へ', p); } } }
+          if (W.id === 76) { const o = guarded(d, true, 'weapon') ? [] : ['weapon', 'armor'].filter(s => foe[s]).map(s => [s, BF.full(foe[s].id)]); if (!o.length && (foe.weapon || foe.armor)) say('相手の装備は効果で守られているため、破壊の斧のSP効果は使えない', p); if (o.length) { const s = await opt(p, 'axe', '破壊の斧のSP効果: 相手の装備を1枚墓地に送りますか(斧も墓地へ)', o.concat([['no', '使わない']])); if (s !== 'no') { await breakEquip(d, s, true); await G.fx({ t: 'break', p, slots: ['weapon'] }); await dropGear(p, ['weapon']); say('破壊の斧は墓地へ', p); } } }
           else if (attrs(u).includes(W.el)) {
             say(`${W.name}のSP効果`, p); await G.fx({ t: 'sp', p, x: weaponX }); const peek = async w => { const z = G.P[w], cs = z.deck.splice(0, 2); if (!cs.length) return; await reveal(p, `${nm(w)}のデッキの上${cs.length}枚`, cs); const to = await opt(p, w === p ? 'topbot' : 'topbotopp', 'どこに戻しますか', [['top', 'デッキの上'], ['bot', 'デッキの下']]), s = await order(p, cs, to); if (to === 'top') z.deck.unshift(...s); else z.deck.push(...s); };
             if (W.el === '光' && alive()) { add(t, { k: 'noMove', by: W.id }, T + 1); say(`${name(t)}は通常移動不可`, p); } if (W.el === '土' && alive()) { add(t, { k: 'noAbil', by: W.id }, T + 1); say(`${name(t)}はアビリティ使用不可`, p); }
             if (W.el === '水') await peek(d); if (W.el === '風') await peek(p); if (W.el === '火') await look(p, 3, x => card(x).slot === 'armor', 1, '手札に加える防具カード(デッキの上3枚)'); if (W.el === '闇' && alive()) await hop(p, t, 1, 'pushmove', null, true);
           }
         }
-        if (W) await fire(p, W.id, 'SP効果', n3 + (W.id === 76 ? 0 : 1)); const n4 = G.log.length + 1;
-        const R = armorX && foe.armor === armorX && !nul(d) && alive() ? card(armorX) : null;
+        if (W && W.sp) await fire(p, W.id, 'SP効果', n3 + (W.id === 76 ? 0 : 1)); if (W && !W.sp) await hk('hit', A, alive, weaponX); const n4 = G.log.length + 1;
+        const R = armorX && foe.armor === armorX && !nul(d) && !eqOff(d) && alive() ? card(armorX) : null;
         if (R && R.sp && attrs(t).includes(R.el)) {
           say(`${R.name}のSP効果`, d); await G.fx({ t: 'sp', p: d, x: armorX });
           if (R.el === '光') await hop(d, t, 1, 'helpmove', null, true); if (R.el === '土') await look(d, 2, x => card(x).kind === 'item', 1, '礫岩の精霊盾のSP効果: デッキの上2枚です。アイテムカードを1枚手札に加えられます'); if (R.el === '火') await look(d, 3, x => card(x).slot === 'weapon', 1, '手札に加える武器カード(デッキの上3枚)');
@@ -1276,24 +1299,27 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
 
     // ---- ゲーム進行
     function setup(p, d, nmv) {
-      const q = G.P[p] = { i: p, name: nmv, src: d, hand: [], deck: [], grave: [], exile: [], life: [], units: [], weapon: null, armor: null, crystal: null, once: {}, eq: {}, nulFrom: 1, nulTo: 0, protAll: 0, protOpp: 0, noAttack: 0, beetle: 0 };
+      const q = G.P[p] = { i: p, name: nmv, src: d, hand: [], deck: [], grave: [], exile: [], life: [], units: [], weapon: null, armor: null, artifact: null, sets: [], ec: {}, crystal: null, once: {}, eq: {}, nulFrom: 1, nulTo: 0, protAll: 0, protOpp: 0, noAttack: 0, beetle: 0 };
       for (const [id, n] of d.cards) for (let i = 0; i < n; i++) q.deck.push(inst(id)); shuffle(q.deck);
       const sup = shuffle(d.base.filter(i => i !== d.leader).map(inst)); q.life = shuffle(sup.splice(0, 2).concat(q.deck.splice(0, 2))); q.hand = q.deck.splice(0, 7); q.setup = sup;
       q.units.push(newUnit(p, inst(d.leader), rowG(p, 1), 1, true));
       q.total = q.deck.length + q.life.length + q.hand.length + sup.length + 1;
     }
+    // フィールドのカードの起動効果(1ターンに1回)。at: 'weapon'などの枠か、設置カードのuid
+    const uses = p => { const r = []; hk('uses', p, (k, id, l, no, at, ai) => r.push({ k, id, l, at, ai, no: G.P[p].once['use' + k] === G.turn ? 'このターンは使用済みです' : no || null })); return r; };
     async function main(p) {
       const q = G.P[p];
       for (let n = 0; n < 400 && !q.end; n++) {
         const a = await ask(p, { t: 'main' }); if (a.a === 'end') return; let no = null;
-        if (a.a === 'move') { no = cantMove(a.u) || (steps(a.u, moveRange(a.u)).some(c => c[0] === a.to[0] && c[1] === a.to[1]) ? null : 'そのマスには移動できません'); if (!no) { q.moved = true; await put(a.u, a.to); } }
+        if (a.a === 'move') { no = cantMove(a.u) || (walk(a.u).some(c => c[0] === a.to[0] && c[1] === a.to[1]) ? null : 'そのマスには移動できません'); if (!no) { q.moved = true; await put(a.u, a.to); await hk('moved', a.u); } }
         else if (a.a === 'attack') { no = cantAttack(a.u) || (reach(a.u).includes(a.t) ? null : 'その相手は攻撃できません'); if (!no) { await attack(a.u, a.t); if (!rules.afterAttack) return; } }
         else if (a.a === 'play') { no = cantPlay(p, a.x); if (!no) await play(p, a.x); }
-        else if (a.a === 'equip') { no = cantEquip(p, a.x); if (!no) { const s = card(a.x).slot, old = q[s]; take(q.hand, a.x); if (old) q.hand.push(old); q[s] = a.x; q.eq[s] = G.turn; say(`${nm(p)}は${BF.full(a.x.id)}を装備`, p); await G.fx({ t: 'play', p, x: a.x }); } }
+        else if (a.a === 'equip') { no = cantEquip(p, a.x); if (!no) { const s = card(a.x).slot, old = q[s]; take(q.hand, a.x); if (old) q.hand.push(old); q[s] = a.x; setEc(p, s); q.eq[s] = G.turn; say(`${nm(p)}は${BF.full(a.x.id)}を装備`, p); await G.fx({ t: 'play', p, x: a.x }); G.by = a.x.id; await hk('equipped', p, a.x); } }
         else if (a.a === 'place') { no = cantPlace(p, a.x, a.to); if (!no) { take(q.hand, a.x); const u = newUnit(p, a.x, a.to[0], a.to[1]); q.units.push(u); q.placed = true; say(`${nm(p)}は${name(u)}を配置`, p); await G.fx({ t: 'play', p, x: a.x }); await enter(u); } }
         else if (a.a === 'switch') { no = cantSwitch(p, a.x, a.u); if (!no) { take(q.hand, a.x); const u = newUnit(p, a.x, a.u.g, a.u.c); say(`${nm(p)}は${name(a.u)}を${card(a.x).name}とスイッチ`, p); toHand(a.u); q.units.push(u); q.switched = true; await G.fx({ t: 'play', p, x: a.x }); await enter(u); } }
         else if (a.a === 'awaken') { no = cantAwaken(p, a.x); if (!no) { const u = q.units.find(v => v.base.id === a.x.id - 1); take(q.hand, a.x); u.awk = a.x; say(`${nm(p)}の${card(a.x).name}が覚醒`, p); await G.fx({ t: 'play', p, x: a.x }); await awakened(u); } }
         else if (a.a === 'ability') { const b = abilities(a.u).find(v => v.k === a.k); no = b ? b.no : 'その効果はありません'; if (!no) await useAbility(a.u, a.k); }
+        else if (a.a === 'use') { const b = uses(p).find(v => v.k === a.k); no = b ? b.no : 'その効果はありません'; if (!no) { q.once['use' + a.k] = G.turn; const n = G.log.length + 1; G.by = b.id; say(`${nm(p)}は「${C[b.id].name}」の効果を使用`, p); await hk('use', p, a.k); await fire(p, b.id, '起動効果', n); } }
         else no = '不明な操作です';
         if (no) { if (o.strict) throw new Error(no + ' ' + a.a); await G.fx({ t: 'ng', p, s: no }); }
       }
@@ -1305,13 +1331,13 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       say(`--- ターン${G.turn} ${nm(p)} ---`); await G.fx({ t: 'turn', p });
       const g33 = q.grave.filter(x => x.id === 33); if (graveFx(p).coin && await opt(p, 'coin', '墓地の冥府の銀貨3枚を除外して、墓地の3枚をデッキに戻しますか', [['yes', '使う'], ['no', '使わない']]) === 'yes') { g33.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); for (const x of await pick(p, { why: 'recycle', title: 'デッキに戻すカードを3枚', cards: q.grave.slice(), max: 3 })) q.deck.push(take(q.grave, x)); shuffle(q.deck); say(`${nm(p)}は墓地の冥府の銀貨の効果を使用`, p); await fire(p, 33, '墓地の効果', G.log.length, true); }
       const n32 = G.log.length, g32 = q.grave.filter(x => x.id === 32); if (graveFx(p).prank && await opt(p, 'prank', '墓地の精霊の悪戯3枚を除外して、墓地のアイテムカードを1枚手札に加えますか', [['yes', '使う'], ['no', '使わない']]) === 'yes') { g32.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); await graveToHand(p, await pick(p, { why: 'search', title: '手札に加えるアイテムカード', cards: q.grave.filter(x => card(x).kind === 'item') })); await fire(p, 32, '墓地の効果', n32, true); }
-      if (G.turn > 1) await draw(p);
+      await hk('turnStart', p); if (G.turn > 1 && !(await hk('drawPhase', p))) await draw(p, 1, true);
       await main(p); await closeTurn(p);
     }
     async function closeTurn(p) {
       const q = G.P[p];
       if (q.hand.length > 10) await discard(p, await pick(p, { why: 'discard', title: `手札が10枚になるように${q.hand.length - 10}枚捨ててください`, cards: q.hand.slice(), max: q.hand.length - 10 }), false);
-      const f = G.P[1 - p]; if (f.armor && f.armor.id === 91 && !nul(1 - p)) await breakEquip(1 - p, 'armor', false, true);
+      const f = G.P[1 - p]; if (f.armor && f.armor.id === 91 && !nul(1 - p)) await breakEquip(1 - p, 'armor', false, true); await hk('turnEnd', p);
       for (const z of G.P) if (z.team) z.team = z.team.filter(m => m.until > G.turn);
       for (const u of units()) u.mods = u.mods.filter(m => m.start || m.until > G.turn);
       G.blocked = G.blocked.filter(b => b.until > G.turn);
@@ -1328,13 +1354,15 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           const id = u.base.id, q = G.P[p];
           if (id === 11 && rowOf(u) === 2) { say('フェルロの初期配置効果: 相手の手札を見る', p); await reveal(p, `${nm(1 - p)}の手札`, G.P[1 - p].hand.slice()); }
           if (id === 17 && units().filter(w => w !== u && adjacent(w, u)).length >= 2) { say('ラズリックの初期配置効果', p); await draw(p); }
+          G.by = id; await hk('open', p, u);
           if (id === 19 && rowOf(u) === 0 && await opt(p, 'mulligan', 'ヴェルシアンの初期配置効果: 手札を全てデッキの下に戻して7枚引き直しますか', [['yes', '引き直す'], ['no', 'しない']]) === 'yes') { q.deck.push(...await order(p, q.hand.splice(0), 'bot', 'デッキの下に戻す順番を選んでください')); await draw(p, 7); }
         }
         return await rounds(G.first);
       } catch (e) { if (!(e instanceof GameOver)) throw e; }
       await G.fx({ t: 'over' }); return G;
     };
-    Object.assign(G, { parts, marks, effects, card, units, at, half, rowOf, rowG, fwd, free, cellsOf, steps, moveRange, atk, def, attrs, top, name, nul, abil, has, isBlocked, reach, inShape, forecast, between, adjacent, stuck, cantAttack, cantMove, cantPlay, cantPlace, placeCells, cantSwitch, cantAwaken, cantEquip, abilities, graveFx, random: rnd });
+    Object.assign(G, { parts, marks, effects, card, units, at, half, rowOf, rowG, fwd, free, cellsOf, steps, moveRange, atk, def, attrs, top, name, nul, abil, has, isBlocked, reach, inShape, forecast, between, adjacent, stuck, cantAttack, cantMove, cantPlay, cantPlace, placeCells, cantSwitch, cantAwaken, cantEquip, abilities, graveFx, random: rnd, typ, shp, walk, uses, setAt, canShift, ec, SLOTS, SLN });
+    if (BF.ext) X = BF.ext({ hasSet, SET1, G, C, card, rules, say, roll, shuffle, ask, nm, dice, fwd, half, rowOf, units, at, isBlocked, nul, free, cellsOf, steps, line, adjacent, top, has, abil, typ, attrs, eqOn, eqOff, atk, def, name, reach, draw, take, discard, pick, order, opt, pickUnit, pickCell, look, graveToHand, toGrave, stripAwk, leave, kill, toHand, guarded, breakEquip, dropGear, setEc, ec, add, hop, put, blockCell, reveal, declare, cantPay, payAny, fire, enter, own, behind, front, newUnit, canShift, inst, SLOTS, SLN });
     return G;
   }
   Object.assign(BF, { RULES, create, checkDeck });
@@ -1354,10 +1382,10 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         const f = G.forecast({ u, t }); if (f.r === 'miss') return { ok: false, t, miss: true };
         let T = f.t; const d = 1 - u.p, F = G.P[d], a = G.atk(u), far = G.rules.redirectFar, m = F.mirror;
         if (m && m.until >= G.turn && G.units(d).includes(m.u) && m.u !== T && (far || G.inShape(u, m.u))) T = m.u;
-        for (const b of G.units(d)) { if (b.base.id !== 21 || b === T || !G.abil(b) || (!far && !G.inShape(u, b))) continue; const col = b.awk ? b.c === T.c : G.at(b.g - G.fwd(d), b.c) === T, all = F.balga && F.balga.u === b && F.balga.until >= G.turn && b.awk; if ((col || all) && G.def(b) + (col && b.awk ? 2 : 0) > a) return { ok: false, t: b, cover: true }; }
-        return { ok: a >= G.def(T), t: T };
+        for (const b of G.units(d)) { if (b.base.id !== 21 || b === T || !G.abil(b) || (!far && !G.inShape(u, b))) continue; const col = b.awk ? b.c === T.c : G.at(b.g - G.fwd(d), b.c) === T, all = F.balga && F.balga.u === b && F.balga.until >= G.turn && b.awk; if ((col || all) && G.def(b, u) + (col && b.awk ? 2 : 0) > a) return { ok: false, t: b, cover: true }; }
+        return { ok: a >= G.def(T, u), t: T };
       };
-      const av = (u, t0) => { const L = land(u, t0), t = L.t; if (L.miss) return 0; const d = L.ok ? Math.max(0, G.atk(u) - G.def(t)) : Math.min(-1, G.atk(u) - G.def(t) - (L.cover ? 2 : 0)); return d >= 0 ? (lethal(t) ? 400 : 40 + (t.leader ? 4 : t.awk ? 6 : 0) + Math.min(d, 4)) : 2 + Math.max(0, 10 + d) * .7; };
+      const av = (u, t0) => { const L = land(u, t0), t = L.t; if (L.miss) return 0; const d = L.ok ? Math.max(0, G.atk(u) - G.def(t, u)) : Math.min(-1, G.atk(u) - G.def(t, u) - (L.cover ? 2 : 0)); return d >= 0 ? (lethal(t) ? 400 : 40 + (t.leader ? 4 : t.awk ? 6 : 0) + Math.min(d, 4)) : 2 + Math.max(0, 10 + d) * .7; };
       const top2 = (us, ok) => { let b = 0; for (const u of us) if (ok(u)) for (const t of G.reach(u)) b = Math.max(b, av(u, t)); return b; };
       const foeCan = w => foe.noAttack < T + 1 && !w.mods.some(m => m.k === 'noAtk' && m.until > T) && !(foe.beetle > T && G.atk(w) >= 13) && !(w.base.id === 7 && foe.life.length > (w.awk ? 3 : 2));
       const val = () => {
@@ -1391,6 +1419,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         const us = G.units(p), es = G.units(1 - p), low = thin < 9;
         const own = n => maxOf(us, u => bestMove(u, G.steps(u, n)).v), push = cells => maxOf(es, u => bestMove(u, cells(u)).v);
         const now = me.attacked ? 0 : top2(us, u => !G.cantAttack(u)), th = top2(es, foeCan);
+        const sc = card(x).ai; if (sc !== undefined) return typeof sc === 'function' ? sc(p, G, { low, now, th, us, es, simAll, sim, own, push }) : sc;
         switch (x.id) {
           case 28: case 104: case 31: return low ? -1 : 30; case 29: return low ? -1 : 32; case 30: return low ? -1 : 24; case 32: return low || me.hand.length < 2 ? -1 : 22;
           case 34: case 35: case 36: return low ? -1 : 28; case 37: return 12; case 38: return low ? 20 : -1; case 39: return -1; case 33: return -1; case 41: return -1; case 46: return -1;
@@ -1405,7 +1434,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           case 49: return maxOf(es, u => simMod(u, { k: 'noAtk', until: T + 1 })) - 3; case 50: return now < 40 && th >= 40 ? buff(us, { def: 2 }) : -1;
           case 51: return buff(us, { atk: 2 }) - 4; case 53: return me.hand.some(y => card(y).cost === 'any') ? 14 : 3; case 54: return -1; case 55: return buff(us, { atk: 5, def: 5 }) - 4;
           case 56: return sim(() => { foe.beetle = T + 1; }, () => { foe.beetle = 0; }) - 3;
-          case 59: return buff(us, { def: 30 }) - 5; case 60: { let b = -1; for (const s of ['weapon', 'armor']) if (foe[s]) { const o = foe[s]; b = Math.max(b, sim(() => { foe[s] = null; }, () => { foe[s] = o; }) + 7); } return b; }
+          case 59: return buff(us, { def: 30 }) - 5; case 60: { let b = -1; for (const s of G.SLOTS) if (foe[s]) { const o = foe[s]; b = Math.max(b, sim(() => { foe[s] = null; }, () => { foe[s] = o; }) + 7); } return b; }
           case 61: return me.hand.some(y => card(y).kind === 'base') ? (me.units.length < 3 ? -1 : 2) : 14; case 62: return me.hand.some(y => card(y).kind === 'awk' && me.units.some(u => u.base.id === y.id - 1 && !u.awk)) ? -1 : me.units.some(u => !u.awk) ? 18 : -1;
           case 64: return 26; case 65: return 10; case 66: return me.hand.length < 4 ? 15 : -1; case 67: return me.hand.length < 2 ? 5 : -1; case 68: return now < 40 ? th * .2 : -1; case 70: return low ? -1 : 20; case 71: return 11; case 72: return 34; case 73: return me.hand.length < 3 ? 8 : -1;
         } return -1;
@@ -1419,13 +1448,13 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           else if (k.kind === 'base') {
             if (!G.cantPlace(p, x)) for (const to of G.placeCells(p, x)) { const u = { uid: -1, p, base: x, awk: null, g: to[0], c: to[1], leader: false, since: T, mods: [], used: {} }; push(sim(() => me.units.push(u), () => me.units.pop()) + (me.hand.some(y => y.id === x.id + 1) ? 3 : 0), { a: 'place', x, to }); }
             if (!G.cantSwitch(p, x)) for (const u of me.units) if (!u.leader && !u.awk && me.hand.some(y => y.id === x.id + 1) && !me.hand.some(y => y.id === u.base.id + 1)) push(3, { a: 'switch', x, u });
-          } else if (k.kind === 'equip' && !G.cantEquip(p, x)) { const s = k.slot, o = me[s]; const pow = y => (y ? (card(y).atk + card(y).def + (card(y).sp ? 1.5 : 0) + (card(y).el ? me.units.filter(u => G.attrs(u).includes(card(y).el)).length * card(y).bonus * .6 : 0)) : 0); push(sim(() => { me[s] = x; }, () => { me[s] = o; }) + (pow(x) - pow(o)) * 1.2 - (o ? 2 : 0), { a: 'equip', x }); }
+          } else if (k.kind === 'equip' && !G.cantEquip(p, x)) { const s = k.slot, o = me[s]; const pow = y => (y ? ((card(y).pow || 0) + card(y).atk + card(y).def + (card(y).sp ? 1.5 : 0) + (card(y).el ? me.units.filter(u => G.attrs(u).includes(card(y).el)).length * card(y).bonus * .6 : 0)) : 0); push(sim(() => { me[s] = x; }, () => { me[s] = o; }) + (pow(x) - pow(o)) * 1.2 - (o ? 2 : 0), { a: 'equip', x }); }
           else if (!G.cantPlay(p, x)) { const s = itemScore(x); if (s > 0) push(s - cost(x), { a: 'play', x }); }
         }
         for (const u of me.units) {
-          if (!G.cantMove(u)) for (const to of G.steps(u, G.moveRange(u))) push(simMove(u, to) - 1.5, { a: 'move', u, to });
+          if (!G.cantMove(u)) for (const to of G.walk(u)) push(simMove(u, to) - 1.5, { a: 'move', u, to });
           for (const b of G.abilities(u)) {
-            if (b.no) continue; let s = -1; const f = G.at(u.g + G.fwd(p), u.c);
+            if (b.no) continue; let s = G.abilAi ? G.abilAi(u, b.k, me, lose1) : -1; if (s === undefined) s = -1; const f = G.at(u.g + G.fwd(p), u.c);
             if (b.k === 'cap') s = buff(me.units, { atk: 2 }) - Math.max(0, lose1()) - 1; if (b.k === 'capS') s = 22; if (b.k === 'astB') s = (G.rules.astaAll ? simAll(me.units, { atk: 2 }) : buff(me.units, { atk: 2 })) - 1; if (b.k === 'astR') s = 9;
             if (b.k === 'owl') s = sim(() => { u.mods.push({ atk: 5 }); if (!u.awk) f.mods.push({ def: -3 }); }, () => { u.mods.pop(); if (!u.awk) f.mods.pop(); });
             if (b.k === 'owlM' || b.k === 'balM') { const to = [u.g + G.fwd(p) * (b.k === 'owlM' ? 1 : -1), u.c]; s = maxOf(me.units.filter(v => v !== u && G.adjacent(v, u)), v => simMove(v, to)) - 2; }
@@ -1434,6 +1463,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
             push(s, { a: 'ability', u, k: b.k });
           }
         }
+        for (const b of G.uses(p)) if (!b.no) push(b.ai === undefined ? 3 : b.ai, { a: 'use', k: b.k });
         c.sort((a, b) => b[0] - a[0]);
         // 防がれる攻撃は、命中時の効果に意味がある時だけ行う
         const gain = (u, t) => {
@@ -1459,18 +1489,18 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           case 'pushmove': { const u = best(us, v => Math.max(mv(v), -90)); return u; }
           case 'buffatk': return best(us, u => simMod(u, { atk: 3 }) + G.atk(u) * .01); case 'buffdef': case 'findef': case 'mirror': return best(us, u => simMod(u, { def: 3 }) + G.def(u) * .01 + (u.leader ? .1 : 0));
           case 'lock': return best(us, u => simMod(u, { k: 'noAtk', until: T + 1 }) + G.atk(u) * .01); case 'strip': return best(us, u => G.atk(u) + G.def(u)); case 'attr': return us.includes(plan.u) ? plan.u : us[0];
-          case 'bailout': { const b = bail(); return b && us.includes(b.u) ? b.u : us[0]; } case 'target': return best(us, t => av(plan.ua, t)); case 'retreat': return best(us, u => -G.atk(u));
+          case 'bailout': { const b = bail(); return b && us.includes(b.u) ? b.u : r.opt ? null : us[0]; } case 'target': return best(us, t => av(plan.ua, t)); case 'retreat': return best(us, u => -G.atk(u));
         } return us[0];
       }
       if (r.t === 'cell') {
         const cs = r.cells; if (r.why === 'bailout') { const b = bail(); return b && b.u === r.unit ? b.to : cs[0]; }
         if (r.why === 'setup') { const a = card(r.card).at, row = { 近: 0, 遠: 1, 魔: 2 }[a]; const R = c => p === 0 ? c[0] - 3 : 2 - c[0]; return best(cs, c => -Math.abs(R(c) - row) * 5 + (a === '近' && c[1] === 1 ? 1 : 0) + (a !== '近' && c[1] !== 1 ? .5 : 0) + Math.random() * .4 - (r.put.some(([, d]) => d[1] === c[1]) ? 1 : 0)); }
         if (r.why === 'block') return best(cs, c => sim(() => G.blocked.push({ g: c[0], c: c[1], until: 99 }), () => G.blocked.pop()) + (G.half(1 - p, c[0]) ? .1 : 0)); if (r.why === 'crystal') return best(cs, c => (p === 0 ? c[0] : 5 - c[0]) + (c[1] !== 1 ? .5 : 0));
-        const b = best(cs, c => simMove(r.unit, c) + (r.why === 'shift' ? -Math.abs((p === 0 ? c[0] - 3 : 2 - c[0]) - { 近: 0, 遠: 1, 魔: 2 }[G.top(r.unit).at]) * 4 : 0)); return r.opt && simMove(r.unit, b) <= 0 ? null : b;
+        if (!r.unit) return cs[0]; const b = best(cs, c => simMove(r.unit, c) + (r.why === 'shift' ? -Math.abs((p === 0 ? c[0] - 3 : 2 - c[0]) - { 近: 0, 遠: 1, 魔: 2 }[G.top(r.unit).at]) * 4 : 0)); return r.opt && simMove(r.unit, b) <= 0 ? null : b;
       }
       if (r.t === 'counter') {
         const A = r.A, a = G.atk(A.u), b = G.def(A.t); if (a < b || G.forecast(A).r !== 'ok') return null; const danger = lethal(A.t) || me.life.length <= 1 || A.t.awk;
-        const bal = r.list.find(o => o.k === 'balga' && G.def(o.u) + (o.plus ? 2 : 0) > a); if (bal) return bal; const fins = r.list.filter(o => o.k === 'card' && o.x.id === 52); if (fins.length && a < b + 3 * (G.rules.multiCounter ? fins.length : 1)) return fins[0];
+        const bal = r.list.find(o => o.k === 'balga' && G.def(o.u) + (o.plus ? 2 : 0) > a); if (bal) return bal; const ex = r.list.find(o => o.k === 'card' && card(o.x).cnt && card(o.x).cnt(A, G, me)); if (ex) return ex; const fins = r.list.filter(o => o.k === 'card' && o.x.id === 52); if (fins.length && a < b + 3 * (G.rules.multiCounter ? fins.length : 1)) return fins[0];
         const ph = r.list.find(o => o.k === 'card' && o.x.id === 69); if (ph && bail() && (danger || me.hand.length > 4)) return ph; if (lethal(A.t)) { const z = r.list.find(o => o.k === 'balga' && !o.u.leader); if (z) return z; } return null;
       }
       if (r.t === 'opt') {
@@ -1494,7 +1524,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
   function guess(G, p, rnd) {
     const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const P = G.P.map(q => {
-      const n = { ...q, hand: q.hand.slice(), deck: q.deck.slice(), life: q.life.slice(), grave: q.grave.slice(), exile: q.exile.slice(), once: { ...q.once }, eq: { ...q.eq }, crystal: q.crystal && { ...q.crystal }, units: q.units.map(u => ({ ...u, mods: u.mods.slice(), used: { ...u.used } })) };
+      const n = { ...q, hand: q.hand.slice(), deck: q.deck.slice(), life: q.life.slice(), grave: q.grave.slice(), exile: q.exile.slice(), once: { ...q.once }, eq: { ...q.eq }, crystal: q.crystal && { ...q.crystal }, sets: (q.sets || []).map(z => ({ ...z })), units: q.units.map(u => ({ ...u, mods: u.mods.slice(), used: { ...u.used } })) };
       for (const k of ['mirror', 'balga']) if (q[k]) n[k] = { ...q[k], u: n.units.find(u => u.uid === q[k].u.uid) || {} };
       if (q.i === p) { const a = mix(n.deck.concat(n.life)); n.life = a.splice(0, q.life.length); n.deck = a; } else { const a = mix(n.deck.concat(n.life, n.hand)); n.life = a.splice(0, q.life.length); n.hand = a.splice(0, q.hand.length); n.deck = a; }
       return n;
@@ -1771,7 +1801,15 @@ window.BF = window.BF || {}; BF.DECKS = [
   // ---------- 機能ごとの公開範囲。config/flags に {機能の名前: 'admin' か 'all'} を置く。読むだけならログインも Firebase の読み込みもいらない。書けるのは管理者だけ(Firestore のルールで守る)
   const flags = async () => { if (!on) return null; const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/config/flags?key=${CFG.apiKey}`, { cache: 'no-store' }); if (!r.ok) return null; const f = (await r.json()).fields || {}, o = {}; for (const k in f) if (['admin', 'all'].includes(f[k].stringValue)) o[k] = f[k].stringValue; return o; };
   const setFlag = async (k, v) => { await boot(); await F.setDoc(F.doc(db, 'config', 'flags'), { [k]: v }, { merge: true }); };
-  window.BF.cloud = { adm: () => adm, flags, setFlag, on, boot, hooks, push, google, mail, signup, reset, out, why, room, user: () => user };
+  // ---------- 第2弾(仮)のデータ。set2/meta に版と個数、set2/p0… に中身を分けて置く。読み書きできるのは管理者だけ
+  const S2 = k => F.doc(db, 'set2', k), CUT = 900000;
+  const getSet2 = async have => { await boot(); const m = await F.getDoc(S2('meta')); if (!m.exists() || m.data().v === have) return null; const { n, v } = m.data(), p = await Promise.all(Array.from({ length: n }, (_, i) => F.getDoc(S2(v + '-' + i)))); return JSON.parse(p.map(x => x.data().t).join('')); };
+  const putSet2 = async (d, tell) => {
+    await boot(); const t = JSON.stringify(d).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')), n = Math.ceil(t.length / CUT), old = await F.getDoc(S2('meta')).then(m => m.exists() ? m.data() : null);
+    for (let i = 0; i < n; i++) { await F.setDoc(S2(d.v + '-' + i), { t: t.slice(i * CUT, (i + 1) * CUT) }); tell(Math.round((i + 1) / n * 100)); }
+    await F.setDoc(S2('meta'), { v: d.v, n, at: F.serverTimestamp() }); if (old && old.v !== d.v) for (let i = 0; i < old.n; i++) await F.deleteDoc(S2(old.v + '-' + i)).catch(() => {});
+  };
+  window.BF.cloud = { getSet2, putSet2, adm: () => adm, flags, setFlag, on, boot, hooks, push, google, mail, signup, reset, out, why, room, user: () => user };
 })();
 </script><script>// 画面。ルール処理(engine.js)からの要求をPromiseで受けて、操作の結果を返す。
 (function () {
@@ -1804,12 +1842,27 @@ window.BF = window.BF || {}; BF.DECKS = [
   // ---------- アカウント。ログインすると、デッキ・設定・対戦の記録をサーバーに保存し、ほかの端末と同じデータで遊べる(js/cloud.js)
   const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? esc(load('nick', '') || 'アカウント') : 'ログイン'}</button>` : '';
   // ---------- 管理者用と一般用。管理者かどうかは Firestore の admins/{uid} で決まる。新しい機能は FEATS に足し、feat('名前') で出し分ける(def: サーバーに設定がない時の公開範囲、ready:false: まだ中身がない)
-  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', ready: false } }; let flg = load('flags', {});
+  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true } }; let flg = load('flags', {});
   const isAdm = () => !!(CL.on && CL.adm && CL.adm()), admOn = () => isAdm() && !load('asu', false), stage = k => flg[k] || FEATS[k].def, feat = k => FEATS[k].ready !== false && (admOn() || stage(k) === 'all');
+  // 第2弾(仮)のデータ。公開用のファイルには入れず、管理者がログインした時だけサーバー(set2/)から受け取って、この端末に取っておく
+  const isS2 = id => id > 200, s2on = () => feat('set2') && !!BF.INIT2, vis = d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (!isS2(id) || s2on())), hasS2 = d => d.base.concat(d.cards.map(c => c[0])).some(isS2), fit = d => vis(d) && !BF.checkDeck(d).length, fitNet = d => fit(d) && !hasS2(d);
+  const idb = (mode, f) => new Promise((ok, no) => { const q = indexedDB.open('bf-set2', 1); q.onupgradeneeded = () => q.result.createObjectStore('d'); q.onerror = () => no(q.error); q.onsuccess = () => { const t = q.result.transaction('d', mode), r = f(t.objectStore('d')); t.oncomplete = () => { q.result.close(); ok(r.result); }; t.onerror = () => no(t.error); }; });
+  let s2v = null; const s2ver = m => VER + (m && m.decks && m.decks.some(hasS2) ? '+' + s2v : ''), s2miss = m => !!(m && m.decks && m.decks.some(d => d.base.concat(d.cards.map(c => c[0])).some(id => !C[id])));
+  function s2install(d) { // d: {v: 版, js: カードとルールの処理, img: {番号: 画像}, decks: 試すためのデッキ}
+    if (s2v === d.v) return true; if (G && s2v) return false; (new Function('BF', d.js))(BF); BF.IMG = BF.IMG || {}; Object.assign(BF.IMG, d.img); s2v = d.v;
+    for (const k of d.decks || []) { const i = BF.DECKS.findIndex(x => x.id === k.id); if (i < 0) BF.DECKS.push(k); else BF.DECKS[i] = k; } fixDecks(); save('decks', decks, true); const o = load('opt', {}); for (const k of ['my', 'cpu']) if (decks.some(x => x.id === o[k])) opt[k] = o[k]; return true;
+  }
+  const s2drop = () => { if (load('s2', null)) { save('s2', null); idb('readwrite', t => t.clear()).catch(() => {}); } };
+  async function s2sync() { // サーバーの版が新しければ受け取る
+    if (!isAdm()) return; const d = await CL.getSet2(s2v); if (!d) return; await idb('readwrite', t => t.put(d, 'pack')).then(() => save('s2', d.v)).catch(e => console.warn(e)); const n = s2install(d); if ($('.prep') && !layer.firstChild) home(); if (n) toast('第2弾のカードを読み込みました'); else toast('第2弾のカードの新しい版は、アプリを開き直すと使えます');
+  }
+  const admSync = () => { admBadge(); if (isAdm()) s2sync().catch(e => console.warn(e)); if ($('.prep') && !layer.firstChild) home(); };
   const admBadge = () => { let e = $('#admb'); if (!admOn()) { if (e) e.remove(); return; } if (!e) document.body.insertAdjacentHTML('beforeend', '<div id="admb">管理者モード</div>'); };
   function admMenu(note) {
-    const v = admOn(); dlg('管理者メニュー', `<div class="admw"><h3>画面の見え方</h3><div class="mts"><button data-av="0" class="${v ? 'on' : ''}">管理者モード</button><button data-av="1" class="${v ? '' : 'on'}">一般の画面で見る</button></div><p>管理者モードで始めたCPUとの対戦は、対戦の記録に入りません(リプレイは残ります)。</p><h3>機能の公開範囲</h3>${Object.keys(FEATS).map(k => { const f = FEATS[k], no = f.ready === false; return `<div class="admf"><b>${f.n}${no ? '<small>準備中</small>' : ''}</b><div class="mts">${[['admin', '管理者だけ'], ['all', '全員']].map(([s, l]) => `<button data-fk="${k}" data-fs="${s}" class="${stage(k) === s ? 'on' : ''}" ${no ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`; }).join('')}<p id="adms" class="acm ok" role="status">${esc(note || '')}</p></div>`, '<button id="admx">閉じる</button>');
-    $('#admx').onclick = closeDlg;
+    const v = admOn(); dlg('管理者メニュー', `<div class="admw"><h3>画面の見え方</h3><div class="mts"><button data-av="0" class="${v ? 'on' : ''}">管理者モード</button><button data-av="1" class="${v ? '' : 'on'}">一般の画面で見る</button></div><p>管理者モードで始めたCPUとの対戦は、対戦の記録に入りません(リプレイは残ります)。</p><h3>機能の公開範囲</h3>${Object.keys(FEATS).map(k => { const f = FEATS[k], no = f.ready === false; return `<div class="admf"><b>${f.n}${no ? '<small>準備中</small>' : ''}</b><div class="mts">${[['admin', '管理者だけ'], ['all', '全員']].map(([s, l]) => `<button data-fk="${k}" data-fs="${s}" class="${stage(k) === s ? 'on' : ''}" ${no || (f.lock && s === 'all') ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`; }).join('')}<h3>第2弾のカードのデータ</h3><p>${BF.INIT2 ? `読み込み済みです(${Object.values(C).filter(c => isS2(c.id)).length}枚、版 ${esc(s2v)})。` : 'まだ読み込んでいません。'}データを入れ替える時は、「第2弾データ.json」を選んでください。ほかの管理者にも、次に開いた時に同じデータが届きます。</p><button id="s2up">データファイルを選ぶ</button><input type="file" id="s2f" accept=".json,application/json" hidden><p id="adms" class="acm ok" role="status">${esc(note || '')}</p></div>`, '<button id="admx">閉じる</button>');
+    $('#admx').onclick = closeDlg; $('#s2up').onclick = () => $('#s2f').click();
+    $('#s2f').onchange = async e => { const fl = e.target.files[0], m = (t, bad) => { const p = $('#adms'); if (p) { p.textContent = t; p.className = bad ? 'acm' : 'acm ok'; } }; if (!fl) return; let d; try { d = JSON.parse(await fl.text()); if (!d.v || !d.js || !d.img) throw 0; } catch (er) { return m('第2弾のデータファイルではありません。', true); }
+      $('#s2up').disabled = true; try { await CL.putSet2(d, n => m(`サーバーに保存しています… ${n}%`)); await s2sync(); admMenu('第2弾のデータを保存しました。'); } catch (er) { console.warn(er); $('#s2up') && ($('#s2up').disabled = false); m('保存できませんでした。インターネットとFirebaseのルールを確かめてください。', true); } };
     layer.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { save('asu', b.dataset.av === '1'); admBadge(); if (G && $('.battle')) render(); admMenu(); });
     layer.querySelectorAll('[data-fk]').forEach(b => b.onclick = async () => {
       const k = b.dataset.fk, s = b.dataset.fs, w = s === 'all' ? '全員' : '管理者だけ'; if (stage(k) === s) return;
@@ -1833,7 +1886,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     const k = await choose('どちらのデータを使いますか', [['acc', 'アカウントのデータを使う'], ['here', 'この端末のデータを使う']], `アカウントには、デッキ${d.decks.length}個と対戦の記録${(d.recs || []).length}件が保存されています。「この端末のデータを使う」を選ぶと、アカウントのデッキと設定はこの端末の内容で上書きされます(対戦の記録は合わせます)。`);
     save('cloud', u.uid, true); if (k === 'here') { const r = d.recs; await CL.push({ decks, opt, nick: load('nick', '') }, true); applyCloud({ recs: r || [] }); } else applyCloud(d);
   }
-  if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.adm = admBadge; CL.flags().then(f => { if (f) { flg = f; save('flags', f); } }).catch(() => {}); CL.hooks.change = u => { acctLabel(); admBadge(); if (!u) save('cloud', null, true); if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
+  if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.adm = admSync; CL.flags().then(f => { if (f) { flg = f; save('flags', f); } }).catch(() => {}); CL.hooks.change = u => { acctLabel(); admBadge(); if (!u) { save('cloud', null, true); s2drop(); } if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
   // オンライン対戦で使うデータ(通信の仕組み・カード画像・プレイマット・BGM)を先に読み込んでおく。初めての端末での引っかかりを減らすため
   let warmed = [], warming = false;
   // 画像を8枚ずつ読み込んで、表示できる形にしておく
@@ -1926,9 +1979,10 @@ window.BF = window.BF || {}; BF.DECKS = [
   }
   // ---------- リプレイ。乱数の種と選択の記録から、終わった対戦を最初から自動で再生する
   function playRep(R) {
+    if (s2miss(R.match)) return toast('第2弾のカードを使った対戦です。管理者としてログインすると再生できます');
     const f0 = RP ? RP.f0 : opt.fast; if (NET) { if (G && G.winner !== null) CL.room.set(NET.code, { ['bye' + ME]: true }).catch(() => {}); NET.stop(); NET = null; } tmHide(); clearTimeout(tmr); tutOff();
     RP = { R, f0, pause: false, n: 0, N: R.hist.length }; ME = R.seat || 0; OP = 1 - ME; match = JSON.parse(JSON.stringify(R.match)); delete match.net; match.undoMax = 0; match.tut = false; undo = { turn: 0, n: 0 }; tk = Date.now();
-    if (R.ver && R.ver !== VER) toast('前の版のアプリで遊んだ対戦なので、途中から正しく再生できないことがあります');
+    if (R.ver && R.ver !== s2ver(R.match)) toast('前の版のアプリで遊んだ対戦なので、途中から正しく再生できないことがあります');
     boot(R.hist, false); rpBar(); music();
   }
   function rpBar() {
@@ -2083,7 +2137,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   }
   function netReady(rm, seat, code, msg, setStop) {
     const box = layer.querySelector('.onl'); if (!box) return; const nm = [rm.hostName || 'Unknown', rm.guestName || 'Unknown'], foe = nm[1 - seat]; let fin = false, un = null, mine = null, sent = false, chk = false;
-    const ok = decks.filter(x => !BF.checkDeck(x).length); let pick = ok.find(x => x.id === opt.my) || ok[0] || null;
+    const ok = decks.filter(fitNet); let pick = ok.find(x => x.id === opt.my) || ok[0] || null;
     box.innerHTML = `<p class="nrh">準備完了</p><p>対戦相手が見つかりました。使うデッキを選んで「対戦を開始する」を押してください。2人とも押すと始まります。相手のデッキは、始まるまで見えません。</p><p class="nrt">${ruleTxt(rm)}</p><div class="nrw"><div class="nrp"><small>あなた</small><b>${esc(nm[seat])}</b><span id="nr${seat}" class="nrs">まだ</span></div><div class="nrp"><small>相手</small><b>${esc(foe)}</b><span id="nr${1 - seat}" class="nrs">まだ</span></div></div>${ok.length ? `<p class="ndt">あなたのデッキ(押して選ぶ)</p><div class="pgrid ndg">${ok.map((x, i) => `<button class="pdk ${x === pick ? 'pme' : ''}" data-nd="${i}"><span class="pim">${x.leader || x.base[0] ? img(x.leader || x.base[0]) : `<img src="${src('back')}" alt="">`}${x === pick ? '<i>使う</i>' : ''}</span><span class="pnm">${esc(x.name)}</span></button>`).join('')}</div>` : '<p class="acm">使えるデッキがありません。いったん閉じて、デッキを作るか直してください。</p>'}<button id="ong" class="pri onb" ${pick ? '' : 'disabled'}>対戦を開始する</button><p id="acm" class="acm" role="status"></p>`;
     netWarm(code, [pick]); leaveBtn(() => fin); const dg = layer.querySelector('.dlg'); if (dg) dg.classList.add('nrdl'); const ft = dg && dg.querySelector('.foot'), gb = $('#ong'); if (ft && gb) { ft.classList.add('nrft'); ft.append(gb); } // 開始ボタンは窓の下に固定する(中身をスクロールしても隠れない)
     const dks = [...box.querySelectorAll('[data-nd]')], lockD = v => dks.forEach(b => b.disabled = v);
@@ -2106,7 +2160,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   async function online() {
     if (!CL.on) return toast('このページでは対人戦を使えません。公開版のページを開いてください');
     if (!CL.user()) { try { await CL.boot(); } catch (e) { } if (!CL.user()) { toast('対人戦にはログインが必要です'); return account(); } }
-    const okd = decks.some(x => !BF.checkDeck(x).length);
+    const okd = decks.some(fitNet);
     const nick = load('nick', '');
     dlg('オンライン対戦', `<div id="acw" class="acw onl"><p>友達と合言葉で対戦します。使うデッキは、部屋に入った後に選びます。${okd ? '' : '<br>使えるデッキがないので、観戦だけできます。'}</p><label>あなたの名前(相手に見えます)<input id="onn" maxlength="12" value="${esc(nick)}" placeholder="Unknown"></label><div class="nrr"><span>時間制限</span><div class="seg" id="ontl">${[[60, '60秒'], [120, '120秒'], [0, '無制限']].map(([v, l]) => `<button data-v="${v}" class="${nRule().tl === v ? 'on' : ''}">${l}</button>`).join('')}</div></div><div class="nrr"><span>時間延長</span><div class="seg" id="onxm">${[[2, '2回まで'], [5, '5回まで'], [-1, '無制限']].map(([v, l]) => `<button data-v="${v}" class="${nRule().xm === v ? 'on' : ''}">${l}</button>`).join('')}</div></div><p class="nrn">時間の設定は、部屋を作る人の設定が使われます。</p><button id="onm" class="pri onb">部屋を作る</button><div class="acor"><span>または、相手の合言葉で入る</span></div><label>合言葉(6文字)<input id="onc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="onj" class="onb">部屋に入る</button><button id="onw" class="onb">観戦する</button><p id="acm" class="acm" role="status"></p></div>`, '<button id="onx">閉じる</button>');
     layer.querySelector('.dlg').classList.add('acd'); let stop = null, made = null; const msg = (s, ok) => { const e = $('#acm'); if (e) { e.textContent = s; e.className = ok ? 'acm ok' : 'acm'; } }, busy = v => layer.querySelectorAll('.onl button,.onl input').forEach(b => b.disabled = v);
@@ -2136,14 +2190,14 @@ window.BF = window.BF || {}; BF.DECKS = [
     $('#pcl').onclick = shut; $('.pov').onclick = e => { if (e.target === e.currentTarget) shut(); }; $('#pcl').focus({ preventScroll: true });
   }
   function home() {
-    closeDlg(); const ok = decks.filter(d => !BF.checkDeck(d).length); if (!ok.some(d => d.id === opt.my)) opt.my = ok[0] && ok[0].id; if (!ok.some(d => d.id === opt.cpu)) opt.cpu = ok[0] && ok[0].id;
+    closeDlg(); const ok = decks.filter(fit); if (!ok.some(d => d.id === opt.my)) opt.my = ok[0] && ok[0].id; if (!ok.some(d => d.id === opt.cpu)) opt.cpu = ok[0] && ok[0].id;
     const D = k => decks.find(d => d.id === opt[k]), seg = (k, t, o) => `<div class="pset" role="group" aria-label="${t}"><span>${t}</span><div class="pseg">${o.map(([v, l]) => `<button data-set="${k}" data-val="${v}" aria-pressed="${String(opt[k]) === String(v)}">${l}</button>`).join('')}</div></div>`;
     const side = (k, t) => { const d = D(k); return `<div class="pside ${k}"><button class="pcard" data-pick="${k}" aria-label="${t}のデッキを変える">${d ? img(d.leader) : `<img src="${src('back')}" alt="">`}</button><small>${t}</small><b>${d ? esc(d.name) : 'デッキがありません'}</b><button class="pch2" data-pick="${k}">デッキを変える</button></div>`; };
     app.innerHTML = `<main class="prep"><div class="pbg" aria-hidden="true"></div><div class="pfr" aria-hidden="true">${['tl', 'tr', 'bl', 'br'].map(k => ORN.replace('%', k)).join('')}</div><div class="pnav"><button id="tb" class="txt">‹ タイトルに戻る</button><div class="tsnd">${acctBtn()}<button id="recs" class="tbgm">対戦の記録</button>${sndBtns()}</div></div><h1>対戦の準備</h1><div class="prule"></div>
 <section class="pduel" aria-label="対戦するデッキ">${side('my', 'あなた')}<div class="pmid"><img class="pgem" src="${src('title-gem')}" alt=""><button class="pgo" id="go" ${ok.length ? '' : 'disabled'}>対戦を始める</button><div class="pgo2s"><button class="pgo2" id="rnd" ${ok.length ? '' : 'disabled'}><span class="nb">ランダム</span><span class="nb">対戦</span><small>CPUのデッキをランダムに選んで開始</small></button><button class="pgo2" id="mir" ${ok.some(d => d.id === opt.my) ? '' : 'disabled'}><span class="nb">ミラー</span><span class="nb">デッキ</span><span class="nb">対戦</span><small>CPUもあなたと同じデッキで開始</small></button><button class="pgo2" id="onl"><span class="nb">オンライン</span><span class="nb">対戦</span><small>友達と合言葉で対戦</small></button></div></div>${side('cpu', 'CPU')}</section>
 <section class="psets" aria-label="対戦の設定">${seg('level', 'CPUの難易度', [['normal', 'ノーマル'], ['hard', 'ハード']])}${seg('first', '先攻', [['r', 'サイコロ'], ['0', 'あなた'], ['1', 'CPU']])}${seg('show', '使ったカード', [['tap', 'タップで消す'], ['quick', '瞬間表示']])}${seg('open', 'CPUの手札', [[false, '隠す'], [true, '見せる']])}${seg('undo', '巻き戻し回数', [[0, 'なし'], [1, '1回'], [2, '2回']])}</section>
 <section class="pdecks"><div class="pdh"><h2>デッキ</h2><div class="pdb2"><a id="build" class="pdbl" href="https://deck.buccaneer-fantasy.com/" target="_blank" rel="noopener">デッキを構築する<small>別のタブで開きます</small></a><button id="pickimg">＋ 画像からデッキを登録</button></div><input type="file" accept="image/*" id="file" hidden></div><p class="pnote">デッキ構築アプリの「画像を共有」で作った画像を選ぶと、カードと枚数を読み取ります。<button id="howto" class="lnk">登録のやり方を見る</button></p>
-${grouped(decks, d => `<button class="pdk ${d.id === opt.my ? 'pme' : ''} ${d.id === opt.cpu ? 'pcp' : ''}" data-dk1="${decks.indexOf(d)}"><span class="pim">${d.leader || d.base[0] ? img(d.leader || d.base[0]) : `<img src="${src('back')}" alt="">`}${d.id === opt.my || d.id === opt.cpu ? `<i>${[d.id === opt.my && 'あなた', d.id === opt.cpu && 'CPU'].filter(Boolean).join('・')}</i>` : ''}${BF.checkDeck(d).length ? '<i class="ng">使えません</i>' : ''}</span><span class="pnm">${esc(d.name)}</span></button>`, '<button class="pdk pnew" id="mk"><span class="pim"><b aria-hidden="true">＋</b></span><span class="pnm">デッキを作る</span></button>')}</section></main>`;
+${grouped(decks.filter(vis), d => `<button class="pdk ${d.id === opt.my ? 'pme' : ''} ${d.id === opt.cpu ? 'pcp' : ''}" data-dk1="${decks.indexOf(d)}"><span class="pim">${d.leader || d.base[0] ? img(d.leader || d.base[0]) : `<img src="${src('back')}" alt="">`}${d.id === opt.my || d.id === opt.cpu ? `<i>${[d.id === opt.my && 'あなた', d.id === opt.cpu && 'CPU'].filter(Boolean).join('・')}</i>` : ''}${BF.checkDeck(d).length ? '<i class="ng">使えません</i>' : ''}</span><span class="pnm">${esc(d.name)}</span></button>`, '<button class="pdk pnew" id="mk"><span class="pim"><b aria-hidden="true">＋</b></span><span class="pnm">デッキを作る</span></button>')}</section></main>`;
     const keep = (k, v) => { opt[k] = v; save('opt', opt); const y = scrollY; home(); scrollTo(0, y); };
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.val; if (k === 'level' && v === 'hard' && opt.level !== 'hard') { opt.show = 'quick'; opt.open = false; } keep(k, k === 'open' ? v === 'true' : k === 'undo' ? +v : v); const e = $(`[data-set="${k}"][data-val="${v}"]`); if (e) e.focus({ preventScroll: true }); });
     app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pickDeck(b.dataset.pick, ok, keep));
@@ -2180,7 +2234,7 @@ ${grouped(decks, d => `<button class="pdk ${d.id === opt.my ? 'pme' : ''} ${d.id
     dlg('対戦の記録', L.length ? tab + (view === 'sum' ? sum() : `<p class="rsum">${L.length}戦 ${w}勝 ${L.length - w}敗</p><ul class="recs">${L.map(x => `<li class="${x.win ? 'w' : 'l'}"><b class="rr">${x.win ? '勝利' : '敗北'}</b><div><p class="rd"><span>あなた</span>${esc(x.my)}</p><p class="rd"><span>${x.lv === 'pvp' ? esc(x.foe || '相手') : 'CPU'}</span>${esc(x.cpu)}</p><p class="rm">${dt(x.at)} / ${x.turn}ターン / ${hm(x.ms)} / ${LV[x.lv] || ''}${x.how ? ` / ${esc(x.how)}` : ''}</p>${RS.has(x.at) ? `<button class="rpl" data-rp="${x.at}">▶ リプレイを見る</button>` : ''}</div></li>`).join('')}</ul>`) : '<p>まだ記録がありません。対戦が終わると、ここに記録します。</p>', `<button class="pri" id="rcx">閉じる</button>${L.length ? '<span class="sp"></span><button id="rcd">記録を消す</button>' : ''}`);
     layer.querySelector('.dlg').classList.add('rcw'); $('#rcx').onclick = closeDlg; layer.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => records(b.dataset.rv)); layer.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const R = RA.find(r => r.at === +b.dataset.rp); if (R) { closeDlg(); scrollTo(0, 0); BF.sound.on(opt.se); playRep(R); } }); const d = $('#rcd'); if (d) d.onclick = async () => { if (await choose('記録を消しますか', [['yes', 'すべて消す'], ['no', 'やめる']], '消すと元に戻せません。') === 'yes') { save('recs', []); } records(); };
   }
-  const record = () => { if (RP) return; if (NET && NET.spec) { NET.over = true; return; } if (NET) { NET.over = true; NET.flush(); } if (!match || match.rec || G.winner === null) return; match.rec = 1; tick(); const at = Date.now(); try { const R = load('reps', []); R.unshift({ at, ver: VER, match: { ...match, rec: undefined }, hist: hist.slice(), seat: ME, foe: match.net ? match.net.foe : undefined }); save('reps', R.slice(0, 30)); } catch (e) { console.warn(e); } if (match.adm) return keep(); const L = load('recs', []); L.unshift({ at, my: match.decks[ME].name, cpu: match.decks[OP].name, win: G.winner === ME, turn: G.turn, ms: match.ms || 0, lv: match.lv, how: match.how, foe: match.net ? match.net.foe : undefined }); save('recs', L.slice(0, 300)); keep(); };
+  const record = () => { if (RP) return; if (NET && NET.spec) { NET.over = true; return; } if (NET) { NET.over = true; NET.flush(); } if (!match || match.rec || G.winner === null) return; match.rec = 1; tick(); const at = Date.now(); try { const R = load('reps', []); R.unshift({ at, ver: s2ver(match), match: { ...match, rec: undefined }, hist: hist.slice(), seat: ME, foe: match.net ? match.net.foe : undefined }); save('reps', R.slice(0, 30)); } catch (e) { console.warn(e); } if (match.adm) return keep(); const L = load('recs', []); L.unshift({ at, my: match.decks[ME].name, cpu: match.decks[OP].name, win: G.winner === ME, turn: G.turn, ms: match.ms || 0, lv: match.lv, how: match.how, foe: match.net ? match.net.foe : undefined }); save('recs', L.slice(0, 300)); keep(); };
   // 準備ページの四隅の金の飾り
   const ORN = '<svg class="orn %" viewBox="0 0 90 90" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.4" d="M4 88V34C4 16 16 4 34 4H88"/><path stroke-width="1.1" d="M11 88V40C11 22 22 11 40 11H88"/><path stroke-width="2" d="M11 40c14 2 22-6 20-15-2-7-11-6-11 0 0 4 5 5 7 2M40 11c2 14-6 22-15 20M31 25c10 10 24 8 27-1 2-7-6-11-10-6-2 4 2 7 5 5M25 31c10 10 8 24-1 27-7 2-11-6-6-10 4-2 7 2 5 5M58 24c7 2 13-1 17-7M24 58c2 7-1 13-7 17"/></svg>';
   function pickDeck(k, ok, keep) { // 絵を見ながらデッキを選ぶ
@@ -2197,6 +2251,7 @@ ${grouped(decks, d => `<button class="pdk ${d.id === opt.my ? 'pme' : ''} ${d.id
     } catch (e) { console.error(e); choose('画像を開けませんでした', [['ok', '閉じる']], '別の画像で試してください。'); }
   }
   // ---------- デッキの確認と修正
+  const noLead = id => id >= 25 && id <= 27;
   function edit(d, isNew, warn) {
     const draw = () => {
       const e = BF.checkDeck(d), y = scrollY;
@@ -2204,15 +2259,15 @@ ${grouped(decks, d => `<button class="pdk ${d.id === opt.my ? 'pme' : ''} ${d.id
       app.innerHTML = `<div class="home edit"><header><h1>${isNew === 'make' ? 'デッキを作る' : isNew ? '読み取り結果の確認' : 'デッキの確認'}</h1><p>カードを選ぶと拡大表示され、カードの変更/削除ができます。</p></header>
 ${fixed && BUILT(d.id).desc ? `<p class="dds">${esc(BUILT(d.id).desc).replace(/\n/g, '<br>')}</p>` : ''}${fixed ? `<p class="dnm">デッキ名<b>${esc(d.name)}</b><small>${DKC[dkCat(d)].replace('デッキ', '')}デッキの名前は変えられません。名前を変えて残すときは「新しいデッキとして保存」を使います。</small></p>` : `<label>デッキ名<br><input type="text" id="nm" maxlength="30" value="${esc(d.name)}"></label>`}${warn && warn.length ? `<div class="warn"><ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
 ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : `<div class="good">このデッキは対戦に使えます(デッキ${num(d)}枚)</div>`}
-<h2>基本キャラ ${d.base.length}枚</h2><div class="grid">${d.base.map((id, i) => `<div class="ent ${id === d.leader ? 'lead' : ''}"><div data-b="${i}">${img(id)}</div><button data-l="${id}" ${id === d.leader || id >= 25 ? 'disabled' : ''}>${id === d.leader ? 'リーダー' : 'リーダーにする'}</button></div>`).join('')}${d.base.length < 5 ? '<div class="ent"><button id="ab">追加</button></div>' : ''}</div>
+<h2>基本キャラ ${d.base.length}枚</h2><div class="grid">${d.base.map((id, i) => `<div class="ent ${id === d.leader ? 'lead' : ''}"><div data-b="${i}">${img(id)}</div><button data-l="${id}" ${id === d.leader || noLead(id) ? 'disabled' : ''}>${id === d.leader ? 'リーダー' : 'リーダーにする'}</button></div>`).join('')}${d.base.length < 5 ? '<div class="ent"><button id="ab">追加</button></div>' : ''}</div>
 <h2>デッキ ${num(d)}枚</h2><div class="grid">${d.cards.map(([id, n], i) => `<div class="ent"><div data-c="${i}">${img(id)}</div><div class="n"><button data-m="${i}" aria-label="減らす">−</button><b>${n}</b><button data-p="${i}" aria-label="増やす" ${n > 3 ? 'disabled' : ''}>+</button></div></div>`).join('')}<div class="ent"><button id="ac">カードを追加</button></div></div>
 <div class="bar row"><button class="pri" id="sv">保存する</button>${isNew ? '' : '<button id="sa">新しいデッキとして保存</button>'}${df && !isNew && !same(d, df) ? '<button id="rs">デフォルトに戻す</button>' : ''}<button id="cx">保存せずに戻る</button></div></div>`;
       scrollTo(0, y); if (!fixed) $('#nm').oninput = x => { d.name = x.target.value; }; $('#cx').onclick = home;
       $('#sv').onclick = () => { d.name = d.name.trim() || '名前のないデッキ'; if (!fixed && !d.orig) d.orig = { leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; const i = decks.findIndex(x => x.id === d.id); if (i < 0) { decks.push(d); opt.my = d.id; } else decks[i] = d; save('decks', decks); save('opt', opt); home(); toast('保存しました'); };
       if (!isNew) $('#sa').onclick = () => saveAs(d); const rb = $('#rs'); if (rb) rb.onclick = async () => { if (await resetDeck(d)) { save('decks', decks); draw(); toast('デフォルトに戻しました'); } };
-      const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => { f(b); }); const baseC = () => Object.values(C).filter(c => c.kind === 'base').map(c => c.id), rest = () => Object.values(C).filter(c => c.kind !== 'base' && !d.cards.some(x => x[0] === c.id)).map(c => c.id);
+      const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => { f(b); }); const baseC = () => Object.values(C).filter(c => c.kind === 'base' && (!isS2(c.id) || s2on())).map(c => c.id), rest = () => Object.values(C).filter(c => c.kind !== 'base' && (!isS2(c.id) || s2on()) && !d.cards.some(x => x[0] === c.id)).map(c => c.id);
       on('[data-l]', b => { d.leader = +b.dataset.l; draw(); }); const menu = (id, o) => new Promise(res => { dlg(BF.full(id), `<div class="czm">${img(id)}${BF.ERRATA[id] ? `<p>エラッタ: ${esc(BF.ERRATA[id])}</p>` : ''}</div>`, o.map(([k, l], i) => `<button data-k="${k}" class="${i ? '' : 'pri'}">${l}</button>`).join(''), { small: true }); layer.querySelector('.dlg').classList.add('czw'); layer.querySelectorAll('.foot [data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); }); layer.querySelector('.foot [data-k]').focus({ preventScroll: true }); }); on('[data-m]', b => { const c = d.cards[b.dataset.m]; if (--c[1] < 1) d.cards.splice(b.dataset.m, 1); draw(); }); on('[data-p]', b => { d.cards[b.dataset.p][1]++; draw(); });
-      on('[data-b]', async b => { const i = +b.dataset.b, id = d.base[i], k = await menu(id, [['ch', '変更する'], ['rm', '削除する']].concat(id !== d.leader && id < 25 ? [['ld', 'リーダーにする']] : [], [['no', '閉じる']])); if (k === 'ld') d.leader = id; if (k === 'rm') { d.base.splice(i, 1); if (id === d.leader) d.leader = null; } if (k === 'ch') { const n = await pickId('変更する基本キャラを選んでください', baseC().filter(x => !d.base.includes(x))); if (!n) return; if (id === d.leader) d.leader = n < 25 ? n : null; d.base[i] = n; } if (k !== 'no') draw(); });
+      on('[data-b]', async b => { const i = +b.dataset.b, id = d.base[i], k = await menu(id, [['ch', '変更する'], ['rm', '削除する']].concat(id !== d.leader && !noLead(id) ? [['ld', 'リーダーにする']] : [], [['no', '閉じる']])); if (k === 'ld') d.leader = id; if (k === 'rm') { d.base.splice(i, 1); if (id === d.leader) d.leader = null; } if (k === 'ch') { const n = await pickId('変更する基本キャラを選んでください', baseC().filter(x => !d.base.includes(x))); if (!n) return; if (id === d.leader) d.leader = noLead(n) ? null : n; d.base[i] = n; } if (k !== 'no') draw(); });
       on('#ab', async () => { const n = await pickId('基本キャラを選んでください', baseC().filter(x => !d.base.includes(x))); if (n) { d.base.push(n); draw(); } });
       on('[data-c]', async b => { const i = +b.dataset.c, [id, c] = d.cards[i], k = await menu(id, [['ch', '変更する'], ['rm', `デッキから削除する(${c}枚)`], ['no', '閉じる']]); if (k === 'rm') { d.cards.splice(i, 1); draw(); } if (k === 'ch') { const n = await pickId(`変更するカードを選んでください(${c}枚とも入れ替わります)`, rest()); if (n) { d.cards[i][0] = n; draw(); } } }); on('#ac', async () => { const n = await pickId('追加するカードを選んでください', rest()); if (n) { d.cards.push([n, 1]); draw(); } });
     }; draw(); scrollTo(0, 0);
@@ -2299,11 +2354,11 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const VER = (t => { let h = 5381; for (let i = 0; i < t.length; i++) h = Math.imul(h, 33) ^ t.charCodeAt(i); return 'a' + (h >>> 0).toString(36); })(String(BF.create) + JSON.stringify(C)); let snap = null;
   const shot = () => JSON.stringify({ P: G.P, turn: G.turn, active: G.active, blocked: G.blocked, first: G.first, log: G.log.slice(-400) }, (k, v) => (k === 'mirror' || k === 'balga') && v && v.u ? { ...v, u: { ref: v.u.uid } } : v);
   const thaw = t => { const s = JSON.parse(t); for (const q of s.P) for (const k of ['mirror', 'balga']) if (q[k]) q[k].u = s.P.flatMap(w => w.units).find(u => u.uid === q[k].u.ref) || null; return s; };
-  let tk = 0; const tick = () => { const n = Date.now(); if (match) match.ms = (match.ms || 0) + Math.max(0, Math.min(n - (tk || n), 300000)); tk = n; }; const keep = () => { if (RP || (NET && NET.spec)) return; tick(); try { localStorage.setItem('bf.game', JSON.stringify({ ver: VER, match, hist, undo, snap })); } catch (e) { } }, forget = () => { if (RP) return; try { localStorage.removeItem('bf.game'); } catch (e) { } };
+  let tk = 0; const tick = () => { const n = Date.now(); if (match) match.ms = (match.ms || 0) + Math.max(0, Math.min(n - (tk || n), 300000)); tk = n; }; const keep = () => { if (RP || (NET && NET.spec)) return; tick(); try { localStorage.setItem('bf.game', JSON.stringify({ ver: s2ver(match), match, hist, undo, snap })); } catch (e) { } }, forget = () => { if (RP) return; try { localStorage.removeItem('bf.game'); } catch (e) { } };
   function fromSnap(g) { match = { ...g.match, seed: Math.floor(Math.random() * 2 ** 31), state: g.snap || g.match.state }; undo = { turn: 0, n: 0 }; boot([], true); }
   function resume() {
-    const g = load('game', null); if (!g || !g.match || !g.hist) return false; if (g.match.net) { netResume(g); return true; }
-    try { if (g.ver === VER) { match = g.match; undo = g.undo || { turn: 0, n: 0 }; boot(g.hist, true, g); } else fromSnap(g); } catch (e) { console.error(e); run++; G = BF.G = null; forget(); return false; }
+    const g = load('game', null); if (!g || !g.match || !g.hist || s2miss(g.match)) return false; if (g.match.net) { netResume(g); return true; }
+    try { if (g.ver === s2ver(g.match)) { match = g.match; undo = g.undo || { turn: 0, n: 0 }; boot(g.hist, true, g); } else fromSnap(g); } catch (e) { console.error(e); run++; G = BF.G = null; forget(); return false; }
     addEventListener('pointerdown', () => { BF.sound.on(opt.se); music(); }, { once: true }); toast('対戦の続きから再開しました'); return true;
   }
   function start(cd, how, md) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [md ? JSON.parse(JSON.stringify(md)) : P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '', adm: admOn() ? 1 : undefined }; tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
@@ -2386,7 +2441,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     return new Promise(res => {
       pend = { r, res }; sel = null; if (r.card) pvId = r.card.id;
       const ct = cryTo; cryTo = null; if (ct && r.t === 'cell' && r.why === 'crystal' && r.cells.some(m => m[0] === ct[0] && m[1] === ct[1])) return answer(ct);
-      if (r.t === 'opt') { const c = ASKS[r.why], was = [pvId, pvU]; if (c) { pvId = c; pvU = null; } pend.acts = { title: r.title, card: c, hand: r.why === 'mulligan' && r.p === ME, list: r.opts.map(o => ({ l: o.l, ic: EQB(r.why) && G.P[1 - r.p][o.k] ? (o.k === 'weapon' ? 'wp' : 'ar') : null, id: EQB(r.why) && G.P[1 - r.p][o.k] ? G.P[1 - r.p][o.k].id : null, f: () => { if (c) [pvId, pvU] = was; answer(o.k); } })) };
+      if (r.t === 'opt') { const c = ASKS[r.why] || (BF.ASKS2 || {})[r.why], was = [pvId, pvU]; if (c) { pvId = c; pvU = null; } pend.acts = { title: r.title, card: c, hand: r.why === 'mulligan' && r.p === ME, list: r.opts.map(o => ({ l: o.l, ic: EQB(r.why) && G.P[1 - r.p][o.k] ? { weapon: 'wp', armor: 'ar', artifact: 'af' }[o.k] : null, id: EQB(r.why) && G.P[1 - r.p][o.k] ? G.P[1 - r.p][o.k].id : null, f: () => { if (c) [pvId, pvU] = was; answer(o.k); } })) };
         if (GQ[r.why]) pend.acts.list.push({ l: 'この対戦ではもう聞かない', f: () => { if (c) [pvId, pvU] = was; (match.gq = match.gq || {})[r.why] = 1; toast('相手のターン中に、画面下のボタンで次のターンに使う予約ができます'); answer('no'); } }); }
       const lxRisk = o => { const A = r.A; return o.k === 'balga' && o.u.leader && A && A.u.awk && A.u.awk.id === 18 && G.abil(A.u) && G.atk(A.u) >= G.def(o.u) + (o.plus ? 2 : 0); };
       const lxActs = () => ({ title: 'カードを使って反撃できます', list: r.list.map(o => ({ l: o.k === 'card' ? `「${C[o.x.id].name}」を使う` : `${G.name(o.u)}が攻撃を引き受ける(防御力${G.def(o.u) + (o.plus ? 2 : 0)})`, id: o.k === 'card' ? o.x.id : null, f: () => { if (!lxRisk(o)) return answer(o); pend.acts = { title: `${G.name(o.u)}が攻撃を引き受けますか`, warn: 'この攻撃を受けるとリーダーが除外されゲームに敗北してしまいますがよろしいですか？', list: [{ l: '引き受ける(敗北する)', wk: true, f: () => answer(o) }, { l: '選び直す', f: () => { pend.acts = lxActs(); render(); } }] }; render(); } })).concat({ l: '反撃しない', f: () => answer(null) }) });
@@ -2405,12 +2460,12 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // ---------- 攻撃中の表示
   const cur = () => G.attack || (sel && sel.t && (sel.mode === 'confirm' ? { u: sel.u, t: sel.t, pre: true } : null)) || (sel && sel.aim ? { u: lastAtk, t: sel.aim, pre: true } : null); let lastAtk = null;
   const gap = (a, b) => a > b ? `攻撃力が防御力を${a - b}上回っています` : a === b ? '攻撃力と防御力が同じです(攻撃成功)' : `攻撃力が${b - a}足りません`;
-  const verdict = () => { const A = cur(); if (A.pre) { const f = G.forecast(A), a = G.atk(A.u), b = G.def(f.t); return [(f.t !== A.t ? `対象は${G.name(f.t)}に移ります。` : '') + gap(a, b) + (a < b ? '。防がれます' : a > b ? '。攻撃が成功します' : ''), a >= b ? 'safe' : 'bad']; } if (A.done) return { ok: ['攻撃成功', 'bad'], hit: ['防ぎました', 'safe'], miss: ['攻撃は外れました', 'safe'] }[A.done]; const f = G.forecast(A); if (f.r === 'miss') return ['射程外になったので、攻撃は当たりません', 'safe']; return [(f.t !== A.t ? `対象が${G.name(f.t)}に移り、` : 'このままだと、') + (f.r === 'ok' ? '攻撃が成功します' : '防げます') + `(${gap(G.atk(A.u), G.def(f.t)).replace('(攻撃成功)', '')})`, f.r === 'ok' ? 'bad' : 'safe']; };
+  const verdict = () => { const A = cur(); if (A.pre) { const f = G.forecast(A), a = G.atk(A.u), b = G.def(f.t, A.u); return [(f.t !== A.t ? `対象は${G.name(f.t)}に移ります。` : '') + gap(a, b) + (a < b ? '。防がれます' : a > b ? '。攻撃が成功します' : ''), a >= b ? 'safe' : 'bad']; } if (A.done) return { ok: ['攻撃成功', 'bad'], hit: ['防ぎました', 'safe'], miss: ['攻撃は外れました', 'safe'] }[A.done]; const f = G.forecast(A); if (f.r === 'miss') return ['射程外になったので、攻撃は当たりません', 'safe']; return [(f.t !== A.t ? `対象が${G.name(f.t)}に移り、` : 'このままだと、') + (f.r === 'ok' ? '攻撃が成功します' : '防げます') + `(${gap(G.atk(A.u), G.def(f.t, A.u)).replace('(攻撃成功)', '')})`, f.r === 'ok' ? 'bad' : 'safe']; };
   // 攻撃を決める前に、攻撃力が足りないかどうか。かばうキャラがいる時は、そのキャラの防御力で比べる
-  const lack = (u, t) => { const f = G.forecast({ u, t }); return f.r === 'ok' ? null : { miss: f.r === 'miss', t: f.t, a: G.atk(u), b: G.def(f.t), n: G.def(f.t) - G.atk(u), to: f.t !== t }; };
+  const lack = (u, t) => { const f = G.forecast({ u, t }); return f.r === 'ok' ? null : { miss: f.r === 'miss', t: f.t, a: G.atk(u), b: G.def(f.t, u), n: G.def(f.t, u) - G.atk(u), to: f.t !== t }; };
   const weak = () => { const A = cur(); return A && A.pre ? lack(A.u, A.t) : null; };
   const vdHtml = () => { const v = verdict(), w = weak(); if (!w) return `<p class="vd ${v[1]}">${v[0]}</p>`; return `<div class="vd bad wk" role="alert"><b><i aria-hidden="true">!</i>${w.miss ? '攻撃が届きません' : `攻撃力が${w.n}足りません`}</b>${w.miss ? '' : `<span class="wkn"><em class="a">攻 ${w.a}</em><u>&lt;</u><em class="d">防 ${w.b}</em></span>`}<small>${w.to ? `${esc(G.name(w.t))}がかばうため、` : ''}このまま攻撃しても${w.miss ? '当たりません' : '防がれます'}</small></div>`; };
-  const nums = () => { const A = cur(); return A.done && A.a !== undefined ? [A.a, A.b] : [G.atk(A.u), G.def(A.t)]; };
+  const nums = () => { const A = cur(); return A.done && A.a !== undefined ? [A.a, A.b] : [G.atk(A.u), G.def(A.t, A.u)]; };
   const strip = () => { const A = cur(); if (!A) return ''; const [a, b] = nums(), v = verdict(); return `<div class="strip">${face(A.u)}<span>${who(A.u.p)}の${esc(G.name(A.u))}<b class="a">${a}</b></span><i>➡</i>${face(A.t)}<span>${who(A.t.p)}の${esc(G.name(A.t))}<b class="d">${b}</b></span><em class="${v[1]}">${v[0]}</em></div>`; };
   const clash = () => { const A = cur(), [a, b] = nums(), v = verdict(); return `<div class="clash"><div>${face(A.u)}<span>${who(A.u.p)}<br>${esc(G.name(A.u))}</span><b class="a">攻 ${a}</b></div><i>➡</i><div>${face(A.t)}<span>${who(A.t.p)}<br>${esc(G.name(A.t))}</span><b class="d">防 ${b}</b></div></div>${vdHtml()}`; };
   function arrow() {
@@ -2519,20 +2574,21 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // 前回の表示と比べて、カードの移動と能力値の変化を動きで見せる
   let last = null, broke = false, calmStats = false, busy = 0; const settle = async () => { const n = busy - Date.now(); if (n > 0) await wait(n); };
   let castUid = null; // いま大きく見せているカード。自動の移動の動きからは外す
+  const GZ = ['weapon', 'armor', 'artifact'];
   function places() {
-    const w = new Map(); G.P.forEach((q, p) => { for (const z of ['deck', 'life', 'hand', 'grave', 'exile']) for (const x of q[z]) w.set(x.uid, { z, p, id: x.id }); for (const z of ['weapon', 'armor']) if (q[z]) w.set(q[z].uid, { z, p, id: q[z].id }); if (q.crystal) w.set(q.crystal.x.uid, { z: 'cell', p, id: 53, g: q.crystal.g, c: q.crystal.c }); for (const x of q.setup || []) w.set(x.uid, { z: 'setup', p, id: x.id }); for (const u of q.units) { const o = { z: 'cell', p, g: u.g, c: u.c, host: u.uid }; w.set(u.base.uid, { ...o, id: u.base.id }); if (u.awk) w.set(u.awk.uid, { ...o, id: u.awk.id }); } }); for (const x of G.limbo) w.set(x.uid, { z: 'limbo', id: x.id }); return w;
+    const w = new Map(); G.P.forEach((q, p) => { for (const z of ['deck', 'life', 'hand', 'grave', 'exile']) for (const x of q[z]) w.set(x.uid, { z, p, id: x.id }); for (const z of GZ) if (q[z]) w.set(q[z].uid, { z, p, id: q[z].id }); for (const y of q.sets || []) w.set(y.x.uid, { z: 'cell', p, id: y.x.id, g: y.g, c: y.c }); if (q.crystal) w.set(q.crystal.x.uid, { z: 'cell', p, id: 53, g: q.crystal.g, c: q.crystal.c }); for (const x of q.setup || []) w.set(x.uid, { z: 'setup', p, id: x.id }); for (const u of q.units) { const o = { z: 'cell', p, g: u.g, c: u.c, host: u.uid }; w.set(u.base.uid, { ...o, id: u.base.id }); if (u.awk) w.set(u.awk.uid, { ...o, id: u.awk.id }); } }); for (const x of G.limbo) w.set(x.uid, { z: 'limbo', id: x.id }); return w;
   }
   function motion() {
     const R = new Map(), put = (k, e) => { if (e) { const q = e.getBoundingClientRect(); if (q.width) R.set(k, { x: q.left, y: q.top, w: q.width, h: q.height, e }); } };
-    app.querySelectorAll('.hc').forEach(e => put('h' + e.dataset.uid, e)); app.querySelectorAll('.cell').forEach(e => put('c' + e.dataset.g + e.dataset.c, e.querySelector('.pic') || e)); for (const p of [0, 1]) { for (const [k, a] of [['deck', 'dk'], ['life', 'lf'], ['grave', 'gr'], ['exile', 'ex'], ['hand', 'hd']]) put(k + p, app.querySelector(`[data-${a}="${p}"]`)); for (const z of ['weapon', 'armor']) put(z + p, app.querySelector(`[data-eq="${p}${z}"]`)); } put('limbo', $('.board'));
+    app.querySelectorAll('.hc').forEach(e => put('h' + e.dataset.uid, e)); app.querySelectorAll('.cell').forEach(e => put('c' + e.dataset.g + e.dataset.c, e.querySelector('.pic') || e)); for (const p of [0, 1]) { for (const [k, a] of [['deck', 'dk'], ['life', 'lf'], ['grave', 'gr'], ['exile', 'ex'], ['hand', 'hd']]) put(k + p, app.querySelector(`[data-${a}="${p}"]`)); for (const z of GZ) put(z + p, app.querySelector(`[data-eq="${p}${z}"]`)); } put('limbo', $('.board'));
     const w = places(), st = new Map(G.units().map(u => [u.uid, [G.atk(u), G.def(u)]])), cry = G.P.map(q => q.crystal ? q.crystal.n : 0), was = last, calm = matchMedia('(prefers-reduced-motion:reduce)').matches; last = { w, R, st, cry }; const skip = broke, quiet = calmStats; broke = calmStats = false; if (!was) return;
-    const key = (o, uid) => o.z === 'cell' ? 'c' + o.g + o.c : o.z === 'hand' && o.p === ME ? 'h' + uid : o.z === 'limbo' ? 'limbo' : o.z + o.p, open = o => o.z === 'cell' || o.z === 'weapon' || o.z === 'armor' || o.z === 'grave' || o.z === 'limbo' || (o.z === 'hand' && o.p === ME);
+    const key = (o, uid) => o.z === 'cell' ? 'c' + o.g + o.c : o.z === 'hand' && o.p === ME ? 'h' + uid : o.z === 'limbo' ? 'limbo' : o.z + o.p, open = o => o.z === 'cell' || GZ.includes(o.z) || o.z === 'grave' || o.z === 'limbo' || (o.z === 'hand' && o.p === ME);
     if (!quiet && [...w].some(([i, b]) => { const o = was.w.get(i); return o && o.z === 'life' && b.z !== 'life'; })) { snd('life'); for (const [i, b] of w) { const o = was.w.get(i); if (o && o.z === 'life' && b.z !== 'life') { const q = box(app.querySelector(`[data-lf="${o.p}"]`)); if (q) vf.burst(q.left + q.width / 2, q.top + q.height / 2, 'red', 30, .6); break; } } }
     let n = 0, total = 0; const T = FT(), gapT = opt.fast ? 30 : 60;
     if (!calm) for (const [uid, b] of w) {
       const a = was.w.get(uid); if (uid === castUid || (a && a.z === 'limbo' && (b.z === 'grave' || b.z === 'exile'))) continue; // 使ったカードは燃えて消えた後なので飛ばさない
-      if (!a || a.z === 'setup' || b.z === 'setup' || n > 13) continue; if (a.z === b.z && a.p === b.p && a.g === b.g && a.c === b.c) continue; if (skip && (b.z === 'grave' || b.z === 'exile') && ['cell', 'weapon', 'armor'].includes(a.z)) continue; if (['deck', 'life'].includes(a.z) && ['deck', 'life'].includes(b.z) && a.z === b.z) continue;
-      const f = was.R.get(key(a, uid)) || was.R.get(a.z + a.p), t = R.get(key(b, uid)) || R.get(b.z + b.p) || R.get('grave' + b.p); if (!f || !t) continue; const turn = b.z === 'hand' && b.p === ME && (a.z === 'deck' || a.z === 'life'); fly(f, t, !turn && (open(a) || open(b)) ? src(b.id) : src('back'), n * gapT, T, b.z === 'limbo', ['cell', 'weapon', 'armor'].includes(b.z) || (b.z === 'hand' && b.p === ME), land(a, b, t), turn && src(b.id)); total = n * gapT + T + (turn ? 200 : 0); n++;
+      if (!a || a.z === 'setup' || b.z === 'setup' || n > 13) continue; if (a.z === b.z && a.p === b.p && a.g === b.g && a.c === b.c) continue; if (skip && (b.z === 'grave' || b.z === 'exile') && ['cell', ...GZ].includes(a.z)) continue; if (['deck', 'life'].includes(a.z) && ['deck', 'life'].includes(b.z) && a.z === b.z) continue;
+      const f = was.R.get(key(a, uid)) || was.R.get(a.z + a.p), t = R.get(key(b, uid)) || R.get(b.z + b.p) || R.get('grave' + b.p); if (!f || !t) continue; const turn = b.z === 'hand' && b.p === ME && (a.z === 'deck' || a.z === 'life'); fly(f, t, !turn && (open(a) || open(b)) ? src(b.id) : src('back'), n * gapT, T, b.z === 'limbo', ['cell', ...GZ].includes(b.z) || (b.z === 'hand' && b.p === ME), land(a, b, t), turn && src(b.id)); total = n * gapT + T + (turn ? 200 : 0); n++;
     }
     let fl = 0; if (!quiet) for (const [uid, v] of st) {
       const o = was.st.get(uid), p = w.get(uid); if (!o || !p) continue; const d = [v[0] - o[0], v[1] - o[1]]; if (!d[0] && !d[1]) continue; const cell = app.querySelector(`.cell[data-g="${p.g}"][data-c="${p.c}"]`); if (!cell) continue;
@@ -2543,7 +2599,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (!calm) cry.forEach((v, i) => { if (was.cry[i] && v && v !== was.cry[i]) { const q = G.P[i].crystal, e = app.querySelector(`.cell[data-g="${q.g}"][data-c="${q.c}"] .cdie`); if (e) { e.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(400deg) scale(1.7)', offset: .6 }, { transform: 'rotate(720deg) scale(1)' }], { duration: 750 }); snd('dice'); } } });
     busy = Math.max(busy, Date.now() + Math.max(total, fl) / (opt.fast ? SPD : 1));
   }
-  const land = (a, b, t) => ['cell', 'weapon', 'armor'].includes(b.z) ? () => { const e = t.e.closest('.cell') || t.e, q = e.isConnected ? box(e) : { left: t.x, top: t.y, width: t.w, height: t.h, bottom: t.y + t.h }, c = hue(b.id); if (a.z === b.z) return vf.slam(q, c, .5); if (C[b.id].kind !== 'awk') { vf.slam(q, c, 1.1); return vf.rim(q, c, .6); } setTimeout(() => { vf.pillar(q, c, opt.fast ? .8 : 1.5); vf.burst(q.left + q.width / 2, q.top + q.height / 2, c, 80, 1.5); vf.shake($('.board'), .9); }, Math.max(0, 620 - (Date.now() - castAt))); } : null;
+  const land = (a, b, t) => ['cell', ...GZ].includes(b.z) ? () => { const e = t.e.closest('.cell') || t.e, q = e.isConnected ? box(e) : { left: t.x, top: t.y, width: t.w, height: t.h, bottom: t.y + t.h }, c = hue(b.id); if (a.z === b.z) return vf.slam(q, c, .5); if (C[b.id].kind !== 'awk') { vf.slam(q, c, 1.1); return vf.rim(q, c, .6); } setTimeout(() => { vf.pillar(q, c, opt.fast ? .8 : 1.5); vf.burst(q.left + q.width / 2, q.top + q.height / 2, c, 80, 1.5); vf.shake($('.board'), .9); }, Math.max(0, 620 - (Date.now() - castAt))); } : null;
   function fly(f, t, im, delay, T, big, hide, done, face) { // face: 裏で届いてから表に返す
     const h = Math.min(Math.max(f.h, t.h, 76), 150), W = h * .7156, mid = q => [q.x + q.w / 2 - W / 2, q.y + q.h / 2 - h / 2], [x1, y1] = mid(f), [x2, y2] = mid(t), e = document.createElement('img'), s = (q, d) => Math.max(.3, Math.min(1.3, q.h / h * d)); e.src = im; e.className = 'fly go'; e.style.cssText = `left:0;top:0;width:${W}px;height:${h}px;opacity:0`; document.body.append(e); if (hide) t.e.style.opacity = 0;
     if (face) {
@@ -2560,15 +2616,15 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     } await wait(ms);
   }
   async function over() { if (RP) return rpEnd(); if (match && match.puz !== undefined) return puzOver(); if (NET && NET.spec) { NET.over = true; vf.clear(); thk(null); render(); const k = await choose('対戦が終わりました', [['see', '盤面を見る'], ['home', 'ホームに戻る']], `${G.P[G.winner] ? G.P[G.winner].name : ''}の勝ちです。${G.why ? `(${G.why})` : ''}`); if (k === 'home') leave(); return; } vf.clear(); thk(null); G.attack = null; pend = sel = pvU = null; render(); // 攻撃の途中で決着すると攻撃中の画面のままになり、戻るボタンが隠れていた
-    if (NET) { NET.ov = true; NET.reShow = null; } const k = await choose(G.winner === ME ? 'あなたの勝ちです' : 'あなたの負けです', (NET ? (NET.foeGone ? [] : [['re', NET.foeAgain ? '再戦を受ける' : '再戦を申し込む', NET.foeAgain ? 'rmt' : '']]) : [['again', 'もう一度対戦する']]).concat([['rep', 'リプレイを見る'], ['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), `${G.why}(${G.turn}ターン目)`); if (NET) NET.ov = false; if (k === 're') return again(); if (k === 'rep') return playRep({ at: 0, ver: VER, match: JSON.parse(JSON.stringify(match)), hist: hist.slice(), seat: ME, foe: NET ? NET.foe : undefined }); if (k === 'again') { if (match.tut) { const ST = BF.DECKS.filter(d => /スターター$/.test(d.name)), md = ST.find(d => d.name === match.decks[0].name) || match.decks[0], rest = ST.filter(d => d.name !== md.name); return tutStart(md, rest[Math.floor(Math.random() * rest.length)] || match.decks[1]); } return start(match.decks[1], match.how); } if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
+    if (NET) { NET.ov = true; NET.reShow = null; } const k = await choose(G.winner === ME ? 'あなたの勝ちです' : 'あなたの負けです', (NET ? (NET.foeGone ? [] : [['re', NET.foeAgain ? '再戦を受ける' : '再戦を申し込む', NET.foeAgain ? 'rmt' : '']]) : [['again', 'もう一度対戦する']]).concat([['rep', 'リプレイを見る'], ['copy', '対戦の記録をコピーする'], ['see', '盤面を見る'], ['home', 'ホームに戻る']]), `${G.why}(${G.turn}ターン目)`); if (NET) NET.ov = false; if (k === 're') return again(); if (k === 'rep') return playRep({ at: 0, ver: s2ver(match), match: JSON.parse(JSON.stringify(match)), hist: hist.slice(), seat: ME, foe: NET ? NET.foe : undefined }); if (k === 'again') { if (match.tut) { const ST = BF.DECKS.filter(d => /スターター$/.test(d.name)), md = ST.find(d => d.name === match.decks[0].name) || match.decks[0], rest = ST.filter(d => d.name !== md.name); return tutStart(md, rest[Math.floor(Math.random() * rest.length)] || match.decks[1]); } return start(match.decks[1], match.how); } if (k === 'copy') { await copyLog(); return over(); } if (k === 'home') leave(); }
   function leave() { tmHide(); clearTimeout(tmr); if (NET) { if (!NET.spec) { if (G && G.winner === null && !NET.over) CL.room.set(NET.code, { quit: ME }).catch(() => {}); if (G && G.winner !== null) CL.room.set(NET.code, { ['bye' + ME]: true }).catch(() => {}); } NET.stop(); specOff(); NET = null; ME = 0; OP = 1; } forget(); rpOff(); tutOff(); run++; G = BF.G = null; music(); document.querySelectorAll('.fx,.fly,.flt').forEach(x => x.remove()); home(); }
   async function copyLog(ex) { const s = G.log.map(l => l.s).join('\n') + `\n[再現用 ${JSON.stringify({ ...match, hist })}]` + (ex ? '\n' + ex : ''); try { await navigator.clipboard.writeText(s); toast('記録をコピーしました'); } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); toast(ok ? '記録をコピーしました' : 'コピーできませんでした'); } }
 
   // ---------- 左の欄(カードの説明とできること)
   const STN = { noMove: '通常移動不可', noAtk: '攻撃不可', noAbil: 'アビリティ使用不可' }, TYPE = { 近: '近距離', 遠: '遠距離', 魔: '魔法型' };
-  const PART = { lead: 'リーダー', wp: '武器', ar: '防具', fx: '効果' }, sg = n => (n > 0 ? '+' : '') + n;
+  const PART = { lead: 'リーダー', wp: '武器', ar: '防具', af: 'アーティファクト', fx: '効果' }, sg = n => (n > 0 ? '+' : '') + n;
   const STAR = 'M12 2l3 7 7 .6-5.300 4.700L18.400 22 12 18l-6.400 4 1.700-7.700L2 9.600 9 9z', SHD = 'M12 2l8 3v6c0 5-3.400 9-8 11-4.600-2-8-6-8-11V5z', SWD = 'M18 2.5h3.5V6L11 16.5 7.5 13zM5 12.5l6.5 6.5-1.700 1.700-2.300-2.300L4.300 21.600 2.400 19.700l3.200-3.200-2.300-2.300z', NG = '<path class="sl" d="M3 3L21 21"/>';
-  const ICO = { up: '<path d="M12 2l9 10h-5.5v10h-7V12H3z"/>', dn: '<path d="M12 22L3 12h5.5V2h7v10H21z"/>', wp: `<path d="${SWD}"/>`, ar: `<path d="${SHD}"/>`, awk: `<path d="${STAR}"/>`, noAtk: `<path d="${SWD}"/>${NG}`, noMove: `<path d="M7 2h7v10l6 3c1.5.800 1.5 2.5 1.5 5H5v-6l2-2z"/>${NG}`, noAbil: `<path d="${STAR}"/>${NG}`, noUse: '<path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M6 6l12 12"/>', nul: '<path class="ln" d="M5 5l14 14M19 5L5 19"/>', bug: '<ellipse cx="12" cy="14" rx="5" ry="7"/><circle cx="12" cy="5" r="3"/><path class="ln" d="M7 11L2 8M7 15H2M8 19l-4 3M17 11l5-3M17 15h5M16 19l4 3"/>', mirror: '<path d="M12 1.5a7 8 0 1 0 0 16 7 8 0 1 0 0-16M10.5 17h3v5.5h-3z"/><path class="cut" d="M9 11l5-5"/>', guard: `<path d="${SHD}"/><path class="cut" d="M12 7v9M8 12l4 4 4-4"/>`, cover: `<path d="${SHD}"/><path class="cut" d="M8 12l3 3 5-6"/>`, two: '<path d="M3 4l8 8-8 8zM12 4l8 8-8 8z"/>',
+  const ICO = { up: '<path d="M12 2l9 10h-5.5v10h-7V12H3z"/>', dn: '<path d="M12 22L3 12h5.5V2h7v10H21z"/>', wp: `<path d="${SWD}"/>`, ar: `<path d="${SHD}"/>`, af: '<path d="M8 2h8l3 4-7 6-7-6z"/><path class="ln" d="M12 11a5.500 5.500 0 1 0 .01 0"/>', awk: `<path d="${STAR}"/>`, noAtk: `<path d="${SWD}"/>${NG}`, noMove: `<path d="M7 2h7v10l6 3c1.5.800 1.5 2.5 1.5 5H5v-6l2-2z"/>${NG}`, noAbil: `<path d="${STAR}"/>${NG}`, noUse: '<path class="ln" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M6 6l12 12"/>', nul: '<path class="ln" d="M5 5l14 14M19 5L5 19"/>', bug: '<ellipse cx="12" cy="14" rx="5" ry="7"/><circle cx="12" cy="5" r="3"/><path class="ln" d="M7 11L2 8M7 15H2M8 19l-4 3M17 11l5-3M17 15h5M16 19l4 3"/>', mirror: '<path d="M12 1.5a7 8 0 1 0 0 16 7 8 0 1 0 0-16M10.5 17h3v5.5h-3z"/><path class="cut" d="M9 11l5-5"/>', guard: `<path d="${SHD}"/><path class="cut" d="M12 7v9M8 12l4 4 4-4"/>`, cover: `<path d="${SHD}"/><path class="cut" d="M8 12l3 3 5-6"/>`, two: '<path d="M3 4l8 8-8 8zM12 4l8 8-8 8z"/>',
     atk: `<path d="${SWD}"/><path d="M6 1l4.500 5H7.700v4.500H4.300V6H1.500z"/>`, mv: '<path d="M12 1l4 4h-2.700v5.700H19V8l4 4-4 4v-2.700h-5.700V19H16l-4 4-4-4h2.700v-5.700H5V16l-4-4 4-4v2.700h5.700V5H8z"/>',
     srch: '<path d="M4 2h9a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M17.500 8h3v7.500H23L19 22l-4-6.500h2.500z"/>', sup: '<circle cx="8" cy="7" r="3.600"/><path d="M1.500 21.500c0-4.400 2.900-7.500 6.500-7.500s6.500 3.100 6.500 7.500z"/><circle cx="17.500" cy="8.500" r="3"/><path d="M15.800 21.500c0-3.300-.9-5.800-2.300-7.300.9-.6 2.200-1 4-1 3.200 0 5 3 5 8.300z"/>',
     fwd: '<path d="M12 1.500l8.500 8.500H15v5H9v-5H3.500zM5 18h14v4H5z"/>', back: '<path d="M5 2h14v4H5zM12 22.500L3.500 14H9V9h6v5h5.500z"/>', blk: '<path d="M2.500 2.500h19v19h-19z"/><path class="cut" d="M8 8l8 8M16 8l-8 8"/>',
@@ -2590,7 +2646,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const cdie = n => `<svg class="cdie" viewBox="0 0 48 48" role="img" aria-label="残り${n}回"><path d="M4 13 14 4h26q4 0 4 4v26l-9 10z" fill="#4a060d"/><path d="M5 13 14 4.5h26q2 0 3 1L34 13z" fill="#c23a45"/><path d="M35 14 43.5 6v28L35 43z" fill="#5c0912"/><rect x="3.5" y="12.5" width="32" height="32" rx="5" fill="#8f101d" stroke="#d9606a" stroke-width="1"/><rect x="6.5" y="15.5" width="26" height="26" rx="10" fill="#a51a28" opacity=".65"/><text x="19.5" y="38.5" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" stroke="#4a060d" stroke-width="2" paint-order="stroke">${n}</text></svg>`;
   const die = n => { const D = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [0, 2], [2, 0], [2, 2]], 5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]], 6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]] }[n] || []; return `<svg class="die" viewBox="0 0 40 40" role="img" aria-label="サイコロ ${n}"><rect x="1.5" y="1.5" width="37" height="37" rx="8"/>${D.map(([a, b]) => `<circle cx="${10 + a * 10}" cy="${10 + b * 10}" r="${n === 1 ? 6 : 4}" class="${n === 1 ? 'one' : ''}"/>`).join('')}</svg>`; };
   const bd = (u, k) => `元は${G.top(u)[k]}${Object.entries(G.parts(u)[k]).filter(x => x[1]).map(([n, v]) => `、${PART[n]}${sg(v)}`).join('')}`;
-  const stats = u => `攻撃力 <b>${G.atk(u)}</b>(${bd(u, 'atk')})<br>防御力 <b>${G.def(u)}</b>(${bd(u, 'def')})<br>${TYPE[G.top(u).at]} / ${G.attrs(u).join('・')}属性` + (G.stuck(u) ? `<br><b class="nat">攻撃不可</b>(${G.stuck(u)})` : '') + G.effects(u.p).filter(x => x.us && x.us.includes(u) || (x.by === 56 && G.atk(u) >= 13)).map(x => `<br>${ico(x.i, x.bad)}${x.by ? `${esc(BF.full(x.by))}: ` : ''}${esc(x.text)}(${till(x)})`).join('') + G.marks(u).filter(x => x.always).map(x => `<br>${ico(x.i, x.bad)}${esc(x.text)}`).join('');
+  const stats = u => `攻撃力 <b>${G.atk(u)}</b>(${bd(u, 'atk')})<br>防御力 <b>${G.def(u)}</b>(${bd(u, 'def')})<br>${TYPE[G.typ(u)]} / ${G.attrs(u).join('・')}属性` + (G.stuck(u) ? `<br><b class="nat">攻撃不可</b>(${G.stuck(u)})` : '') + G.effects(u.p).filter(x => x.us && x.us.includes(u) || (x.by === 56 && G.atk(u) >= 13)).map(x => `<br>${ico(x.i, x.bad)}${x.by ? `${esc(BF.full(x.by))}: ` : ''}${esc(x.text)}(${till(x)})`).join('') + G.marks(u).filter(x => x.always).map(x => `<br>${ico(x.i, x.bad)}${esc(x.text)}`).join('');
   const till = x => { const who = t => (t === G.turn ? 'この' : t <= G.turn + 1 ? `次の${(G.active + t - G.turn) % 2 !== ME ? FOE() + 'の' : 'あなたの'}` : `${t - G.turn}つ先の${(G.active + t - G.turn) % 2 !== ME ? FOE() + 'の' : 'あなたの'}`) + 'ターン'; return x.start ? `${who(x.start)}の開始まで` : x.from ? `${who(x.from)}だけ` : `${who(x.until)}の終了まで`; };
   const effs = p => { const L = G.turn ? G.effects(p) : []; return L.length ? `<div class="effs" aria-label="効いている効果">${L.map(x => `<button class="ef ${x.bad ? 'bad' : ''}" ${x.by ? `data-v="${x.by}"` : ''}>${x.by ? `<img src="${src(x.by)}" alt="">` : ''}<span><b>${ico(x.i, x.bad)}${x.who ? `${esc(x.who)}: ` : ''}${esc(x.text)}</b><small>${x.by ? esc(BF.full(x.by)) + ' / ' : ''}${till(x)}</small></span></button>`).join('')}</div>` : ''; };
   const isMain = () => pend && pend.r.t === 'main';
@@ -2602,6 +2658,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (pend && sel && sel.aim) return { title: 'この相手を攻撃しますか', list: [{ l: weak() ? 'それでも攻撃する' : '決定して攻撃する', go: true, wk: !!weak(), f: () => answer(sel.aim) }, { l: '相手を選び直す', f: () => { sel = null; render(); } }] };
     if (isMain() && sel && sel.mode === 'confirm') return { title: 'この相手を攻撃しますか', note: G.rules.afterAttack ? '' : '攻撃すると、このターンは終わります', list: [{ l: weak() ? 'それでも攻撃する' : '決定して攻撃する', go: true, wk: !!weak(), f: () => { const v = { a: 'attack', u: sel.u, t: sel.t }; overHand(() => answer(v), '攻撃すると、このターンは終わります。', '攻撃する'); } }, { l: '相手を選び直す', f: () => { sel = { u: sel.u, mode: 'attack' }; render(); } }, { l: '攻撃をやめる', f: () => { sel = { u: sel.u }; render(); } }], own: true };
     if (!isMain() || !sel || sel.mode) return null; const mode = m => () => { sel.mode = m; render(); }, go = v => () => answer(v);
+    if (sel.f !== undefined) { const L = fUse(sel.f), id = L.length && L[0].id; return !id ? null : { title: BF.full(id), list: L.map(b => ({ l: b.l, ab: 'awk', no: b.no, f: go({ a: 'use', k: b.k }) })) }; }
     if (sel.u) { const u = sel.u; return { title: G.name(u), list: [{ l: '攻撃する', ab: 'wp', no: G.cantAttack(u), f: mode('attack') }, { l: '移動する', ab: 'mv', no: G.cantMove(u), f: mode('move') }].concat(G.abilities(u).map(b => { const d = abi(u, b.k), v = { a: 'ability', u, k: b.k }; return { l: d ? d[1] : b.l, s: d && d[2], ab: d ? d[0] : 'awk', no: b.no, f: b.k === 'ast' ? () => overHand(() => answer(v), 'このアビリティを使うと、ターンが終わります。', '使う', G.top(u).id === 16 ? 1 : 0) : go(v) }; })) }; }
     const x = sel.x, k = C[x.id], a = []; if (k.kind === 'base') a.push({ l: '配置する', no: G.cantPlace(ME, x), f: mode('place') }, { l: '場のキャラとスイッチする', no: G.cantSwitch(ME, x), f: mode('switch') }); if (k.kind === 'awk') a.push({ l: '覚醒させる', no: G.cantAwaken(ME, x), f: go({ a: 'awaken', x }) });
     if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `装備する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(ME, x), cau: CAU[x.id], f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
@@ -2624,7 +2681,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // どのカードのそばに出すか。使った後に手札から消えたカードは、あった場所を覚えておく
   function anchor(r) {
     let e = null; const A = G.attack, w = r && r.why;
-    if (sel) e = sel.x ? $('.hc.sel') : unitEl(sel.aim || (sel.mode === 'confirm' && sel.t) || sel.u);
+    if (sel) e = sel.f !== undefined ? $(`[data-eq="${ME}${sel.f}"]`) || (z => z && $(`.cell[data-g="${z.g}"][data-c="${z.c}"]`))((G.P[ME].sets || []).find(z => z.x.uid === sel.f)) : sel.x ? $('.hc.sel') : unitEl(sel.aim || (sel.mode === 'confirm' && sel.t) || sel.u);
     else if (w === 'damage' || (r && r.t === 'counter')) e = A && unitEl(A.t);
     else if (w === 'coin' || w === 'prank') e = $(`[data-gr="${ME}"]`); else if (w === 'axe') e = $(`[data-eq="${ME}weapon"]`);
     else if (w === 'crystal' && r.t === 'opt') { const c = G.P[ME].crystal; e = c && $(`.cell[data-g="${c.g}"][data-c="${c.c}"]`); }
@@ -2653,43 +2710,46 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const isPut = r => !!r && (r.why === 'setup' || r.why === 'shift'); let shiftAt = 0;
   const picked = r => r.list.length === 1 ? r.list[0] : r.list.find(x => x.uid === pick) || null;
   const setupHint = (r, g, c) => { // full:ここで条件がそろう half:残りのキャラも隣に置けばそろう
-    const id = picked(r).id, adj = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1; if (id === 11) return g === (ME ? 0 : 5) ? 'full' : ''; if (id === 19) return g === (ME ? 2 : 3) ? 'full' : '';
+    const id = picked(r).id, adj = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1; if (BF.INIT2 && BF.INIT2[id]) { const at = u => [u.g, u.c]; if (BF.INIT2[id][2]([g, c], { front: ME ? 2 : 3, mine: G.P[ME].units.map(at).concat(r.put.map(([, d]) => d)), foe: G.P[OP].units.map(at) })) return 'full'; }
+    if (id === 11) return g === (ME ? 0 : 5) ? 'full' : ''; if (id === 19) return g === (ME ? 2 : 3) ? 'full' : '';
     const on = G.P[ME].units.map(u => [u.base.id, [u.g, u.c]]).concat(r.put.map(([x, d]) => [x.id, d]), [[id, [g, c]]]), z = on.find(x => x[0] === 17); if (!z) return '';
     const n = on.concat(G.P[OP].units.map(u => [0, [u.g, u.c]])).filter(x => x !== z && adj(x[1], z[1])).length, rest = G.P[ME].setup.length - r.put.length - 1; return n >= 2 ? 'full' : (id === 17 || adj([g, c], z[1])) && n + rest >= 2 ? 'half' : '';
   };
-  const setupHtml = r => { const on = picked(r), raz = on && on.id !== 17 && r.cells.some(([g, c]) => setupHint(r, g, c)) && G.P[ME].units.map(u => u.base).concat(r.put.map(([x]) => x)).some(x => x.id === 17);
-    const col = x => { const k = C[x.id], e = INIT[x.id], put = r.put.some(([y]) => y === x), cl = put ? 'put' : on === x ? 'on' : '';
+  const setupHtml = r => { const on = picked(r), raz = on && on.id !== 17 && !isS2(on.id) && r.cells.some(([g, c]) => setupHint(r, g, c)) && G.P[ME].units.map(u => u.base).concat(r.put.map(([x]) => x)).some(x => x.id === 17);
+    const col = x => { const k = C[x.id], e = INIT[x.id] || (BF.INIT2 || {})[x.id], put = r.put.some(([y]) => y === x), cl = put ? 'put' : on === x ? 'on' : '';
       return `<div class="sc ${cl}"><button class="pc1" data-s="${x.uid}" aria-pressed="${on === x}" aria-label="${esc(k.name)}${put ? ' 配置済み。押すと置き直せます' : 'を選ぶ'}">${img(x.id)}${e ? `<span class="ini"><i>${esc(k.name)}</i><b>初期配置効果</b><strong>${e[0]}</strong><span>${e[1]}</span></span>` : ''}${put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button><button class="zm1" data-v="${x.id}" aria-label="${esc(k.name)}のカードを拡大">拡大</button></div>`; };
     return `<div class="setup"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください${raz ? '<small>ラズリックの隣に置くと1枚ドローできます</small>' : ''}` : '先に置くキャラを選んでください'}</p><div class="scs">${G.P[ME].setup.map(col).join('')}</div></div>`; };
 
   const shiftHtml = r => { const on = picked(r); return `<div class="sft"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください` : '先に置くキャラを選んでください'}</p><div class="scs">${r.all.map(x => `<div class="sc ${x.put ? 'put' : on && on.uid === x.uid ? 'on' : ''}"><button class="pc1" data-s="${x.uid}" aria-label="${esc(C[x.id].name)}">${img(x.id)}${x.put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button></div>`).join('')}</div>${canCancel() ? '<button id="pc2" class="shc">キャンセル</button>' : ''}</div>`; };
   // 移動の確認中は、動かした後の盤面を見せる(ルール側の位置は確定するまで変えない)
+  const ctb = n => `<em class="ctb" aria-label="カウンター ${n}">${n}</em>`, fUse = at => at === -1 || !G.turn ? [] : G.uses(ME).filter(b => b.at === at), useDot = at => fUse(at).some(b => !b.no) ? '<em class="udot">使える</em>' : ''; // カウンターの数と、起動効果が使えるしるし
   function render() { const m = sel && sel.mode === 'moved' ? sel : null; if (!m) return paint(); const u = m.u, g = u.g, c = u.c; m.from = [g, c]; [u.g, u.c] = m.to; try { paint(); } finally { u.g = g; u.c = c; } }
   function paint() {
     if (G && G.turn && G.winner === null) music(); // ライフが0枚になった時、戻った時に曲を替える
     if (!G || G.P.length < 2) return; const r = pend && pend.r, me = G.P[ME], foe = G.P[OP], main = isMain(), old = $('.cards'), sc = old ? old.scrollLeft : 0, lo = $('.log') && $('.log').classList.contains('open'), acts = (pend && pend.acts) || selActs();
-    const mode = main && sel && sel.mode, moves = mode === 'move' ? G.steps(sel.u, G.moveRange(sel.u)) : mode === 'place' ? G.placeCells(ME, sel.x) : main && cryOn() ? cryCells() : r && r.t === 'cell' ? (isPut(r) && !picked(r) ? [] : r.cells) : [], us = mode === 'attack' || mode === 'confirm' ? G.reach(sel.u) : mode === 'switch' ? me.units.filter(u => !u.leader) : r && r.t === 'unit' ? r.units : [];
+    const mode = main && sel && sel.mode, moves = mode === 'move' ? G.walk(sel.u) : mode === 'place' ? G.placeCells(ME, sel.x) : main && cryOn() ? cryCells() : r && r.t === 'cell' ? (isPut(r) && !picked(r) ? [] : r.cells) : [], us = mode === 'attack' || mode === 'confirm' ? G.reach(sel.u) : mode === 'switch' ? me.units.filter(u => !u.leader) : r && r.t === 'unit' ? r.units : [];
     if (pvU && !G.units().includes(pvU)) pvU = null; const ru = cur() ? cur().u : sel && sel.u ? sel.u : pvU, can = ru && !G.attack && G.units().includes(ru) ? G.reach(ru) : [], ghosts = r && r.put ? r.put : NET && NET.fset ? NET.fset.map(([x, d]) => [x, d, 1]) : [], mover = r && r.t === 'cell' && r.unit && r.why !== 'shift' ? r.unit : null; const late = r && r.why === 'setup' && r.card && G.first === OP; let cells = ''; if (mover) { pvId = (mover.awk || mover.base).id; pvU = mover; }
     const card = (id, nm, body, tags = '', lead, over = '', under = 0) => `<span class="pic"><img src="${src(id)}" alt="" draggable="false">${under ? `<img class="udr" src="${src(under)}" alt="" draggable="false">` : ''}${lead ? `<em class="crown">${CROWN}<span>リーダー</span></em>` : ''}</span><span class="inf ${tags || over ? 'has' : ''}"><span class="nm">${nm}</span>${body}${tags || over ? `<span class="sts">${over}${tags ? `<span class="tg">${tags}</span>` : ''}</span>` : ''}</span>`;
     const mk = u => { const L = (G.nul(u.p) ? [{ i: 'nul', s: '効果無効', text: '効果が無効', bad: 1 }] : []).concat(G.turn ? G.marks(u) : []).filter(x => !(G.stuck(u) && x.i === 'noAtk')).sort((a, b) => (a.s === 'かばえる') - (b.s === 'かばえる')); return (u.awk ? ico('awk', 0, '覚醒') : '') + L.map(x => ico(x.i, x.bad, x.text)).join(''); };
     for (const g of ME ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5]) {
       if (g === (ME ? 2 : 3)) cells += '<div class="mid"></div>';
       for (let c = 0; c < 3; c++) {
-        const u = G.at(g, c), gh = ghosts.find(([, d]) => d[0] === g && d[1] === c), cr = G.P.find(q => q.crystal && q.crystal.g === g && q.crystal.c === c), pk = u ? us.includes(u) : moves.some(m => m[0] === g && m[1] === c), lab = ['後衛', '中衛', '前衛', '前衛', '中衛', '後衛'][g];
-        const rg = ru && G.top(ru).shape.some(([a, b]) => g === ru.g + a * G.fwd(ru.p) && c === ru.c + b); const hint = pk && r && r.why === 'setup' ? setupHint(r, g, c) : ''; let h = `<span class="rk">${pk ? 'ここに置く' : pcv() && c === 1 && (g === 1 || g === 4) ? '<i class="zl">LEADER</i>' + lab : lab}${hint ? `<small class="sh ${hint}">${hint === 'full' ? '効果が発動' : '効果の準備'}</small>` : ''}</span>`;
-        if (G.isBlocked(g, c)) { const b = G.blocked.find(b => b.g === g && b.c === c); h = `<span class="rk"><b>封鎖中</b><small>${till(b)}</small></span>`; } if (cr) h = card(53, '伝説の結晶', `<span class="dieb">${cdie(cr.crystal.n)}<span>残り</span></span>`); if (gh) h = gh[2] ? `<span class="pic"><img src="${src('back')}" alt="裏向きのキャラ" draggable="false"></span>` : card(gh[0].id, C[gh[0].id].name, '');
-        const fd = u && u.p !== ME && u.hide; if (fd) h = `<span class="pic"><img src="${src('back')}" alt="" draggable="false"></span>`; else if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[t.at]} ${G.attrs(u).join('・')}</span>`, mk(u), u.leader, G.turn && G.stuck(u) ? `<em class="na" title="${G.stuck(u)}"><span>攻撃</span><span>不可</span></em>` : '', u.awk && pcv() ? u.base.id : 0); }
+        const u = G.at(g, c), gh = ghosts.find(([, d]) => d[0] === g && d[1] === c), cr = G.setAt(g, c), pk = u ? us.includes(u) : moves.some(m => m[0] === g && m[1] === c), lab = ['後衛', '中衛', '前衛', '前衛', '中衛', '後衛'][g];
+        const rg = ru && G.shp(ru).some(([a, b]) => g === ru.g + a * G.fwd(ru.p) && c === ru.c + b); const hint = pk && r && r.why === 'setup' ? setupHint(r, g, c) : ''; let h = `<span class="rk">${pk ? 'ここに置く' : pcv() && c === 1 && (g === 1 || g === 4) ? '<i class="zl">LEADER</i>' + lab : lab}${hint ? `<small class="sh ${hint}">${hint === 'full' ? '効果が発動' : '効果の準備'}</small>` : ''}</span>`;
+        if (G.isBlocked(g, c)) { const b = G.blocked.find(b => b.g === g && b.c === c); h = `<span class="rk"><b>封鎖中</b><small>${till(b)}</small></span>`; } if (cr) h = card(cr.x.id, C[cr.x.id].name, `<span class="dieb">${cdie(cr.n)}<span>残り</span></span>`) + useDot(G.half(ME, g) && isMain() ? cr.x.uid : -1); if (gh) h = gh[2] ? `<span class="pic"><img src="${src('back')}" alt="裏向きのキャラ" draggable="false"></span>` : card(gh[0].id, C[gh[0].id].name, '');
+        const fd = u && u.p !== ME && u.hide; if (fd) h = `<span class="pic"><img src="${src('back')}" alt="" draggable="false"></span>`; else if (u) { const t = G.top(u); h = card(t.id, t.name, `${row(u, 'atk')}${row(u, 'def')}<span class="ty">${TYPE[G.typ(u)]} ${G.attrs(u).join('・')}</span>`, mk(u), u.leader, G.turn && G.stuck(u) ? `<em class="na" title="${G.stuck(u)}"><span>攻撃</span><span>不可</span></em>` : '', u.awk && pcv() ? u.base.id : 0) + (u.ct !== undefined ? ctb('◇' + u.ct) : ''); }
         const ua = u && !fd && u.p === ME && isMain() ? G.abilities(u).filter(b => !b.no) : [], ab = ua.length ? `<em class="abb" role="img" aria-label="使えるアビリティ: ${esc(ua.map(b => abi(u, b.k) ? abi(u, b.k)[1].replace(/｜/g, '') : b.l).join('、'))}" title="使えるアビリティ: ${esc(ua.map(b => abi(u, b.k) ? abi(u, b.k)[1].replace(/｜/g, '') : b.l).join('、'))}"><svg viewBox="0 0 24 24">${ICO[(abi(u, ua[0].k) || ['awk'])[0]]}</svg>${ua.length > 1 ? `<b>${ua.length}</b>` : ''}</em>` : '';
-        const lk = u && can.includes(u) ? lack(ru, u) : null; cells += `<button ${lk ? `data-s="${lk.miss ? '×' : `不足 -${lk.n}`}"` : ''} ${u ? `data-uid="${u.uid}"` : ''} data-t="${lk ? (lk.miss ? '届かない' : `攻撃力不足 -${lk.n}`) : u && can.includes(u) ? '攻撃成功' : ''}" class="cell ${fd ? 'fdn' : ''} ${u && u.leader ? 'lead' : ''} ${lk ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p !== ME ? 'e' : ''} ${pk ? 'pick' : ''} ${(ru && ru === u) || (u && r && r.t === 'cell' && r.unit === u) ? 'sel' : ''} ${u && r && r.t === 'cell' && r.unit !== u && canBack() && back.units.includes(u) ? 're' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${mode === 'moved' && sel.from[0] === g && sel.from[1] === c ? 'from' : ''} ${rg ? 'rng' + ({ 近: ' near', 遠: ' far', 魔: ' mag' }[G.top(ru).at]) : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${(g < 3) !== !!ME ? '相手' : '自分'}の${lab}${'左中右'[c]} ${fd ? '裏向きのキャラ' : u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}${ab}</button>`;
+        const lk = u && can.includes(u) ? lack(ru, u) : null; cells += `<button ${lk ? `data-s="${lk.miss ? '×' : `不足 -${lk.n}`}"` : ''} ${u ? `data-uid="${u.uid}"` : ''} data-t="${lk ? (lk.miss ? '届かない' : `攻撃力不足 -${lk.n}`) : u && can.includes(u) ? '攻撃成功' : ''}" class="cell ${fd ? 'fdn' : ''} ${u && u.leader ? 'lead' : ''} ${lk ? 'weak' : ''} ${u ? 'u' : ''} ${u && u.p !== ME ? 'e' : ''} ${pk ? 'pick' : ''} ${(ru && ru === u) || (u && r && r.t === 'cell' && r.unit === u) ? 'sel' : ''} ${u && r && r.t === 'cell' && r.unit !== u && canBack() && back.units.includes(u) ? 're' : ''} ${G.isBlocked(g, c) ? 'blk' : ''} ${mode === 'moved' && sel.from[0] === g && sel.from[1] === c ? 'from' : ''} ${rg ? 'rng' + ({ 近: ' near', 遠: ' far', 魔: ' mag' }[G.typ(ru)]) : ''} ${u && can.includes(u) ? 'can' : ''}" data-g="${g}" data-c="${c}" aria-label="${(g < 3) !== !!ME ? '相手' : '自分'}の${lab}${'左中右'[c]} ${fd ? '裏向きのキャラ' : u ? G.name(u) + ' 攻撃力' + G.atk(u) + ' 防御力' + G.def(u) : ''}">${h}${ab}</button>`;
       }
     }
-    const eq = (q, s, l) => q[s] ? `<button class="eq" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}${q.protAll >= G.turn && G.turn || q.protOpp >= G.turn && G.turn ? `<i class="gbd" role="img" aria-label="破壊不可" title="この装備はカードの効果で破壊されません"><svg viewBox="0 0 24 24"><path d="${SHD}"/><path class="lk" d="M9 11V9.2a3 3 0 0 1 6 0V11"/><rect class="lkb" x="7.8" y="11" width="8.4" height="6.2" rx="1.2"/></svg></i><em class="guard">破壊不可</em>` : ''}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
+    const eqn = (q, s) => { const e = G.ec(q.i, s); return e.n !== undefined && s === 'artifact' ? ctb(e.n) : e.n ? ctb(sg(e.n)) : e.d && e.until >= G.turn ? ctb('+' + e.d) : ''; };
+    const eq = (q, s, l) => q[s] ? `<button class="eq ${s === 'artifact' ? 'z-art' : ''}" data-eq="${q.i}${s}" data-v="${q[s].id}" aria-label="${l} ${BF.full(q[s].id)}">${img(q[s].id)}${eqn(q, s)}${useDot(q.i === ME && isMain() ? s : -1)}${q.protAll >= G.turn && G.turn || q.protOpp >= G.turn && G.turn ? `<i class="gbd" role="img" aria-label="破壊不可" title="この装備はカードの効果で破壊されません"><svg viewBox="0 0 24 24"><path d="${SHD}"/><path class="lk" d="M9 11V9.2a3 3 0 0 1 6 0V11"/><rect class="lkb" x="7.8" y="11" width="8.4" height="6.2" rx="1.2"/></svg></i><em class="guard">破壊不可</em>` : ''}</button>` : `<span class="eq none" data-eq="${q.i}${s}">${l}<br>なし</span>`;
     // PCはプレイマットの形に並べる。相手の側は180度回した配置
     const pile = (q, k, en, jp, L, at) => { const top = k === 'deck' ? 'back' : L.length && L[L.length - 1].id, tag = k === 'deck' ? 'span' : 'button'; return `<${tag} class="zn z-${k}" data-${at}="${q.i}" ${k === 'deck' ? '' : `aria-label="${jp} ${L.length}枚を見る"`}><i class="zl">${en}</i>${L.length ? `<img src="${src(top)}" alt="">` : ''}<span class="zc">${jp}<b>${L.length}</b></span></${tag}>`; };
     const zeq = (q, s, en, l) => q[s] ? eq(q, s, l) : `<span class="eq none" data-eq="${q.i}${s}" aria-label="${l}なし"><i class="zl">${en}</i></span>`;
     const mat = (q, cl) => `<div class="side mat ${cl} ${G.active === q.i && G.turn ? 'act' : ''} ${matOf(q.i) ? 'cm' : ''}"${matSt(q.i)}><div class="plate"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span>${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}${NET && !NET.spec && q.i === ME ? '<button class="cnt emb" data-emo aria-haspopup="true">スタンプ</button>' : ''}</div>
-<div class="zs zs-a"><span class="zn z-art"><i class="zl">ARTIFACT</i></span>${zeq(q, 'weapon', 'WEAPON', '武器')}${zeq(q, 'armor', 'ARMOR', '防具')}<span class="z-life" data-lf="${q.i}"><i class="zl">LIFE</i><span class="lfs">${'<i></i>'.repeat(Math.min(q.life.length, 8))}</span><b class="zc lf${Math.min(5, q.life.length)}">ライフ<b>${q.life.length}</b></b></span></div><div class="zs zs-b">${pile(q, 'ban', 'BANISH', '除外', q.exile, 'ex')}${pile(q, 'deck', 'DECK', 'デッキ', q.deck, 'dk')}${pile(q, 'trash', 'TRASH', '墓地', q.grave, 'gr')}</div></div>`;
-    const side = (q, cl) => pcv() ? mat(q, cl) : `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b class="lf${Math.min(5, q.life.length)}">ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}${NET && !NET.spec && q.i === ME ? '<button class="cnt emb" data-emo aria-haspopup="true">スタンプ</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}</div>${effs(q.i)}</div>`;
+<div class="zs zs-a">${q.artifact ? eq(q, 'artifact', 'アーティファクト') : `<span class="zn z-art" data-eq="${q.i}artifact"><i class="zl">ARTIFACT</i></span>`}${zeq(q, 'weapon', 'WEAPON', '武器')}${zeq(q, 'armor', 'ARMOR', '防具')}<span class="z-life" data-lf="${q.i}"><i class="zl">LIFE</i><span class="lfs">${'<i></i>'.repeat(Math.min(q.life.length, 8))}</span><b class="zc lf${Math.min(5, q.life.length)}">ライフ<b>${q.life.length}</b></b></span></div><div class="zs zs-b">${pile(q, 'ban', 'BANISH', '除外', q.exile, 'ex')}${pile(q, 'deck', 'DECK', 'デッキ', q.deck, 'dk')}${pile(q, 'trash', 'TRASH', '墓地', q.grave, 'gr')}</div></div>`;
+    const side = (q, cl) => pcv() ? mat(q, cl) : `<div class="side ${cl} ${G.active === q.i && G.turn ? 'act' : ''}"><div class="info"><h3>${q.name}${G.turn || G.first !== undefined ? `<span class="ord ${G.first === q.i ? 'a' : ''}">${G.first === q.i ? '先攻' : '後攻'}</span>` : ''}</h3><span class="life" data-lf="${q.i}">${'<i></i>'.repeat(Math.min(q.life.length, 8))}<b class="lf${Math.min(5, q.life.length)}">ライフ${q.life.length}</b></span><span class="cnt" data-hd="${q.i}">手札 <b class="${q.hand.length >= 10 ? 'hot' : ''}">${q.hand.length}</b></span><span class="cnt" data-dk="${q.i}">デッキ <b>${q.deck.length}</b></span><button class="cnt" data-gr="${q.i}">墓地を見る <b>${q.grave.length}</b></button>${q.exile.length ? `<button class="cnt" data-ex="${q.i}">除外 <b>${q.exile.length}</b></button>` : ''}${opt.open && !NET && q.i === OP ? '<button class="cnt" id="oh">手札を見る</button>' : ''}${NET && !NET.spec && q.i === ME ? '<button class="cnt emb" data-emo aria-haspopup="true">スタンプ</button>' : ''}</div><div class="eqs">${eq(q, 'weapon', '武器')}${eq(q, 'armor', '防具')}${q.artifact || match.decks.some(hasS2) ? eq(q, 'artifact', 'アーティ<br>ファクト') : ''}</div>${effs(q.i)}</div>`;
     const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(ME, x) || !G.cantSwitch(ME, x) : k === 'awk' ? !G.cantAwaken(ME, x) : k === 'equip' ? !G.cantEquip(ME, x) : !G.cantPlay(ME, x); };
     let msg = G.attack ? '攻撃しています' : `${FOE()}が考えています`, btn = ''; if (!G.attack && G.active === ME && G.turn) msg = NET && NET.wtx ? esc(NET.wtx) : '';
     if (r) {
@@ -2702,7 +2762,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const pop = popOn(acts, r); app.innerHTML = `<div class="battle ${pcv() ? 'pcm' : ''} ${acts ? 'acting' : ''} ${cur() && !(acts && acts.card) ? 'fight' : ''} ${G.attack && !(acts && acts.card) ? 'seeh' : ''} ${r && r.why === 'shift' ? 'shf' : ''} ${mover ? 'mvr' : ''} ${late ? 'stp' : ''}"><aside class="pane">${late ? setupHtml(r) : r && r.why === 'shift' && !pop ? shiftHtml(r) : paneHtml(acts, pop)}${(cur() || mover) && r && !acts ? `<div class="ask">${mover ? face(mover) : ''}<div class="msg">${msg}</div><div class="row">${btn}</div></div>` : ''}</aside>${side(foe, 'foe')}${pcv() ? `<div class="efz ef-f">${effs(OP)}</div><div class="efz ef-m">${effs(ME)}</div>` : ''}<div class="board">${cells}${r && r.why === 'setup' && r.card && !late ? setupHtml(r) : ''}</div>${side(me, 'me')}<div class="log ${lo ? 'open' : ''}"><ol>${G.log.slice(-160).map(l => `<li class="${l.p === undefined ? 'tn' : 'p' + (l.p === ME ? 0 : 1)}">${esc(l.s.replace(/^--- | ---$/g, ''))}</li>`).join('')}</ol><div class="row"><button id="cl">記録をコピー</button><button id="sp">速さ: ${opt.fast ? '速い' : '普通'}</button><button id="sw" title="使ったカードの表示">表示: ${opt.show === 'quick' ? '瞬間' : 'タップまで'}</button>${feat('mats') ? `<button id="mtb">マット: ${matOf(ME) || '標準'}</button>` : ''}${sndBtns()}${NET && !NET.spec ? '<button id="sur">降参する</button>' : ''}<button id="qt">ゲームを終了する</button><button id="lx" class="only-n">閉じる</button></div></div>
 <div class="hand"><div class="cards">${me.hand.map((x, i) => `<button class="hc ${main && !usable(x) ? 'off' : ''} ${sel && sel.x === x ? 'sel' : ''}" data-h="${i}" data-uid="${x.uid}">${img(x.id)}</button>`).join('')}</div><div class="ctl"><div class="msg" aria-live="polite">${pop && (pend.acts || popMsg(r)) ? 'カードのそばの窓で選んでください' : msg}</div><div class="row">${pop && (pend.acts || popMsg(r)) ? '' : btn}<button id="ol" class="only-n">記録・設定</button></div></div></div>${pop ? `<div class="pop ${acts ? '' : 'say'}" role="dialog" aria-label="${esc(acts ? acts.title : '選んでください')}">${acts ? `${acts.card ? img(acts.card) : ''}${(r && r.t === 'counter') || (cur() && cur().pre) ? vdHtml() : ''}${actsHtml(acts)}` : r && r.why === 'shift' ? shiftHtml(r) : `<p>${msg}</p>${btn ? `<div class="row">${btn}</div>` : ''}`}</div>` : ''}</div>`;
     popAt(r); matLay(); avLay(); if (NET) tmPaint(); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
-    on('[data-s]', b => { const x = r.list.find(x => x.uid === +b.dataset.s); if (!x) return r.why === 'shift' ? (snd('undo'), boot(hist.slice(0, shiftAt), true)) : canCancel() && cancel(); pick = pick === x.uid && r.list.length > 1 ? null : x.uid; pvId = x.id; snd('pick'); render(); }); on('.cell', b => cellClick(+b.dataset.g, +b.dataset.c)); on('[data-v]', b => zoomIn(+b.dataset.v)); on('[data-gr]', b => showPile(G.P[b.dataset.gr].grave, `${G.P[b.dataset.gr].name}の墓地`)); on('[data-ex]', b => showPile(G.P[b.dataset.ex].exile, `${G.P[b.dataset.ex].name}の除外カード`)); on('#oh', () => showPile(foe.hand, 'CPUの手札'));
+    on('[data-s]', b => { const x = r.list.find(x => x.uid === +b.dataset.s); if (!x) return r.why === 'shift' ? (snd('undo'), boot(hist.slice(0, shiftAt), true)) : canCancel() && cancel(); pick = pick === x.uid && r.list.length > 1 ? null : x.uid; pvId = x.id; snd('pick'); render(); }); on('.cell', b => cellClick(+b.dataset.g, +b.dataset.c)); on('[data-v]', b => { const s = b.dataset.eq && b.dataset.eq.slice(1); if (s && +b.dataset.eq[0] === ME && isMain() && !(sel && sel.mode) && fUse(s).length) { sel = sel && sel.f === s ? null : { f: s }; pvId = +b.dataset.v; pvU = null; return render(); } zoomIn(+b.dataset.v); }); on('[data-gr]', b => showPile(G.P[b.dataset.gr].grave, `${G.P[b.dataset.gr].name}の墓地`)); on('[data-ex]', b => showPile(G.P[b.dataset.ex].exile, `${G.P[b.dataset.ex].name}の除外カード`)); on('#oh', () => showPile(foe.hand, 'CPUの手札'));
     if (r && EQB(r.why) && pend.acts) r.opts.forEach((o, i) => { const e = app.querySelector(`button[data-eq="1${o.k}"]`); if (!e) return; e.classList.add('axe'); e.setAttribute('aria-label', `${o.l}を破壊する`); e.onclick = () => pend.acts.list[i].f(); });
     on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('[data-mz]', b => zoomIn(+b.dataset.mz)); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
     on('#et', async b => { const can = me.units.some(u => !G.cantAttack(u)); if (me.hand.length > 10) { if (await choose('手札が10枚を超えています', [['yes', 'ターンを終了する', 'pri'], ['no', '続ける']], `手札が${me.hand.length}枚あるので、ターンの終わりに10枚になるよう${me.hand.length - 10}枚捨てることになります。${can ? 'まだ攻撃できるキャラもいます。' : ''}`, { at: '#et' }) === 'yes' && isMain()) answer({ a: 'end' }); return; } if (!can && !b.classList.contains('etc')) { b.classList.add('etc'); b.textContent = 'もう一度押して終了'; clearTimeout(b._t); b._t = setTimeout(() => { if (b.isConnected) { b.classList.remove('etc'); b.textContent = 'ターンを終了する'; } }, 3000); return; } if (me.units.some(u => !G.cantAttack(u)) && await choose('ターンを終了しますか', [['yes', '攻撃せずに終了する'], ['no', '続ける']], 'まだ攻撃できるキャラがいます。', { at: '#et' }) !== 'yes') return; answer({ a: 'end' }); });
@@ -2714,15 +2774,15 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const showPile = (p, t) => { const keep = [...layer.childNodes]; layer.innerHTML = ''; pickCards({ t: 'info', title: `${t}(${p.length}枚)`, cards: p.slice().reverse() }).then(() => layer.append(...keep)); if (!p.length) $('#layer .pg').innerHTML = 'カードはありません。'; $('#ok').textContent = '閉じる'; const m = $('#mn'); if (m) m.remove(); };
   // 伝説の結晶を選んでいる間は、置けるマスを光らせ、マスを押すとそのまま使って置く
   let cryTo = null; const cryOn = () => !!(sel && sel.x && sel.x.id === 53 && !sel.mode && !G.cantPlay(ME, sel.x));
-  const cryCells = () => (ME ? [0, 1, 2] : [3, 4, 5]).flatMap(g => [0, 1, 2].map(c => [g, c])).filter(([g, c]) => !G.at(g, c) && !G.isBlocked(g, c) && !G.P.some(q => q.crystal && q.crystal.g === g && q.crystal.c === c));
+  const cryCells = () => (ME ? [0, 1, 2] : [3, 4, 5]).flatMap(g => [0, 1, 2].map(c => [g, c])).filter(([g, c]) => !G.at(g, c) && !G.isBlocked(g, c) && !G.setAt(g, c));
   function handClick(x) { if (!isMain()) return zoomIn(x.id); sel = sel && sel.x === x && !sel.mode ? null : { x }; pvId = x.id; pvU = null; render(); }
   function cellClick(g, c) {
     const r = pend && pend.r, u = G.at(g, c), hit = L => L.some(m => m[0] === g && m[1] === c), mode = isMain() && sel && sel.mode;
     if (isPut(r)) { const x = picked(r); if (!hit(r.cells)) return; if (!x) return toast('先に、置くキャラを選んでください'); pick = null; return answer([g, c, x.uid]); } if (r && r.t === 'cell' && hit(r.cells)) return answer([g, c]); if (u && r && r.t === 'cell' && canBack() && back.units.includes(u)) return u === r.unit ? rechoose() : rechoose(u); if (r && r.t === 'unit' && u && r.units.includes(u)) { if (r.why === 'target') { sel = { aim: u }; return render(); } return answer(u); }
     if (isMain() && cryOn() && hit(cryCells())) { cryTo = [g, c]; lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'play', x: sel.x }); }
-    if (mode === 'move' && hit(G.steps(sel.u, G.moveRange(sel.u)))) return askMove(sel.u, [g, c]); if ((mode === 'attack' || mode === 'confirm') && u && G.reach(sel.u).includes(u)) { sel = { u: sel.u, mode: 'confirm', t: u }; snd('pick'); return render(); }
+    if (mode === 'move' && hit(G.walk(sel.u))) return askMove(sel.u, [g, c]); if ((mode === 'attack' || mode === 'confirm') && u && G.reach(sel.u).includes(u)) { sel = { u: sel.u, mode: 'confirm', t: u }; snd('pick'); return render(); }
     if (mode === 'place' && hit(G.placeCells(ME, sel.x))) { lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'place', x: sel.x, to: [g, c] }); } if (mode === 'switch' && u && u.p === ME && !u.leader) { lastQ = seen(unitEl(u)); return answer({ a: 'switch', x: sel.x, u }); }
-    if (u && u.p !== ME && u.hide) return toast('裏向きのキャラです。2人とも置き終わると表になります'); if (mode) return; if (!u) { if (G.P.some(q => q.crystal && q.crystal.g === g && q.crystal.c === c)) return zoomIn(53); if (isMain() && (sel || pvU)) deselect(); return; }
+    if (u && u.p !== ME && u.hide) return toast('裏向きのキャラです。2人とも置き終わると表になります'); if (mode) return; if (!u) { const z = G.setAt(g, c); if (z) { if (isMain() && G.half(ME, g) && fUse(z.x.uid).length) { sel = { f: z.x.uid }; pvId = z.x.id; pvU = null; return render(); } return zoomIn(z.x.id); } if (isMain() && (sel || pvU)) deselect(); return; }
     const id = (u.awk || u.base).id; if (cur() || (pend && pend.acts)) return zoomIn(id, u); if (pvU === u && !(isMain() && u.p === ME) && !wide()) return zoomIn(id, u);
     pvId = id; pvU = u; sel = isMain() && u.p === ME ? { u } : isMain() ? null : sel; render();
   }
@@ -2737,7 +2797,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const follow = e => { dg.im.style.transform = `translate(${e.clientX - dg.w / 2}px,${e.clientY - dg.h * .62}px) rotate(-2deg)`; const b = under(e); if (b !== dg.over) { if (dg.over) dg.over.classList.remove('over'); if (b) b.classList.add('over'); dg.over = b; } };
   function grab(e) {
     clearTimeout(dg.t); if (!isMain() || !dg.b.isConnected || layer.firstChild) { dg = null; return; } const no = G.cantMove(dg.u); if (no) { toast(no); dg = null; return; }
-    dg.on = true; dg.cells = G.steps(dg.u, G.moveRange(dg.u)); app.querySelectorAll('.cell').forEach(b => { b.classList.remove('rng', 'can', 'near', 'far', 'mag', 'sel'); if (dg.cells.some(m => m[0] === +b.dataset.g && m[1] === +b.dataset.c)) { b.classList.add('pick', 'dz'); b.querySelector('.rk').textContent = 'ここへ移動'; } }); dg.b.classList.add('lift');
+    dg.on = true; dg.cells = G.walk(dg.u); app.querySelectorAll('.cell').forEach(b => { b.classList.remove('rng', 'can', 'near', 'far', 'mag', 'sel'); if (dg.cells.some(m => m[0] === +b.dataset.g && m[1] === +b.dataset.c)) { b.classList.add('pick', 'dz'); b.querySelector('.rk').textContent = 'ここへ移動'; } }); dg.b.classList.add('lift');
     const q = box(dg.b.querySelector('.pic')); dg.h = Math.max(96 * FT0.u, q.height * 1.2); dg.w = dg.h * .7156; dg.im = document.createElement('img'); dg.im.src = src((dg.u.awk || dg.u.base).id); dg.im.className = 'drag'; dg.im.style.cssText = `width:${dg.w}px;height:${dg.h}px`; document.body.append(dg.im); follow(e);
   }
   const letGo = () => { if (!dg) return; clearTimeout(dg.t); if (dg.im) dg.im.remove(); const on = dg.on; dg = null; if (on && G) render(); };
@@ -2765,7 +2825,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   };
   document.addEventListener('pointerup', flEnd); document.addEventListener('pointercancel', flEnd);
   document.addEventListener('pointercancel', letGo); document.addEventListener('contextmenu', e => { if (dg || e.target.closest('.cell')) e.preventDefault(); });
-  BF.ui = { title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); if (!resume()) title();
+  BF.ui = { s2install, title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); const go = () => { if (!resume()) title(); }; if (load('s2', null)) Promise.race([idb('readonly', t => t.get('pack')).then(d => d && s2install(d)).catch(e => console.warn(e)), wait(4000)]).then(go); else go();
 })();
 </script>
 </body></html>
