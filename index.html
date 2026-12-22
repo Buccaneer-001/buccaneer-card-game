@@ -1195,7 +1195,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     const placeCells = (p, x) => { const g = rowG(p, { 近: 0, 遠: 1, 魔: 2 }[card(x).at]); return [0, 1, 2].filter(c => rules.blockPlace ? free(g, c) : !at(g, c)).map(c => [g, c]); };
     const cantSwitch = (p, x, u) => { const q = G.P[p]; if (card(x).kind !== 'base') return '基本キャラカードではありません'; if (q.switched || (!rules.sepSwitch && q.placed)) return 'このターンはもうスイッチできません'; if (q.banned && q.banned.uid === x.uid && q.banned.t === G.turn) return '「戦線離脱」で戻したキャラはこのターン登場できません'; if (u ? u.leader : !q.units.some(v => !v.leader)) return 'リーダーはスイッチできません'; return null; };
     const cantAwaken = (p, x, u) => { if (card(x).kind !== 'awk') return '覚醒キャラカードではありません'; const w = G.P[p].units.find(v => v.base.id === x.id - 1); if (!w || (u && u !== w)) return `フィールドに${card(x).name}がいません`; if (w.awk) return 'すでに覚醒しています'; return null; };
-    const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の装備は1ターンに1回です`; return null; };
+    const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q[k.slot] ? q.eq['x' + k.slot] === G.turn : q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の${q[k.slot] ? '交換' : '装備'}は1ターンに1回です`; return null; }; // 作者の裁定(2026-12-22): 空いた枠への「装備」と、付けている装備との「交換」は別々に数える(枠ごとに1ターン1回ずつ)
     const newUnit = (p, x, g, c, leader) => ({ uid: x.uid, p, base: x, awk: null, g, c, leader: !!leader, since: G.turn, mods: [], used: {} });
 
     // ---- 攻撃
@@ -1317,7 +1317,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         if (a.a === 'move') { no = cantMove(a.u) || (walk(a.u).some(c => c[0] === a.to[0] && c[1] === a.to[1]) ? null : 'そのマスには移動できません'); if (!no) { q.moved = true; await put(a.u, a.to); await hk('moved', a.u); } }
         else if (a.a === 'attack') { no = cantAttack(a.u) || (reach(a.u).includes(a.t) ? null : 'その相手は攻撃できません'); if (!no) { await attack(a.u, a.t); if (!rules.afterAttack) return; } }
         else if (a.a === 'play') { no = cantPlay(p, a.x); if (!no) await play(p, a.x); }
-        else if (a.a === 'equip') { no = cantEquip(p, a.x); if (!no) { const s = card(a.x).slot, old = q[s]; take(q.hand, a.x); if (old) q.hand.push(old); q[s] = a.x; setEc(p, s); q.eq[s] = G.turn; say(`${nm(p)}は${BF.full(a.x.id)}を装備`, p); await G.fx({ t: 'play', p, x: a.x }); G.by = a.x.id; await hk('equipped', p, a.x); } }
+        else if (a.a === 'equip') { no = cantEquip(p, a.x); if (!no) { const s = card(a.x).slot, old = q[s]; take(q.hand, a.x); if (old) q.hand.push(old); q[s] = a.x; setEc(p, s); q.eq[old ? 'x' + s : s] = G.turn; say(old ? `${nm(p)}は${BF.full(old.id)}を${BF.full(a.x.id)}に交換` : `${nm(p)}は${BF.full(a.x.id)}を装備`, p); await G.fx({ t: 'play', p, x: a.x }); G.by = a.x.id; await hk('equipped', p, a.x); } }
         else if (a.a === 'place') { no = cantPlace(p, a.x, a.to); if (!no) { take(q.hand, a.x); const u = newUnit(p, a.x, a.to[0], a.to[1]); q.units.push(u); q.placed = true; say(`${nm(p)}は${name(u)}を配置`, p); await G.fx({ t: 'play', p, x: a.x }); await enter(u); } }
         else if (a.a === 'switch') { no = cantSwitch(p, a.x, a.u); if (!no) { take(q.hand, a.x); const u = newUnit(p, a.x, a.u.g, a.u.c); say(`${nm(p)}は${name(a.u)}を${card(a.x).name}とスイッチ`, p); toHand(a.u); q.units.push(u); q.switched = true; await G.fx({ t: 'play', p, x: a.x }); await enter(u); } }
         else if (a.a === 'awaken') { no = cantAwaken(p, a.x); if (!no) { const u = q.units.find(v => v.base.id === a.x.id - 1); take(q.hand, a.x); u.awk = a.x; say(`${nm(p)}の${card(a.x).name}が覚醒`, p); await G.fx({ t: 'play', p, x: a.x }); await awakened(u); } }
@@ -2004,7 +2004,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   const TUT = [
     ['このゲームの目的', '<p>相手の<b>リーダーキャラ</b>を倒すと勝ちです。</p><p>リーダーが「攻撃成功」を受けた時、<b>装備破壊</b>も<b>ライフ</b>でも受けられないと、リーダーが倒れて負けになります。</p><p>デッキはキャラ5枚(リーダー1枚、サポート4枚)と、60枚以上のカードでできています。</p>'],
     ['フィールド', '<p>キャラは縦3×横3のマスに、最大3体まで置けます。相手に近い列から<b>前衛・中衛・後衛</b>です。</p><p>武器と防具は1枚ずつ装備でき、置いたキャラ全員の攻撃力・防御力が上がります。</p><p>サポートキャラ2枚とデッキの2枚、合わせて4枚が<b>ライフ</b>になります。</p>'],
-    ['ターンの流れ', '<p><b>ドロー</b> → <b>メイン</b> → <b>アタック</b> → <b>ターンエンド</b> の順に進みます(先攻の1ターン目はドローなし)。</p><p>メインでは、キャラの通常移動(縦か横に1マス、1回)、カードの使用、アビリティ、キャラのスイッチか配置(1回)、武器と防具の配置か入れ替え(各1回)が、好きな順にできます。</p><p>攻撃は1ターンに1回。お互い1ターン目は攻撃できません。</p>'],
+    ['ターンの流れ', '<p><b>ドロー</b> → <b>メイン</b> → <b>アタック</b> → <b>ターンエンド</b> の順に進みます(先攻の1ターン目はドローなし)。</p><p>メインでは、キャラの通常移動(縦か横に1マス、1回)、カードの使用、アビリティ、キャラのスイッチか配置(1回)、武器と防具の装備(各1回)と交換(各1回)が、好きな順にできます。</p><p>攻撃は1ターンに1回。お互い1ターン目は攻撃できません。</p>'],
     ['攻撃のしかた', '<p>カードの図の色のついたマスが<b>射程</b>です。射程にいる相手1体を攻撃できます。</p><p>攻撃力が相手の防御力<b>以上</b>なら<b>攻撃成功</b>、<b>未満</b>なら<b>攻撃命中</b>(命中時の効果だけ起きる)です。</p><p><b>近距離</b>はキャラを飛び越して攻撃できません。<b>遠距離</b>は味方なら飛び越せます。<b>魔法型</b>は敵も味方も飛び越せます。</p>'],
     ['練習の対戦', '<p>このあとCPUと練習の対戦をします。初めての場面になると、画面の上に説明が出ます。カードを選ぶと、左の欄に大きく表示されて、できることが並びます。迷ったら「1つ戻す」で戻せます。</p><p><b>使うスターターデッキを選んでください。</b>相手は残りの2つから選ばれます。</p>%DECKS%']
   ];
@@ -2020,7 +2020,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   const PUZ = [
     { t: '射程に入れ', lv: '易', cat: 0, goal: '相手のライフは0枚です。このターンのうちに、相手のリーダーへの攻撃を成功させてください。', hint: '遠距離キャラの射程は、まっすぐ前の3マスです。攻撃の前に1回だけ通常移動できます。', ans: 'フクロウを中衛の中へ移動して、セクレアを攻撃します(攻撃力8対防御力7)。',
       me: { units: [[9, 4, 0, 1]], life: 3 }, foe: { units: [[13, 1, 1, 1]], life: 0 } },
-    { t: '剣を選べ', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーの防御力は13です。武器の装備は1ターンに1回です。', hint: '属性が合う剣は、攻撃力がさらに上がります。キャラの属性を確かめましょう。', ans: '闇の剣を装備して、闇属性のアスタロトで攻撃します(7+6=13)。諸刃の剣では12です。',
+    { t: '剣を選べ', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーの防御力は13です。武器の装備と交換は、それぞれ1ターンに1回です。', hint: '属性が合う剣は、攻撃力がさらに上がります。キャラの属性を確かめましょう。', ans: '闇の剣を装備して、闇属性のアスタロトで攻撃します(7+6=13)。諸刃の剣では12です。',
       me: { units: [[9, 5, 2, 1], [15, 4, 1]], hand: [74, 75, 77, 82], life: 3 }, foe: { units: [[13, 1, 1, 1]], life: 0, armor: 94 } },
     { t: '魔法は飛び越える', lv: '易', cat: 0, goal: '相手のライフは0枚です。相手のリーダーへの攻撃を成功させてください。', hint: '遠距離キャラは、間にいる相手キャラに遮られます。魔法型キャラは相手キャラを越えて攻撃できますが、後衛から3マス先は相手の前衛です。', ans: 'アスタロトを中衛の左へ移動して、斜め3マス先のセクレアを攻撃します(7対7)。',
       me: { units: [[9, 4, 1, 1], [15, 5, 0]], life: 3 }, foe: { units: [[13, 1, 1, 1], [25, 2, 1]], life: 0 } },
@@ -2689,7 +2689,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (sel.f !== undefined) { const L = fUse(sel.f), id = L.length && L[0].id; return !id ? null : { title: BF.full(id), list: L.map(b => ({ l: b.l, ab: 'awk', no: b.no, f: go({ a: 'use', k: b.k }) })) }; }
     if (sel.u) { const u = sel.u; return { title: G.name(u), list: [{ l: '攻撃する', ab: 'wp', no: G.cantAttack(u), f: mode('attack') }, { l: '移動する', ab: 'mv', no: G.cantMove(u), f: mode('move') }].concat(G.abilities(u).map(b => { const d = abi(u, b.k), v = { a: 'ability', u, k: b.k }; return { l: d ? d[1] : b.l, s: d && d[2], ab: d ? d[0] : 'awk', no: b.no, f: b.k === 'ast' ? () => overHand(() => answer(v), 'このアビリティを使うと、ターンが終わります。', '使う', G.top(u).id === 16 ? 1 : 0) : go(v) }; })) }; }
     const x = sel.x, k = C[x.id], a = []; if (k.kind === 'base') a.push({ l: '配置する', no: G.cantPlace(ME, x), f: mode('place') }, { l: '場のキャラとスイッチする', no: G.cantSwitch(ME, x), f: mode('switch') }); if (k.kind === 'awk') a.push({ l: '覚醒させる', no: G.cantAwaken(ME, x), f: go({ a: 'awaken', x }) });
-    if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `装備する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(ME, x), cau: CAU[x.id], f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
+    if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `交換する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(ME, x), cau: CAU[x.id], f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
   }
   const EQB = w => w === 'axe' || w === 'breakeq'; // 相手の装備を選んで破壊する質問(破壊の斧のSP、60番のカード)
   const deselect = () => { sel = null; pvU = null; render(); };
