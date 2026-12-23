@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="b641490f42"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="4c82bbaa8a"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -623,6 +623,9 @@ body:has(.battle) #admb{display:none}
 /* 短い知らせは、窓が開いている時も見えるように手前に出す */
 #toast{z-index:9600}
 @supports(-webkit-touch-callout:none){@media(max-width:760px) and (orientation:portrait){.log.open{top:34px}}}
+/* スマホ: 手札を画面の端から離すため、案内の文→手札→ボタンの順に並べる */
+@media(max-width:760px){.hand{flex-direction:column}.ctl{display:contents}.hand .ctl .msg{order:0}.hand .cards{order:1;flex:none}.hand .ctl .row{order:2;flex:none}.hand>.ctl>*{flex:none}
+.hsa .battle{padding-bottom:20px}.hsa .battle:is(.stp,.seeh){padding-bottom:34px}.hsa .log.open{bottom:34px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -1909,8 +1912,12 @@ window.BF = window.BF || {}; BF.DECKS = [
   // 対戦中の短い知らせは、盤面・ライフ・手札の数に重ねず、案内の文(.ctl .msg)か左の欄の上に出す。置く場所がなければ、元の位置のまま
   const visEl = q => { const e = $(q); return e && e.getClientRects().length && e.offsetHeight ? e : null; };
   function noteAt(e) {
-    e.style.left = e.style.top = e.style.bottom = e.style.width = e.style.maxWidth = e.style.transform = ''; const m = $('.battle') && (visEl('.hand .ctl .msg') || visEl('.pane')); if (!m) return false;
-    const q = m.getBoundingClientRect(); e.style.bottom = 'auto'; e.style.transform = 'none'; e.style.maxWidth = q.width + 'px'; e.style.width = 'max-content'; const w = e.offsetWidth, h = e.offsetHeight; e.style.left = q.left + (q.width - w) / 2 + 'px'; e.style.top = Math.max(4, Math.min(innerHeight - h - 4, pcv() && m.matches('.msg') ? q.bottom - h : q.top + parseFloat(getComputedStyle(m).paddingTop))) + 'px'; return true;
+    e.style.left = e.style.top = e.style.bottom = e.style.width = e.style.maxWidth = e.style.transform = e.style.padding = e.style.fontSize = e.style.lineHeight = ''; const m = $('.battle') && (visEl('.hand .ctl .msg') || visEl('.pane')); if (!m) return false;
+    const q = m.getBoundingClientRect(); e.style.bottom = 'auto'; e.style.transform = 'none'; e.style.maxWidth = q.width + 'px'; e.style.width = 'max-content'; let y0 = q.top + parseFloat(getComputedStyle(m).paddingTop);
+    const ov = () => y0 + e.offsetHeight > q.bottom + 4; if (innerWidth <= 760 && ov()) { // スマホは案内の文のすぐ下が手札なので、欄に収まる大きさにする。それでも長い時は、手札の下のボタン列の上に出す
+      e.style.padding = '2px 10px'; e.style.fontSize = '12px'; e.style.lineHeight = '1.4'; const rw = visEl('.hand .ctl .row'); if (ov()) y0 = q.top; if (ov() && rw) y0 = rw.getBoundingClientRect().top;
+    }
+    const w = e.offsetWidth, h = e.offsetHeight; e.style.left = q.left + (q.width - w) / 2 + 'px'; e.style.top = Math.max(4, Math.min(innerHeight - h - 4, pcv() && m.matches('.msg') ? q.bottom - h : y0)) + 'px'; return true;
   }
   let tt; const toast = s => { const t = $('#toast'); t.textContent = s; noteAt(t); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
   const SAMPLE = { id: 'sample', name: 'フィジカルネクロフェルロ', leader: 7, base: [7, 3, 11, 15, 19], cards: [[4, 1], [8, 2], [12, 1], [16, 1], [20, 1], [29, 4], [32, 4], [33, 4], [44, 4], [53, 4], [57, 2], [58, 3], [59, 3], [60, 4], [61, 2], [62, 4], [63, 2], [65, 2], [69, 4], [72, 2], [78, 3], [80, 3], [93, 2], [101, 3]] };
@@ -3028,6 +3035,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     $('#upy').onclick = e => upGo(e.currentTarget); $('#upn').onclick = () => { upNo = true; closeDlg(); };
   }
   if (BUILD) { setTimeout(upCheck, 4000); setInterval(upCheck, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) upCheck(); }); }
+  if (navigator.standalone && screen.height >= 780 && /iPhone/.test(navigator.userAgent)) document.documentElement.classList.add('hsa'); // ホーム画面から開いたiPhone(ホームボタンなし): 下端のスワイプはiOSの操作になるので、対戦画面の下を空ける
   BF.ui = { s2install, title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); const go = () => { if (!resume()) title(); }; if (load('s2', null)) Promise.race([idb('readonly', t => t.get('pack')).then(d => d && s2install(d)).catch(e => console.warn(e)), wait(4000)]).then(go); else go();
 })();
 </script>
