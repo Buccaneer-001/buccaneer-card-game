@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="324224d266"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ddaabbbf53"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2634,11 +2634,16 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (r.t === 'info') return true; if (r.t === 'main') return { a: 'end' }; if (r.t === 'counter') return null; if (r.why === 'damage') return ['life', 'equip', 'ko'].find(k => r.opts.some(o => o.k === k)) || r.opts[0].k;
     if (r.opt) return null; return autoA(r);
   }
+  // 配置場所で効果が変わるアビリティを持つ自分のキャラが動いたら、そのキャラを選んだ状態にして、新しい場所の効果をすぐ見せる(使えるかどうかは問わない)
+  let posM = null; const posAb = () => {
+    const now = new Map(G.units(ME).map(u => [u, { at: u.g + ',' + u.c, id: G.top(u).id, l: G.abilities(u).map(b => b.l).join('|') }])), was = posM && posM.G === G && posM.t === G.turn ? posM.now : null; posM = { G, t: G.turn, now };
+    if (was) for (const [u, v] of now) { const o = was.get(u); if (o && o.at !== v.at && o.id === v.id && o.l !== v.l) { sel = { u }; pvU = u; pvId = v.id; return; } }
+  };
   const human = r => {
     if (r.t === 'cards' || r.t === 'order' || r.t === 'info') { render(); const v = pickCards(r, { cancel: canCancel() && cancel, atk: strip() }); near(() => anchor(r), r.cards.length); return v; }
     if (r.why === 'damage') { render(); const v = damage(r); near(() => anchor(r)); return v; }
     return new Promise(res => {
-      pend = { r, res }; sel = null; if (r.card) pvId = r.card.id;
+      pend = { r, res }; sel = null; if (r.card) pvId = r.card.id; if (r.t === 'main') posAb();
       const ct = cryTo; cryTo = null; if (ct && r.t === 'cell' && r.why === 'crystal' && r.cells.some(m => m[0] === ct[0] && m[1] === ct[1])) return answer(ct);
       if (r.t === 'opt') { const c = r.why === 'breakeq' && G.attack ? G.top(G.attack.u).id : ASKS[r.why] || (BF.ASKS2 || {})[r.why] || (r.src && r.src.id) || null, was = [pvId, pvU]; if (c) { pvId = c; pvU = null; } pend.acts = { title: ttl(r), src: srcHtml(r), note: howTxt(r), card: c, hand: r.why === 'mulligan' && r.p === ME, list: r.opts.map(o => ({ l: o.l, ic: EQB(r.why) && G.P[1 - r.p][o.k] ? { weapon: 'wp', armor: 'ar', artifact: 'af' }[o.k] : null, id: EQB(r.why) && G.P[1 - r.p][o.k] ? G.P[1 - r.p][o.k].id : null, f: () => { if (c) [pvId, pvU] = was; answer(o.k); } })) };
         if (GQ[r.why]) pend.acts.list.push({ l: 'この対戦ではもう聞かない', f: () => { if (c) [pvId, pvU] = was; (match.gq = match.gq || {})[r.why] = 1; toast('相手のターン中に、画面下のボタンで次のターンに使う予約ができます'); answer('no'); } }); }
