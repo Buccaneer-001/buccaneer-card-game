@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="0975989051"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="324224d266"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -633,6 +633,13 @@ body:has(.battle) #admb{display:none}
 .pnav .tbgm{flex:none}@media(max-width:400px){.pnav{flex-wrap:wrap;justify-content:center;gap:6px;padding:0 6px}.pnav #tb{flex:1 0 100%;text-align:left}.pnav .tsnd{flex-wrap:wrap;justify-content:center}}
 /* スマホの窓: 下のボタンの段を減らして、カードを見る場所を広く取る */
 @media(max-width:760px){.dlg .foot{padding:8px 12px 10px;gap:6px 8px}.dlg .foot .sp{display:none}.dlg #cn{font-size:13px}.dlg .foot button.txt{min-height:36px}.dlg .body{padding-left:12px;padding-right:12px}}
+/* 対戦中の窓: 見出しなどを押したまま動かせる。「盤面を見る」の間は、見出しと「選択に戻る」だけの小さい窓にする */
+body:has(.battle) :is(#layer .dlg :is(h2,.strip,.foot),.ov.min .dlg,.pop){touch-action:none;-webkit-user-select:none;user-select:none;cursor:move}body:has(.battle) :is(#layer .dlg,.pop) button{cursor:pointer}
+body:has(.battle) #layer .dlg h2:before{content:"";display:block;width:44px;height:5px;margin:-6px auto 7px;border-radius:3px;background:#8a7a5c}
+.ov.mvd:not(.min):not(.low){background:#0005}.wmv{opacity:.92}
+.ov.min .strip,.ov.min #cn,.ov.min #hv{display:none}.ov.min .dlg:not(.nr){width:max-content;max-width:min(340px,100%);border:2px solid #d6a94f;box-shadow:0 8px 26px #000}.ov.min .dlg h2{font-size:14px;line-height:1.35;padding:12px 14px 4px}.ov.min .dlg .foot{justify-content:center;border-top:0;padding:2px 12px 8px}.ov.min #mn{border:1px solid var(--gold);border-radius:7px;padding:4px 18px;min-height:38px;color:#ffe08a}.ov.min .sp{display:none}
+.ov.min .dlg .foot:after{content:"この窓は押したまま動かせます";flex:1 0 100%;text-align:center;font-size:11.5px;color:var(--dim)}
+.hsa .ov.min{padding-bottom:34px}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -2455,7 +2462,12 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   // ---------- 窓
   function closeDlg() { layer.innerHTML = ''; }
-  function dlg(title, body, foot, o = {}) { layer.innerHTML = `<div class="ov"><div class="dlg ${o.small ? 's' : ''}" role="dialog" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${o.atk || ''}<div class="body">${body}</div>${foot || o.min ? `<div class="foot">${foot || ''}${o.min ? `<span class="sp"></span>${o.hand ? `<button class="txt" id="hv">自分の手札を見る(${G.P[ME].hand.length})</button>` : ''}<button class="txt" id="mn">盤面を見る</button>` : ''}</div>` : ''}</div></div>`; const hv = $('#hv'); if (hv) hv.onclick = () => { const w = layer.querySelector('.hvw'); if (w) { w.remove(); hv.textContent = `自分の手札を見る(${G.P[ME].hand.length})`; return; } layer.querySelector('.dlg .body').insertAdjacentHTML('afterbegin', `<div class="hvw"><p>あなたの手札(${G.P[ME].hand.length}枚)</p><div class="hvl">${G.P[ME].hand.map(x => `<span class="hvc">${img(x.id)}</span>`).join('')}</div></div>`); layer.querySelector('.dlg .body').scrollTop = 0; hv.textContent = '手札を閉じる'; }; const m = $('#mn'); if (m) m.onclick = () => { const v = $('.ov').classList.toggle('min'); m.textContent = v ? '選択に戻る' : '盤面を見る'; }; const b = layer.querySelector('.act,.opts button,.pc'); if (b) b.focus({ preventScroll: true }); }
+  // 窓をずらす。見出しが必ず画面に残る所までで止める
+  let minAt = [0, 0]; function wmPut(w, at) {
+    if (!w) return; w.style.translate = 'none'; const q = w.getBoundingClientRect(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), low = document.documentElement.classList.contains('hsa') ? 34 : 0, all = !!w.closest('.ov.min') || w.matches('.pop'), top = all ? 4 : Math.min(4, q.top), bh = all ? q.height + 4 : 64;
+    const x = cl(at[0], 90 - q.right, innerWidth - 90 - q.left), y = cl(at[1], top - q.top, Math.max(0, innerHeight - low - bh - q.top)); w.wmAt = [x, y]; w.style.translate = x || y ? `${x}px ${y}px` : ''; const o = w.closest('.ov'); if (o) o.classList.toggle('mvd', !!(x || y)); else w.classList.toggle('far', !!(x || y));
+  }
+  function dlg(title, body, foot, o = {}) { layer.innerHTML = `<div class="ov"><div class="dlg ${o.small ? 's' : ''}" role="dialog" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${o.atk || ''}<div class="body">${body}</div>${foot || o.min ? `<div class="foot">${foot || ''}${o.min ? `<span class="sp"></span>${o.hand ? `<button class="txt" id="hv">自分の手札を見る(${G.P[ME].hand.length})</button>` : ''}<button class="txt" id="mn">盤面を見る</button>` : ''}</div>` : ''}</div></div>`; const hv = $('#hv'); if (hv) hv.onclick = () => { const w = layer.querySelector('.hvw'); if (w) { w.remove(); hv.textContent = `自分の手札を見る(${G.P[ME].hand.length})`; return; } layer.querySelector('.dlg .body').insertAdjacentHTML('afterbegin', `<div class="hvw"><p>あなたの手札(${G.P[ME].hand.length}枚)</p><div class="hvl">${G.P[ME].hand.map(x => `<span class="hvc">${img(x.id)}</span>`).join('')}</div></div>`); layer.querySelector('.dlg .body').scrollTop = 0; hv.textContent = '手札を閉じる'; }; const m = $('#mn'); if (m) m.onclick = () => { const v = $('.ov').classList.toggle('min'); m.textContent = v ? '選択に戻る' : '盤面を見る'; wmPut($('#layer .dlg'), v ? minAt : [0, 0]); }; const b = layer.querySelector('.act,.opts button,.pc'); if (b) b.focus({ preventScroll: true }); }
   // プレイマット。PCは.matの背景、スマホは盤面の裏に2枚敷く(相手側は逆さ)
   function matLay() {
     const b = $('.battle'); if (!b) return; b.querySelectorAll('.mtm').forEach(e => e.remove()); b.classList.toggle('hm', !pcv() && !!(matOf(ME) || matOf(OP))); if (pcv()) return;
@@ -2494,7 +2506,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const ttl = r => r.src && r.src.id ? String(r.title || '').replace(/^[^:：「]{1,14}[:：]\s*/, '') : r.title || ''; // 効果の名前は別の行に書くので、見出しからは外す
   const howTxt = r => {
     const ok = r.ok || r.cards || [], b = ttl(r).split(/[(。]/)[0].replace(/を?(\d+枚)?選んでください$/, '').replace(/を\d+枚$/, ''), n = b && !/から$/.test(b) ? `${b}を` : 'カードを';
-    if (r.t === 'info') return 'カードを確認したら、「確認した」を押してください。';
+    if (r.t === 'info') return r.view ? '見終わったら、「閉じる」を押してください。' : 'カードを確認したら、「確認した」を押してください。';
     if (r.t === 'order') return 'カードを1番から順に全て押して、「決定」を押してください。';
     if (r.t === 'cards') return !ok.length ? '選べるカードがありません。「決定」を押すと進みます。' : r.min === r.max ? `${n}${r.max}枚押して選び、「決定」を押してください。` : r.min ? `${n}${r.min}枚から${r.max}枚まで押して選び、「決定」を押してください。` : `${n}${r.max}枚まで選べます。選ばない時は、そのまま「決定」を押してください。`;
     if (r.t === 'unit') return `盤面で、黄色い枠のキャラを1体押してください。${r.opt ? `${r.why === 'target' ? '攻撃しない' : '使わない'}時は、下のボタンを押してください。` : ''}`;
@@ -2961,7 +2973,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], NET && NET.spec ? '観戦をやめてホームに戻ります。' : NET ? '対人戦を途中でやめると、あなたの負けになります。' : '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') { if (NET && !NET.spec && G.winner === null) { CL.room.set(NET.code, { quit: ME }).catch(() => {}); G.winner = OP; G.why = '対戦を途中でやめました'; record(); } leave(); } else layer.append(...keep); });
   }
   let wasPc = pcv(); addEventListener('resize', () => { if (G && $('.pop')) popAt(pend && pend.r); if (nearBy) nearBy(); if (G && wasPc !== pcv()) { wasPc = pcv(); render(); } if (G) { document.querySelectorAll('.arrow').forEach(x => x.remove()); arrow(); } });
-  const showPile = (p, t) => { const keep = [...layer.childNodes]; layer.innerHTML = ''; pickCards({ t: 'info', title: `${t}(${p.length}枚)`, cards: p.slice().reverse() }).then(() => layer.append(...keep)); if (!p.length) $('#layer .pg').innerHTML = 'カードはありません。'; $('#ok').textContent = '閉じる'; const m = $('#mn'); if (m) m.remove(); };
+  const showPile = (p, t) => { const keep = [...layer.childNodes]; layer.innerHTML = ''; pickCards({ t: 'info', view: 1, title: `${t}(${p.length}枚)`, cards: p.slice().reverse() }).then(() => layer.append(...keep)); if (!p.length) $('#layer .pg').innerHTML = 'カードはありません。'; $('#ok').textContent = '閉じる'; const m = $('#mn'); if (m) m.remove(); };
   // 伝説の結晶を選んでいる間は、置けるマスを光らせ、マスを押すとそのまま使って置く
   let cryTo = null; const cryOn = () => !!(sel && sel.x && sel.x.id === 53 && !sel.mode && !G.cantPlay(ME, sel.x));
   const cryCells = () => (ME ? [0, 1, 2] : [3, 4, 5]).flatMap(g => [0, 1, 2].map(c => [g, c])).filter(([g, c]) => !G.at(g, c) && !G.isBlocked(g, c) && !G.setAt(g, c));
@@ -2983,6 +2995,18 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     near(() => seen($(`.cell[data-g="${to[0]}"][data-c="${to[1]}"]`))); const [y, n] = layer.querySelectorAll('[data-k]'); y.focus({ preventScroll: true }); y.onclick = () => { closeDlg(); const q = pend; pend = sel = pvU = null; q.res({ a: 'move', u, to }); }; n.onclick = () => { closeDlg(); sel = { u }; render(); };
   }
   let dg = null, eat = 0; addEventListener('click', e => { if (Date.now() < eat) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // ---------- 対戦中の窓は、見出しなどの空いた所を押したまま動かせる(下に隠れた装備などを見るため)。「盤面を見る」で小さくした位置は覚えておく
+  let wm = null; addEventListener('resize', () => { minAt = [0, 0]; const w = $('#layer .dlg'); if (w) wmPut(w, [0, 0]); });
+  document.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary || !$('.battle')) return; const t = e.target, w = t.closest && t.closest('#layer .dlg,.pop'); if (!w || t.closest('button,a,input,select,textarea')) return;
+    const min = w.closest('.ov.min'); if (w.matches('.dlg') && !min && !t.closest('h2,.strip,.foot')) return; wm = { w, min, id: e.pointerId, x: e.clientX, y: e.clientY, at: w.wmAt || [0, 0], on: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!wm || e.pointerId !== wm.id) return; if (!wm.w.isConnected) { wm = null; return; } const dx = e.clientX - wm.x, dy = e.clientY - wm.y; if (!wm.on) { if (Math.hypot(dx, dy) < 6) return; wm.on = true; wm.w.classList.add('wmv'); try { wm.w.setPointerCapture(e.pointerId); } catch (er) { } }
+    wmPut(wm.w, [wm.at[0] + dx, wm.at[1] + dy]); if (wm.min) minAt = wm.w.wmAt;
+  });
+  const wmEnd = e => { if (!wm || e.pointerId !== wm.id) return; if (wm.on) { eat = Date.now() + 120; wm.w.classList.remove('wmv'); } wm = null; };
+  document.addEventListener('pointerup', wmEnd); document.addEventListener('pointercancel', wmEnd);
   const under = e => { const a = document.elementFromPoint(e.clientX, e.clientY), b = a && a.closest('.cell'); return b && dg.cells.some(m => m[0] === +b.dataset.g && m[1] === +b.dataset.c) ? b : null; };
   const follow = e => { dg.im.style.transform = `translate(${e.clientX - dg.w / 2}px,${e.clientY - dg.h * .62}px) rotate(-2deg)`; const b = under(e); if (b !== dg.over) { if (dg.over) dg.over.classList.remove('over'); if (b) b.classList.add('over'); dg.over = b; } };
   function grab(e) {
