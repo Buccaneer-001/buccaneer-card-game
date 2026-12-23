@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="b641490f42"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -618,6 +618,11 @@ body:has(.battle) #admb{display:none}
 /* チュートリアルの説明: 読む間は対戦を止め、盤面を暗くして中央に出す */
 .tutw{position:fixed;inset:0;z-index:92;display:grid;place-items:center;padding:12px;background:#000a}
 #tut{position:static;transform:none;width:min(520px,100%);max-height:92vh;overflow:auto;animation:none}#tut .tuq{font-size:12px;color:#a9c3de}
+/* 新しい版のお知らせ(対戦中) */
+#ol .upt{background:#1f6fb3}#upb{flex:none;background:#1f5fa0;border-color:#6fb0ff;color:#fff;font-weight:700;padding:6px 10px;margin-bottom:6px;line-height:1.35}#upb small{display:block;font-weight:400;font-size:11px}
+/* 短い知らせは、窓が開いている時も見えるように手前に出す */
+#toast{z-index:9600}
+@supports(-webkit-touch-callout:none){@media(max-width:760px) and (orientation:portrait){.log.open{top:34px}}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -638,7 +643,7 @@ body:has(.battle) #admb{display:none}
 })();
 </script></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
-<script src="cards3.js"></script><script src="cards1.js"></script><script src="cards2.js"></script><script src="cards4.js"></script>
+<script src="cards3.js?v=1390156cdf"></script><script src="cards1.js?v=d9503e42d2"></script><script src="cards2.js?v=2c0e249ae9"></script><script src="cards4.js?v=eccb25690f"></script>
 <script>// カード104種のデータ。idはデッキサイト(ABYSS CODEX)のカードidと同じ番号。
 (function (root) {
   const C = {};
@@ -2932,7 +2937,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (G.winner !== null) { msg = G.why; btn = '<button class="pri" id="rs">リザルト画面に戻る</button>'; }
     const pop = popOn(acts, r); app.innerHTML = `<div class="battle ${pcv() ? 'pcm' : ''} ${acts ? 'acting' : ''} ${cur() && !(acts && acts.card) ? 'fight' : ''} ${G.attack && !(acts && acts.card) ? 'seeh' : ''} ${r && r.why === 'shift' ? 'shf' : ''} ${mover ? 'mvr' : ''} ${late ? 'stp' : ''}"><aside class="pane">${late ? setupHtml(r) : r && r.why === 'shift' && !pop ? shiftHtml(r) : paneHtml(acts, pop)}${(cur() || mover) && r && !acts ? `<div class="ask">${mover ? face(mover) : ''}<div class="msg">${msg}</div><div class="row">${btn}</div></div>` : ''}</aside>${side(foe, 'foe')}${pcv() ? `<div class="efz ef-f">${effs(OP)}</div><div class="efz ef-m">${effs(ME)}</div>` : ''}<div class="board">${cells}${r && r.why === 'setup' && r.card && !late ? setupHtml(r) : ''}</div>${side(me, 'me')}<div class="log ${lo ? 'open' : ''}">${admOn() ? '<div class="adt">管理者モード</div>' : ''}<ol>${G.log.slice(-160).map(l => `<li class="${l.p === undefined ? 'tn' : 'p' + (l.p === ME ? 0 : 1)}">${esc(l.s.replace(/^--- | ---$/g, ''))}</li>`).join('')}</ol><div class="row"><button id="cl">記録をコピー</button><button id="sp">速さ: ${opt.fast ? '速い' : '普通'}</button><button id="sw" title="使ったカードの表示">表示: ${opt.show === 'quick' ? '瞬間' : 'タップまで'}</button>${feat('mats') ? `<button id="mtb">マット: ${matOf(ME) || '標準'}</button>` : ''}${sndBtns()}${NET && !NET.spec ? '<button id="sur">降参する</button>' : ''}<button id="qt">ゲームを終了する</button><button id="lx" class="only-n">閉じる</button></div></div>
 <div class="hand"><div class="cards">${me.hand.map((x, i) => `<button class="hc ${main && !usable(x) ? 'off' : ''} ${sel && sel.x === x ? 'sel' : ''}" data-h="${i}" data-uid="${x.uid}">${img(x.id)}</button>`).join('')}</div><div class="ctl"><div class="msg" aria-live="polite">${pop && (pend.acts || popMsg(r)) ? 'カードのそばの窓で選んでください' : msg}</div><div class="row">${pop && (pend.acts || popMsg(r)) ? '' : btn}<button id="ol" class="only-n">記録・設定${admOn() ? '<small class="adt">管理者モード</small>' : ''}</button></div></div></div>${pop ? `<div class="pop ${acts ? '' : 'say'}" role="dialog" aria-label="${esc(acts ? acts.title : '選んでください')}">${acts ? `${acts.card ? img(acts.card) : ''}${(r && r.t === 'counter') || (cur() && cur().pre) ? vdHtml() : ''}${actsHtml(acts)}` : r && r.why === 'shift' ? shiftHtml(r) : `<p>${msg}</p>${btn ? `<div class="row">${btn}</div>` : ''}`}</div>` : ''}</div>`;
-    popAt(r); matLay(); avLay(); if (NET) tmPaint(); if (thkS) thkPut(); document.querySelectorAll('#toast.on,.ems.in').forEach(noteAt); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
+    popAt(r); matLay(); avLay(); if (NET) tmPaint(); if (thkS) thkPut(); upMark(); document.querySelectorAll('#toast.on,.ems.in').forEach(noteAt); document.body.classList.toggle('calmfx', !!r && !main); const ol = $('.log ol'); ol.scrollTop = ol.scrollHeight; $('.cards').scrollLeft = last && me.hand.some(x => (last.w.get(x.uid) || {}).z !== 'hand') ? 1e6 : sc; arrow(); motion(); const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => f(b));
     on('[data-s]', b => { const x = r.list.find(x => x.uid === +b.dataset.s); if (!x) return r.why === 'shift' ? (snd('undo'), boot(hist.slice(0, shiftAt), true)) : canCancel() && cancel(); pick = pick === x.uid && r.list.length > 1 ? null : x.uid; pvId = x.id; snd('pick'); render(); }); on('.cell', b => cellClick(+b.dataset.g, +b.dataset.c)); on('[data-v]', b => { const s = b.dataset.eq && b.dataset.eq.slice(1); if (s && +b.dataset.eq[0] === ME && isMain() && !(sel && sel.mode) && fUse(s).length) { sel = sel && sel.f === s ? null : { f: s }; pvId = +b.dataset.v; pvU = null; return render(); } zoomIn(+b.dataset.v); }); on('[data-gr]', b => showPile(G.P[b.dataset.gr].grave, `${G.P[b.dataset.gr].name}の墓地`)); on('[data-ex]', b => showPile(G.P[b.dataset.ex].exile, `${G.P[b.dataset.ex].name}の除外カード`)); on('#oh', () => showPile(foe.hand, 'CPUの手札'));
     if (r && EQB(r.why) && pend.acts) r.opts.forEach((o, i) => { const e = app.querySelector(`button[data-eq="1${o.k}"]`); if (!e) return; e.classList.add('axe'); e.setAttribute('aria-label', `${o.l}を破壊する`); e.onclick = () => pend.acts.list[i].f(); });
     on('[data-h]', b => handClick(me.hand[b.dataset.h])); app.querySelectorAll('[data-h]').forEach(b => b.onmouseenter = () => preview(me.hand[b.dataset.h].id)); on('[data-a]', b => acts.list[b.dataset.a].f()); on('[data-mz]', b => zoomIn(+b.dataset.mz)); on('#xx', deselect); on('#zm', () => zoomIn(pvId, pvU)); on('#pc', cancel); on('#pc2', cancel); on('#bk', () => rechoose()); on('#un', doUndo);
@@ -2996,6 +3001,33 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   };
   document.addEventListener('pointerup', flEnd); document.addEventListener('pointercancel', flEnd);
   document.addEventListener('pointercancel', letGo); document.addEventListener('contextmenu', e => { if (dg || e.target.closest('.cell')) e.preventDefault(); });
+  // ---------- 新しい版のお知らせ。公開版だけで動く(まとめる時に入る版の印 bf-build を、公開中のファイルの先頭と比べる)
+  const BUILD = (document.querySelector('meta[name="bf-build"]') || {}).content, bldOf = t => (t.match(/name="bf-build" content="(\w+)"/) || [])[1];
+  let upNew = null, upAt = 0, upNo = false, upSaid = false;
+  async function upCheck() {
+    if (!BUILD || upNew || document.hidden || Date.now() - upAt < 60000) return; upAt = Date.now();
+    try {
+      const q = await fetch(location.pathname, { cache: 'no-store', headers: { Range: 'bytes=0-399' } }); if (!q.ok || !q.body) return; const rd = q.body.getReader(), td = new TextDecoder(); let t = '';
+      while (t.length < 400) { const x = await rd.read(); if (x.done) break; t += td.decode(x.value, { stream: true }); } rd.cancel().catch(() => {}); const b = bldOf(t); if (b && b !== BUILD) { upNew = b; upShow(); setInterval(upShow, 1500); }
+    } catch (e) { }
+  }
+  async function upGo(b) {
+    const l = b.textContent, back = m => { b.disabled = false; b.textContent = l; toast(m); }; b.disabled = true; b.textContent = '切り替えています…';
+    try { const q = await fetch(location.pathname + location.search, { cache: 'reload' }), t = q.ok ? await q.text() : ''; if (!bldOf(t) || bldOf(t) === BUILD) return back('まだ切り替えられません。少し待ってから、もう一度押してください'); } catch (e) { return back('通信できませんでした。電波の良い所で、もう一度押してください'); }
+    location.reload();
+  }
+  // 対戦中は盤面に重ねず、「記録・設定」のボタンの中と、開いた欄の一番上に出す。オンライン対戦とリプレイの間は出さない
+  function upMark() {
+    const L = $('.battle .log'); if (!upNew || !L || NET || RP) return; upNo = false; const o = $('#ol'); if (o && !o.querySelector('.upt')) { o.querySelectorAll('.adt').forEach(e => e.remove()); o.insertAdjacentHTML('beforeend', '<small class="adt upt">新しい版あり</small>'); }
+    if (!$('#upb')) { L.insertAdjacentHTML('afterbegin', `<button id="upb">新しい版に切り替える${match && match.rec ? '' : '<small>対戦は続きから再開します</small>'}</button>`); $('#upb').onclick = e => upGo(e.currentTarget); }
+  }
+  function upShow() {
+    if (!upNew || document.hidden) return; if ($('.battle')) { if (NET || RP) return; upMark(); if (!upSaid) { upSaid = true; toast(pcv() ? '新しい版があります。記録の欄の上のボタンで切り替えられます' : '新しい版があります。「記録・設定」から切り替えられます'); } return; }
+    if (upNo || layer.firstChild || !($('.ttl') || $('.prep'))) return;
+    dlg('新しい版があります', '<p>アプリが新しくなりました。切り替えると、最新の画面とルールで遊べます。デッキや対戦の記録は、そのまま残ります。</p>', '<button class="pri" id="upy">切り替える</button><button class="txt" id="upn">あとで</button>', { small: true });
+    $('#upy').onclick = e => upGo(e.currentTarget); $('#upn').onclick = () => { upNo = true; closeDlg(); };
+  }
+  if (BUILD) { setTimeout(upCheck, 4000); setInterval(upCheck, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) upCheck(); }); }
   BF.ui = { s2install, title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); const go = () => { if (!resume()) title(); }; if (load('s2', null)) Promise.race([idb('readonly', t => t.get('pack')).then(d => d && s2install(d)).catch(e => console.warn(e)), wait(4000)]).then(go); else go();
 })();
 </script>
