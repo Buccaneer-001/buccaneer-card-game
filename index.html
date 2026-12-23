@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="4c82bbaa8a"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="0975989051"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -626,6 +626,13 @@ body:has(.battle) #admb{display:none}
 /* スマホ: 手札を画面の端から離すため、案内の文→手札→ボタンの順に並べる */
 @media(max-width:760px){.hand{flex-direction:column}.ctl{display:contents}.hand .ctl .msg{order:0}.hand .cards{order:1;flex:none}.hand .ctl .row{order:2;flex:none}.hand>.ctl>*{flex:none}
 .hsa .battle{padding-bottom:20px}.hsa .battle:is(.stp,.seeh){padding-bottom:34px}.hsa .log.open{bottom:34px}}
+/* 窓の枠は、中身(横に長い手札の列など)に合わせて画面より広がらないようにする */
+.ov,.tutw{grid-template-columns:minmax(0,1fr)}.ov>*,.tutw>*{min-width:0;max-width:100%}
+.dlg .body>*{min-width:0;max-width:100%}
+/* 幅の狭いスマホ: 準備画面の上のボタンは2段にして、文字を枠に収める */
+.pnav .tbgm{flex:none}@media(max-width:400px){.pnav{flex-wrap:wrap;justify-content:center;gap:6px;padding:0 6px}.pnav #tb{flex:1 0 100%;text-align:left}.pnav .tsnd{flex-wrap:wrap;justify-content:center}}
+/* スマホの窓: 下のボタンの段を減らして、カードを見る場所を広く取る */
+@media(max-width:760px){.dlg .foot{padding:8px 12px 10px;gap:6px 8px}.dlg .foot .sp{display:none}.dlg #cn{font-size:13px}.dlg .foot button.txt{min-height:36px}.dlg .body{padding-left:12px;padding-right:12px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
