@@ -1850,7 +1850,8 @@ window.BF = window.BF || {}; BF.DECKS = [
   // 最初から入っているデッキ(BF.DECKS)は名前を固定し、消えていたら足す。前の版のサンプル2つは、中身を変えていなければ消す
   const same = (a, b) => JSON.stringify([a.leader || null, a.base, a.cards]) === JSON.stringify([b.leader || null, b.base, b.cards]), cpy = d => JSON.parse(JSON.stringify(d));
   const BUILT = id => BF.DECKS.find(x => x.id === id), dkCat = d => { const b = BUILT(d.id); return !b ? 0 : /スターター$/.test(b.name) ? 2 : 1; }, dflt = d => BUILT(d.id) || d.orig; // 0 登録したデッキ 1 構築済み 2 スターター
-  function fixDecks() { decks = decks.filter(d => !(d.id === 'sample' && same(d, SAMPLE) || d.id === 'sample2' && same(d, SAMPLE2))); for (const b of BF.DECKS) { const d = decks.find(x => x.id === b.id); if (d) d.name = b.name; else decks.push(cpy(b)); } }
+  let oldS2 = []; // 第2弾の、なくなった構築済みデッキ
+  function fixDecks() { decks = decks.filter(d => !(d.id === 'sample' && same(d, SAMPLE) || d.id === 'sample2' && same(d, SAMPLE2) || oldS2.some(k => k.id === d.id && same(d, k)))); for (const b of BF.DECKS) { const d = decks.find(x => x.id === b.id); if (d) d.name = b.name; else decks.push(cpy(b)); } }
   let decks = load('decks', null) || []; fixDecks(); save('decks', decks, true); const opt = Object.assign({ my: decks[0] && decks[0].id, cpu: BF.DECKS[0] && BF.DECKS[0].id, first: 'r', fast: false, show: 'tap', se: true, bgm: true, sev: 3, bgmv: 3, level: 'normal', open: false, undo: 2 }, load('opt', {})); if (opt.mute) opt.se = opt.bgm = false; delete opt.mute; // 前の版の「音: なし」は、SEもBGMもなしとして引き継ぐ
   const THINK = { normal: { ms: 500, max: 5, sure: 3 }, hard: { ms: 3000, max: 160, sure: 1.3 } }, LV = { normal: 'ノーマル', hard: 'ハード' }; // CPUが1手ごとに先読みする時間(ミリ秒)と回数の上限。多いほど強い
   const num = d => d.cards.reduce((a, c) => a + c[1], 0);
@@ -1874,7 +1875,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   let s2v = null; const s2ver = m => VER + (m && m.decks && m.decks.some(hasS2) ? '+' + s2v : ''), s2miss = m => !!(m && m.decks && m.decks.some(d => d.base.concat(d.cards.map(c => c[0])).some(id => !C[id])));
   function s2install(d) { // d: {v: 版, js: カードとルールの処理, img: {番号: 画像}, decks: 構築済みデッキ, old: なくした構築済みデッキ}
     if (s2v === d.v) return true; if (G && s2v) return false; (new Function('BF', d.js))(BF); BF.IMG = BF.IMG || {}; Object.assign(BF.IMG, d.img); s2v = d.v;
-    for (const k of d.old || []) { const i = BF.DECKS.findIndex(x => x.id === k.id), j = decks.findIndex(x => x.id === k.id); if (i >= 0) BF.DECKS.splice(i, 1); if (j >= 0 && same(decks[j], k)) decks.splice(j, 1); } // なくなった構築済みデッキ。中身を変えていれば、登録したデッキとして残す
+    oldS2 = d.old || []; for (const k of oldS2) { const i = BF.DECKS.findIndex(x => x.id === k.id); if (i >= 0) BF.DECKS.splice(i, 1); } // なくなった構築済みデッキは fixDecks で消える(サーバーから戻ってきた時も)。中身を変えていれば、登録したデッキとして残す
     for (const k of d.decks || []) { const i = BF.DECKS.findIndex(x => x.id === k.id); if (i < 0) BF.DECKS.push(k); else BF.DECKS[i] = k; } fixDecks(); save('decks', decks, true); const o = load('opt', {}); for (const k of ['my', 'cpu']) if (decks.some(x => x.id === o[k])) opt[k] = o[k]; return true;
   }
   const s2drop = () => { if (load('s2', null)) { save('s2', null); idb('readwrite', t => t.clear()).catch(() => {}); } };
