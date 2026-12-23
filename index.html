@@ -2810,7 +2810,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (isMain() && cryOn() && hit(cryCells())) { cryTo = [g, c]; lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'play', x: sel.x }); }
     if (mode === 'move' && hit(G.walk(sel.u))) return askMove(sel.u, [g, c]); if ((mode === 'attack' || mode === 'confirm') && u && G.reach(sel.u).includes(u)) { sel = { u: sel.u, mode: 'confirm', t: u }; snd('pick'); return render(); }
     if (mode === 'place' && hit(G.placeCells(ME, sel.x))) { lastQ = seen($(`.cell[data-g="${g}"][data-c="${c}"]`)); return answer({ a: 'place', x: sel.x, to: [g, c] }); } if (mode === 'switch' && u && u.p === ME && !u.leader) { lastQ = seen(unitEl(u)); return answer({ a: 'switch', x: sel.x, u }); }
-    if (u && u.p !== ME && u.hide) return toast('裏向きのキャラです。2人とも置き終わると表になります'); if (mode) return; if (!u) { const z = G.setAt(g, c); if (z) { if (isMain() && G.half(ME, g) && fUse(z.x.uid).length) { sel = { f: z.x.uid }; pvId = z.x.id; pvU = null; return render(); } return zoomIn(z.x.id); } if (isMain() && (sel || pvU)) deselect(); return; }
+    if (u && u.p !== ME && u.hide) return toast('裏向きのキャラです。2人とも置き終わると表になります'); if (mode) return; if (!u) { const z = G.setAt(g, c); if (z) { if (isMain() && fUse(z.x.uid).length) { sel = { f: z.x.uid }; pvId = z.x.id; pvU = null; return render(); } return zoomIn(z.x.id); } if (isMain() && (sel || pvU)) deselect(); return; }
     const id = (u.awk || u.base).id; if (cur() || (pend && pend.acts)) return zoomIn(id, u); if (pvU === u && !(isMain() && u.p === ME) && !wide()) return zoomIn(id, u);
     pvId = id; pvU = u; sel = isMain() && u.p === ME ? { u } : isMain() ? null : sel; render();
   }
