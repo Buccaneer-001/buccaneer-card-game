@@ -1388,19 +1388,23 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         for (const b of G.units(d)) { if (b.base.id !== 21 || b === T || !G.abil(b) || (!far && !G.inShape(u, b))) continue; const col = b.awk ? b.c === T.c : G.at(b.g - G.fwd(d), b.c) === T, all = F.balga && F.balga.u === b && F.balga.until >= G.turn && b.awk; if ((col || all) && G.def(b, u) + (col && b.awk ? 2 : 0) > a) return { ok: false, t: b, cover: true }; }
         return { ok: a >= G.def(T, u), t: T };
       };
-      const av = (u, t0) => { const L = land(u, t0), t = L.t; if (L.miss) return 0; const d = L.ok ? Math.max(0, G.atk(u) - G.def(t, u)) : Math.min(-1, G.atk(u) - G.def(t, u) - (L.cover ? 2 : 0)); return d >= 0 ? (lethal(t) ? 400 : 40 + (t.leader ? 4 : t.awk ? 6 : 0) + Math.min(d, 4)) : 2 + Math.max(0, 10 + d) * .7; };
+      const av = (u, t0) => { const L = land(u, t0), t = L.t; if (L.miss) return 0; const d = L.ok ? Math.max(0, G.atk(u) - G.def(t, u)) : Math.min(-1, G.atk(u) - G.def(t, u) - (L.cover ? 2 : 0)); return d >= 0 ? (lethal(t) ? 400 : 40 + (t.leader ? 4 : t.awk ? 6 : 0) + Math.min(d, 4) * .5) : 2 + Math.max(0, 10 + d) * .7; };
       const top2 = (us, ok) => { let b = 0; for (const u of us) if (ok(u)) for (const t of G.reach(u)) b = Math.max(b, av(u, t)); return b; };
-      const foeCan = w => foe.noAttack < T + 1 && !w.mods.some(m => m.k === 'noAtk' && m.until > T) && !(foe.beetle > T && G.atk(w) >= 13) && !(w.base.id === 7 && foe.life.length > (w.awk ? 3 : 2));
+      const foeCan = w => T > 1 && foe.noAttack < T + 1 && !w.mods.some(m => m.k === 'noAtk' && m.until > T) && !(foe.beetle > T && G.atk(w) >= 13) && !(w.base.id === 7 && foe.life.length > (w.awk ? 3 : 2));
+      const hitOnly = v => v >= 40 ? v : 0; // 届かない攻撃が少し惜しくなるだけの強化は数えない
+      let keep = null; // ターンの終わりに消える効果を調べる間は、先のターンの見込みと体格の点を元のままにする
       const val = () => {
-        const now = me.attacked ? 0 : top2(G.units(p), u => !G.cantAttack(u)), fut = top2(G.units(p), () => true), th = top2(G.units(1 - p), foeCan);
+        const now = me.attacked ? 0 : top2(G.units(p), u => !G.cantAttack(u)), th = top2(G.units(1 - p), foeCan); if (keep !== null) return hitOnly(now) - hitOnly(th) * .65 + keep;
+        const fut = top2(G.units(p), () => true);
         const mat = q => G.units(q).reduce((a, u) => a + 9 + (G.atk(u) + G.def(u)) / 6, 0);
-        return now + fut * .25 - th * .65 + mat(p) - mat(1 - p) * .9;
+        rest = fut * .25 + mat(p) - mat(1 - p) * .9; return now - th * .65 + rest;
       };
-      const base = r.t === 'info' ? 0 : val();
-      const sim = (apply, undo) => { apply(); const v = val(); undo(); return v - base; };
+      let rest = 0; const base = r.t === 'info' ? 0 : val(), rest0 = rest;
+      let base2 = null; const brief = f => { const k = keep; keep = rest0; if (base2 === null) base2 = val(); const v = f(); keep = k; return v; };
+      const sim = (apply, undo) => { apply(); const v = val(); undo(); return v - (keep === null ? base : base2); };
       const simMove = (u, to) => { const g = u.g, c = u.c; return sim(() => { u.g = to[0]; u.c = to[1]; }, () => { u.g = g; u.c = c; }); };
-      const simMod = (u, m) => sim(() => u.mods.push(m), () => u.mods.pop());
-      const simAll = (us, m) => sim(() => us.forEach(u => u.mods.push(m)), () => us.forEach(u => u.mods.pop()));
+      const simMod = (u, m) => brief(() => sim(() => u.mods.push(m), () => u.mods.pop()));
+      const simAll = (us, m) => brief(() => sim(() => us.forEach(u => u.mods.push(m)), () => us.forEach(u => u.mods.pop())));
       const bestMove = (u, cells) => { const to = best(cells, c => simMove(u, c)); return to ? { to, v: simMove(u, to) } : { v: -99 }; };
       const maxOf = (us, f) => us.reduce((a, u) => Math.max(a, f(u)), -99);
       const buff = (us, m) => maxOf(us, u => simMod(u, m));
@@ -1414,13 +1418,13 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
       };
       const lose1 = () => { const h = me.hand.map(worth).sort((a, b) => a - b); return (h[0] === undefined ? 3 : h[0]) * .8; };
       const cost = x => { const c = card(x).cost; if (!c) return 0; if (c === 'any') return me.crystal && me.crystal.n ? 1.5 : Math.max(-2, lose1()); if (c === 'base') return 3; return me.hand.length * 3; };
-      const thin = me.deck.length;
+      const thin = me.deck.length, awkLeft = () => me.units.some(u => !u.awk && !(u.leader && u.base.id === 17) && me.deck.concat(me.grave).some(y => y.id === u.base.id + 1));
       // ---- 反撃で攻撃を外せる移動
       const bail = () => { const A = G.attack; if (!A) return null; for (const w of [A.u, A.t]) for (const to of G.steps(w)) { const g = w.g, c = w.c; w.g = to[0]; w.c = to[1]; const ok = !G.inShape(A.u, A.t); w.g = g; w.c = c; if (ok) return { u: w, to }; } return null; };
 
       const itemScore = x => {
         const us = G.units(p), es = G.units(1 - p), low = thin < 9;
-        const own = n => maxOf(us, u => bestMove(u, G.steps(u, n)).v), push = cells => maxOf(es, u => bestMove(u, cells(u)).v);
+        const own = n => brief(() => maxOf(us, u => bestMove(u, G.steps(u, n)).v)), push = cells => brief(() => maxOf(es, u => bestMove(u, cells(u)).v));
         const now = me.attacked ? 0 : top2(us, u => !G.cantAttack(u)), th = top2(es, foeCan);
         const sc = card(x).ai; if (sc !== undefined) return typeof sc === 'function' ? sc(p, G, { low, now, th, us, es, simAll, sim, own, push }) : sc;
         switch (x.id) {
@@ -1428,26 +1432,30 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           case 34: case 35: case 36: return low ? -1 : 28; case 37: return 12; case 38: return low ? 20 : -1; case 39: return -1; case 33: return -1; case 41: return -1; case 46: return -1;
           case 40: { let b = -1; for (const u of us) for (const e of '火水土風光闇') { const v = simMod(u, { attr: e }); if (v > b) { b = v; plan.u = u; plan.el = e; } } return b - 3; }
           case 42: return maxOf(us.filter(u => u.mods.some(m => m.k)), u => { const o = u.mods; return sim(() => { u.mods = o.filter(m => !m.k); }, () => { u.mods = o; }); }) - 2;
-          case 43: { if (us.length === 1) return own(2) - 4; let b = -99; for (const u of us) { const m = bestMove(u, G.steps(u)); if (!m.to) continue; const g = u.g, c = u.c; [u.g, u.c] = m.to; b = Math.max(b, maxOf(us.filter(v => v !== u && G.steps(v).length), v => bestMove(v, G.steps(v)).v)); u.g = g; u.c = c; } return b - 4; }
-          case 45: return maxOf(us, u => bestMove(u, G.cellsOf(p).filter(c => G.free(...c))).v) - 5;
-          case 44: return push(u => G.steps(u)) - 4; case 58: return es.reduce((a, u) => { const s = G.steps(u); return a + (s.length ? bestMove(u, s).v : 0); }, 0) - 4; // 全員を動かすので、合計で考える
+          case 43: return us.length === 1 ? own(2) - 4 : brief(() => { let b = -99; for (const u of us) { const m = bestMove(u, G.steps(u)); if (!m.to) continue; const g = u.g, c = u.c; [u.g, u.c] = m.to; b = Math.max(b, maxOf(us.filter(v => v !== u && G.steps(v).length), v => bestMove(v, G.steps(v)).v)); u.g = g; u.c = c; } return b - 4; });
+          case 45: return brief(() => maxOf(us, u => bestMove(u, G.cellsOf(p).filter(c => G.free(...c))).v)) - 5;
+          case 44: return push(u => G.steps(u)) - 4; case 58: return brief(() => es.reduce((a, u) => { const s = G.steps(u); return a + (s.length ? bestMove(u, s).v : 0); }, 0)) - 4; // 全員を動かすので、合計で考える
           case 63: return push(() => G.cellsOf(1 - p).filter(c => G.free(...c))) - 5;
           case 57: return own(2) - 4;
           case 47: return now < 20 && th < 30 && T > 1 ? 4 : -1; case 48: return now < 20 ? simAll(us, { def: 5 }) - 4 : -1;
           case 49: return maxOf(es, u => simMod(u, { k: 'noAtk', until: T + 1 })) - 3; case 50: return now < 40 && th >= 40 ? buff(us, { def: 2 }) : -1;
           case 51: return buff(us, { atk: 2 }) - 4; case 53: return me.hand.some(y => card(y).cost === 'any') ? 14 : 3; case 54: return -1; case 55: return buff(us, { atk: 5, def: 5 }) - 4;
-          case 56: return sim(() => { foe.beetle = T + 1; }, () => { foe.beetle = 0; }) - 3;
+          case 56: return brief(() => sim(() => { foe.beetle = T + 1; }, () => { foe.beetle = 0; })) - 3;
           case 59: return buff(us, { def: 30 }) - 5; case 60: { let b = -1; for (const s of G.SLOTS) if (foe[s]) { const o = foe[s]; b = Math.max(b, sim(() => { foe[s] = null; }, () => { foe[s] = o; }) + 7); } return b; }
-          case 61: return me.hand.some(y => card(y).kind === 'base') ? (me.units.length < 3 ? -1 : 2) : 14; case 62: return me.hand.some(y => card(y).kind === 'awk' && me.units.some(u => u.base.id === y.id - 1 && !u.awk)) ? -1 : me.units.some(u => !u.awk) ? 18 : -1;
+          case 61: return me.hand.some(y => card(y).kind === 'base') ? (me.units.length < 3 ? -1 : 2) : me.units.length < 3 ? 14 : 3; case 62: return me.hand.some(y => card(y).kind === 'awk' && me.units.some(u => u.base.id === y.id - 1 && !u.awk)) || !awkLeft() ? -1 : 18;
           case 64: return 26; case 65: return 10; case 66: return me.hand.length < 4 ? 15 : -1; case 67: return me.hand.length < 2 ? 5 : -1; case 68: return now < 40 ? th * .2 : -1; case 70: return low ? -1 : 20; case 71: return 11; case 72: return 34; case 73: return me.hand.length < 3 ? 8 : -1;
         } return -1;
       };
 
       if (r.t === 'main') {
         const c = [], push = (s, a) => c.push([s, a]);
+        const NO = -99, need = v => v > .6 ? v : NO; // 良くならない強化は、先読みの候補にもしない
+        const razHit = u => !u.leader && !G.cantAttack(u) && G.reach(u).some(t => { const L = land(u, t); return L.ok && !L.t.leader; }); // 覚醒ラズリックが今倒せる相手がいるか
+        const asRaz = (x, f) => { const u = me.units.find(v => v.base.id === 17 && !v.awk); if (!u) return false; u.awk = x; const v = f(u); u.awk = null; return v; };
+        const raz = me.hand.find(x => x.id === 18), razNow = !!raz && !G.cantAwaken(p, raz) && asRaz(raz, razHit);
         for (const x of me.hand.slice()) {
           const k = card(x);
-          if (k.kind === 'awk' && !G.cantAwaken(p, x)) push(25, { a: 'awaken', x });
+          if (k.kind === 'awk' && !G.cantAwaken(p, x)) push(x.id !== 18 || razNow ? 25 : NO, { a: 'awaken', x });
           else if (k.kind === 'base') {
             if (!G.cantPlace(p, x)) for (const to of G.placeCells(p, x)) { const u = { uid: -1, p, base: x, awk: null, g: to[0], c: to[1], leader: false, since: T, mods: [], used: {} }; push(sim(() => me.units.push(u), () => me.units.pop()) + (me.hand.some(y => y.id === x.id + 1) ? 3 : 0), { a: 'place', x, to }); }
             if (!G.cantSwitch(p, x)) for (const u of me.units) if (!u.leader && !u.awk && me.hand.some(y => y.id === x.id + 1) && !me.hand.some(y => y.id === u.base.id + 1)) push(3, { a: 'switch', x, u });
@@ -1455,11 +1463,11 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           else if (!G.cantPlay(p, x)) { const s = itemScore(x); if (s > 0) push(s - cost(x), { a: 'play', x }); }
         }
         for (const u of me.units) {
-          if (!G.cantMove(u)) for (const to of G.walk(u)) push(simMove(u, to) - 1.5, { a: 'move', u, to });
+          if (!G.cantMove(u)) for (const to of G.walk(u)) { const rz = raz && !razNow && u.base.id === 17 && !u.awk && !G.cantAwaken(p, raz) || u.awk && u.awk.id === 18 && !razHit(u); let s = simMove(u, to) - 1.5 - (G.moveAi ? G.moveAi(u, lose1) : 0); if (rz) { const g = u.g, c = u.c; [u.g, u.c] = to; if (u.awk ? razHit(u) : asRaz(raz, razHit)) s = Math.max(s, 15); [u.g, u.c] = [g, c]; } push(s, { a: 'move', u, to }); }
           for (const b of G.abilities(u)) {
-            if (b.no) continue; let s = G.abilAi ? G.abilAi(u, b.k, me, lose1) : -1; if (s === undefined) s = -1; const f = G.at(u.g + G.fwd(p), u.c);
-            if (b.k === 'cap') s = buff(me.units, { atk: 2 }) - Math.max(0, lose1()) - 1; if (b.k === 'capS') s = 22; if (b.k === 'astB') s = (G.rules.astaAll ? simAll(me.units, { atk: 2 }) : buff(me.units, { atk: 2 })) - 1; if (b.k === 'astR') s = 9;
-            if (b.k === 'owl') s = sim(() => { u.mods.push({ atk: 5 }); if (!u.awk) f.mods.push({ def: -3 }); }, () => { u.mods.pop(); if (!u.awk) f.mods.pop(); });
+            if (b.no) continue; let s = G.abilAi ? G.abilAi(u, b.k, me, lose1, { simAll }) : -1; if (s === undefined) s = -1; const f = G.at(u.g + G.fwd(p), u.c);
+            if (b.k === 'cap') s = need(buff(me.units, { atk: 2 })) - Math.max(0, lose1()) - 1; if (b.k === 'capS') s = awkLeft() ? 22 : me.hand.length < 3 ? 4 : -1; if (b.k === 'astB') s = need(G.rules.astaAll ? simAll(me.units, { atk: 2 }) : buff(me.units, { atk: 2 })) - 1; if (b.k === 'astR') s = 9;
+            if (b.k === 'owl') s = brief(() => sim(() => { u.mods.push({ atk: 5 }); if (!u.awk) f.mods.push({ def: -3 }); }, () => { u.mods.pop(); if (!u.awk) f.mods.pop(); })), s = need(s);
             if (b.k === 'owlM' || b.k === 'balM') { const to = [u.g + G.fwd(p) * (b.k === 'owlM' ? 1 : -1), u.c]; s = maxOf(me.units.filter(v => v !== u && G.adjacent(v, u)), v => simMove(v, to)) - 2; }
             if (b.k === 'lily') { const w = G.at(u.g - G.fwd(p), u.c); if (w && G.top(w).at === '魔') s = simMod(w, { atk: 2, def: -2 }); }
             if (b.k === 'ast' && u.awk && thin < 40 && top2(me.units, v => !G.cantAttack(v)) < 20) s = .5;
@@ -1470,14 +1478,16 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
         c.sort((a, b) => b[0] - a[0]);
         // 防がれる攻撃は、命中時の効果に意味がある時だけ行う
         const gain = (u, t) => {
-          const L = land(u, t); if (L.ok) return av(u, t) - (u.awk && u.awk.id === 18 ? 8 : 0); if (L.miss) return 0; t = L.t; let v = 0; const W = me.weapon && !G.nul(p) ? card(me.weapon) : null, R = foe.armor && !G.nul(1 - p) ? card(foe.armor) : null;
+          const L = land(u, t); if (L.ok) return u.awk && u.awk.id === 18 && G.abil(u) ? (L.t.leader ? 0 : u.leader ? -400 : 62 + (L.t.awk ? 6 : 0)) : av(u, t); if (L.miss) return 0; t = L.t; let v = 0; const W = me.weapon && !G.nul(p) ? card(me.weapon) : null, R = foe.armor && !G.nul(1 - p) ? card(foe.armor) : null;
           if (u.awk && u.awk.id === 24 && G.abil(u)) v += 2; if (W && W.sp && W.id === 76 && (foe.weapon || foe.armor)) v += 6;
           if (W && W.sp && W.el && G.attrs(u).includes(W.el)) v += { 火: 4, 水: 2, 土: [4, 16, 22].includes(t.awk ? t.awk.id : 0) ? 3 : 1, 風: 2, 光: 2, 闇: 2 }[W.el];
           if (R && R.sp && G.attrs(t).includes(R.el)) v -= 3; return v;
         };
         if (opts.list) for (const u of me.units) if (!G.cantAttack(u)) for (const t of G.reach(u)) { const v = gain(u, t); if (v > 0) opts.list.push([v, { a: 'attack', u, t }]); }
         if (opts.list) opts.list.push(...c.filter(z => z[0] > -12));
+        if (me.units.some(u => u.awk && u.awk.id === 18 && razHit(u))) { const ok = c.filter(z => ['equip', 'awaken', 'place'].includes(z[1].a) || z[1].a === 'play' && [28, 29, 31, 104, 34, 35, 36, 53, 60, 62, 64, 72, 260, 261, 264, 283, 285, 286].includes(z[1].x.id)); c.splice(0, c.length, ...ok); }
         let atkBest = null, av1 = 0; for (const u of me.units) if (!G.cantAttack(u)) for (const t of G.reach(u)) { const v = gain(u, t); if (v > av1) { av1 = v; atkBest = { a: 'attack', u, t }; } }
+        if (av1 >= 400) { plan.t = atkBest.t; plan.ua = atkBest.u; return atkBest; }
         if (c.length && c[0][0] > 1) { if (c[0][1].a === 'play') itemScore(c[0][1].x); return c[0][1]; }
         if (atkBest) { plan.t = atkBest.t; plan.ua = atkBest.u; return atkBest; }
         if (c.length && c[0][0] > 0 && c[0][1].k === 'ast') return c[0][1]; return { a: 'end' };
@@ -1492,7 +1502,7 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
           case 'pushmove': { const u = best(us, v => Math.max(mv(v), -90)); return u; }
           case 'buffatk': return best(us, u => simMod(u, { atk: 3 }) + G.atk(u) * .01); case 'buffdef': case 'findef': case 'mirror': return best(us, u => simMod(u, { def: 3 }) + G.def(u) * .01 + (u.leader ? .1 : 0));
           case 'lock': return best(us, u => simMod(u, { k: 'noAtk', until: T + 1 }) + G.atk(u) * .01); case 'strip': return best(us, u => G.atk(u) + G.def(u)); case 'attr': return us.includes(plan.u) ? plan.u : us[0];
-          case 'bailout': { const b = bail(); return b && us.includes(b.u) ? b.u : r.opt ? null : us[0]; } case 'target': return best(us, t => av(plan.ua, t)); case 'retreat': return best(us, u => -G.atk(u));
+          case 'bailout': { const b = bail(); return b && us.includes(b.u) ? b.u : r.opt ? null : us[0]; } case 'target': return best(us, t => av(G.attack ? G.attack.u : plan.ua, t)); case 'retreat': return best(us, u => -G.atk(u));
         } return us[0];
       }
       if (r.t === 'cell') {
@@ -1534,39 +1544,50 @@ body.spec .hand .hc img,body.spec .fly img{content:var(--bk)}body.spec .hand{poi
     });
     return { P, turn: G.turn, active: G.active, blocked: G.blocked.slice(), first: G.first };
   }
-  async function playout(G, p, seed, prep, first) {
+  // 盤面の有利さから、手番のプレイヤーが勝つ割合を見積もる。CPU同士の約7,000試合の結果に合わせて決めた重み
+  const SIDE = (G, q) => { const U = q.units, still = (u, k) => u.mods.reduce((a, m) => a - (m[k] || 0), G[k](u)); return q.life.length * .521 - U.length * .53 + U.reduce((a, u) => a + Math.max(0, still(u, 'atk')) * .038 + still(u, 'def') * .02 + (u.awk ? .098 : 0), 0) + (q.weapon ? .125 : 0) + (q.armor ? .281 : 0) + Math.min(q.hand.length, 10) * .159 + Math.min(q.deck.length, 30) * .102 - (q.deck.length < 6 ? 2.07 : 0) - (q.life.length ? 0 : .447) - (q.life.length > 2 ? .143 : 0) + U.reduce((a, u) => a + (u.leader ? G.def(u) * .015 : 0), 0); };
+  const odds = (G, p) => { const m = 1 - G.active, x = SIDE(G, G.P[m]) - SIDE(G, G.P[1 - m]) + .257, v = 1 / (1 + Math.exp(-x)); return m === p ? v : 1 - v; };
+  async function playout(G, p, seed, prep, first, far) {
     const rnd = rng(seed), state = guess(G, p, rnd); if (prep) prep(state); const h = [BF.makeAI(), BF.makeAI()]; let todo = first;
-    const ctrl = i => (r, g) => { if (todo && r.t === 'main' && r.p === p) { const a = { ...todo }, U = u => g.units().find(v => v.uid === u.uid); todo = null; if (a.u) a.u = U(a.u); if (a.t) a.t = U(a.t); return a; } return h[i](r, g); };
-    const g = BF.create({ state, names: ['', ''], rules: G.rules, random: rnd, ctrl: [ctrl(0), ctrl(1)], maxTurns: G.turn + 24, silent: true }); await g.run();
-    if (g.winner !== null) return g.winner === p ? 1 : 0; const v = q => q.life.length * 2 + q.units.length + q.hand.length * .2; return Math.max(.1, Math.min(.9, .5 + (v(g.P[p]) - v(g.P[1 - p])) * .04));
+    const ctrl = i => (r, g) => { if (todo && r.t === 'main' && r.p === p) { const a = { ...todo }, U = u => g.units().find(v => v.uid === u.uid); todo = null; if (a.u) a.u = U(a.u); if (a.t) a.t = U(a.t); h[i].note(a); return a; } return h[i](r, g); };
+    const g = BF.create({ state, names: ['', ''], rules: G.rules, random: rnd, ctrl: [ctrl(0), ctrl(1)], maxTurns: G.turn + far, silent: true }); await g.run();
+    return g.winner !== null ? (g.winner === p ? 1 : 0) : odds(g, p);
   }
+  // o.ms: 1手に使う時間(ミリ秒) o.far: 何ターン先まで進めるか o.sure: 基本の判断から変えるのに必要な確かさ o.max: 進める回数の上限 o.wide: 候補の数。o.set(): 途中で変わる設定
   BF.makeSmartAI = function (o) {
-    o = o || {}; const base = { list: null }, heur = BF.makeAI(base), now = () => Date.now(); let seed = Math.floor(Math.random() * 1e9), last = 0;
+    o = o || {}; const base = { list: null }, heur = BF.makeAI(base), now = () => Date.now(), set = () => ({ ms: 900, far: 4, sure: 1.5, max: 160, wide: 9, ...o, ...(o.set ? o.set() : {}) }); let seed = Math.floor(Math.random() * 1e9), last = 0;
     const breathe = async () => { if (o.pause && now() - last > 14) { await o.pause(); last = now(); } };
-    // cand: [{prep, act, bonus}] から一番勝てるものを選ぶ
-    const choose = async (G, p, cand, ms) => {
-      const t0 = now(); last = t0; let live = cand.map((c, i) => ({ c, i, s: 0, n: 0 })), k = 0; const mean = x => x.s / x.n + (x.c.bonus || 0);
-      for (const size of [6, 12, 24, 48, 96, 192]) {
-        for (let j = 0; j < size; j++) { const sd = seed + k++; for (const x of live) { x.s += await playout(G, p, sd, x.c.prep, x.c.act); x.n++; await breathe(); if (o.alive && !o.alive()) return cand[0]; } if (now() - t0 > ms) break; }
-        live.sort((a, b) => mean(b) - mean(a)); if (now() - t0 > ms) break; live = live.slice(0, Math.max(2, Math.ceil(live.length / 2)));
+    // cand: [{prep, act}]。先頭は基本の判断。同じ条件(同じ山札や手札の仮定)で進めて比べ、はっきり良い手がある時だけ変える
+    // 先読みの途中で不具合が起きても対戦は止めず、基本の判断で進める
+    const choose = (G, p, cand) => compare(G, p, cand).catch(e => { BF.thinkErr = e; return cand[0]; });
+    const compare = async (G, p, cand) => {
+      const t0 = now(), { ms, far, sure, max: top } = set(); last = t0; const h = { c: cand[0], i: 0, v: [] }; let live = cand.slice(1).map((c, i) => ({ c, i: i + 1, v: [] }));
+      const diff = x => { const n = x.v.length; let a = 0, b = 0; for (let i = 0; i < n; i++) { const d = x.v[i] - h.v[i]; a += d; b += d * d; } a /= n; return { m: a, e: Math.sqrt(Math.max(1e-4, b / n - a * a) / n) + .15 / n }; };
+      for (let n = 0; n < top && live.length; n++) {
+        const sd = seed + n; h.v.push(await playout(G, p, sd, h.c.prep, h.c.act, far));
+        for (const x of live) { x.v.push(await playout(G, p, sd, x.c.prep, x.c.act, far)); await breathe(); if (o.alive && !o.alive()) return cand[0]; }
+        if (n >= 5) { live = live.filter(x => { const d = diff(x); return d.m + d.e * 1.2 > 0; }); if (live.length > 2 && n % 4 === 1) live = live.map(x => [diff(x).m, x]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(2, Math.ceil(live.length * .7))).map(z => z[1]); }
+        if (now() - t0 > ms) break;
       }
-      seed += 5000; BF.lastThink = live.map(x => [x.i, +mean(x).toFixed(2), x.n]); return live[0].c;
+      seed += 5000; let b = h, s = 0; for (const x of live) { if (x.v.length < 4) continue; const d = diff(x), v = d.m - d.e * sure; if (v > s) { s = v; b = x; } }
+      BF.lastThink = [h, ...live].map(x => [x.i, +(x.v.reduce((a, v) => a + v, 0) / x.v.length).toFixed(2), x.v.length]); return b.c;
     };
-    const ms = () => (typeof o.ms === 'function' ? o.ms() : o.ms || 900);
     return async function (r, G) {
       const p = r.p, me = G.P[p], foe = G.P[1 - p];
       if (r.t === 'main') {
         base.list = []; const h = await heur(r, G), list = base.list; base.list = null; const same = (a, b) => a.a === b.a && a.x === b.x && a.u === b.u && a.t === b.t && a.k === b.k && String(a.to) === String(b.to);
         // すぐ勝てる攻撃があれば迷わない
         const atk = list.filter(z => z[1].a === 'attack').sort((a, b) => b[0] - a[0]), win = atk.find(z => z[0] >= 400); if (win && !foe.hand.length) return win[1];
-        const rest = list.filter(z => z[1].a !== 'attack').sort((a, b) => b[0] - a[0]), seen = {}, pick = []; for (const z of rest) { const k = z[1].a + (z[1].x ? z[1].x.id : '') + (z[1].k || ''); seen[k] = (seen[k] || 0) + 1; if (seen[k] <= 3 && pick.length < 9) pick.push(z[1]); }
-        const acts = [h].concat(atk.slice(0, 3).map(z => z[1]), pick, { a: 'end' }).filter((a, i, L) => L.findIndex(b => same(a, b)) === i); if (acts.length === 1) return h;
-        const c = await choose(G, p, acts.map((act, i) => ({ act, bonus: i ? (act.a === 'end' ? -.015 : -.01) : .01 })), ms()); heur.note(c.act); return c.act;
+        const rz = !win && atk.find(z => z[1].u.awk && z[1].u.awk.id === 18 && z[0] > 60), ru = rz && rz[1].u; if (rz) atk.splice(0, 99, ...atk.filter(z => z[1].u === ru && z[0] > 60)); // 覚醒ラズリックが倒せる時は、ほかのキャラでは攻撃しない
+        // 基本の判断で明らかに無駄な手は、先読みの候補にも入れない
+        const rest = list.filter(z => z[1].a !== 'attack' && z[0] > -2.5 && !(ru && z[1].u === ru)).sort((a, b) => b[0] - a[0]), seen = {}, pick = []; for (const z of rest) { const k = z[1].a + (z[1].x ? z[1].x.id : '') + (z[1].k || ''); seen[k] = (seen[k] || 0) + 1; if (seen[k] <= 3 && pick.length < set().wide) pick.push(z[1]); }
+        const acts = [h].concat(atk.slice(0, 3).map(z => z[1]), pick, atk.length && atk[0][0] >= 40 ? [] : [{ a: 'end' }]).filter((a, i, L) => L.findIndex(b => same(a, b)) === i); if (acts.length === 1) return h;
+        const c = await choose(G, p, acts.map(act => ({ act }))); heur.note(c.act); return c.act;
       }
       if (r.t === 'opt' && r.why === 'damage' && G.attack) {
         const uid = G.attack.t.uid, aid = (G.attack.u.awk || G.attack.u.base).id, drain = aid === 8 && G.abil(G.attack.u);
         const prep = k => s => { const q = s.P[p]; s.ended = true; if (k === 'life') { const x = q.life.shift(); (drain ? q.grave : q.hand).push(x); } if (k === 'equip') { q.grave.push(q.weapon, q.armor); q.weapon = q.armor = null; } if (k === 'ko') { const u = q.units.find(v => v.uid === uid); q.units.splice(q.units.indexOf(u), 1); q.grave.push(u.base); if (u.awk) q.grave.push(u.awk); } };
-        const h = await heur(r, G); return (await choose(G, p, r.opts.map(z => ({ k: z.k, prep: prep(z.k), bonus: z.k === h ? .01 : 0 })), ms())).k;
+        const h = await heur(r, G); return (await choose(G, p, r.opts.map(z => ({ k: z.k, prep: prep(z.k) })).sort((a, b) => (b.k === h) - (a.k === h)))).k;
       }
       return heur(r, G);
     };
@@ -1831,7 +1852,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   const BUILT = id => BF.DECKS.find(x => x.id === id), dkCat = d => { const b = BUILT(d.id); return !b ? 0 : /スターター$/.test(b.name) ? 2 : 1; }, dflt = d => BUILT(d.id) || d.orig; // 0 登録したデッキ 1 構築済み 2 スターター
   function fixDecks() { decks = decks.filter(d => !(d.id === 'sample' && same(d, SAMPLE) || d.id === 'sample2' && same(d, SAMPLE2))); for (const b of BF.DECKS) { const d = decks.find(x => x.id === b.id); if (d) d.name = b.name; else decks.push(cpy(b)); } }
   let decks = load('decks', null) || []; fixDecks(); save('decks', decks, true); const opt = Object.assign({ my: decks[0] && decks[0].id, cpu: BF.DECKS[0] && BF.DECKS[0].id, first: 'r', fast: false, show: 'tap', se: true, bgm: true, sev: 3, bgmv: 3, level: 'normal', open: false, undo: 2 }, load('opt', {})); if (opt.mute) opt.se = opt.bgm = false; delete opt.mute; // 前の版の「音: なし」は、SEもBGMもなしとして引き継ぐ
-  const THINK = { normal: 500, hard: 3000 }, LV = { normal: 'ノーマル', hard: 'ハード' }; // CPUが1手ごとに先読みする時間(ミリ秒)。長いほど強い
+  const THINK = { normal: { ms: 500, max: 5, sure: 3 }, hard: { ms: 3000, max: 160, sure: 1.3 } }, LV = { normal: 'ノーマル', hard: 'ハード' }; // CPUが1手ごとに先読みする時間(ミリ秒)と回数の上限。多いほど強い
   const num = d => d.cards.reduce((a, c) => a + c[1], 0);
 
   // ---------- ホーム
@@ -1851,8 +1872,9 @@ window.BF = window.BF || {}; BF.DECKS = [
   const isS2 = id => id > 200, s2on = () => feat('set2') && !!BF.INIT2, vis = d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (!isS2(id) || s2on())), hasS2 = d => d.base.concat(d.cards.map(c => c[0])).some(isS2), fit = d => vis(d) && !BF.checkDeck(d).length, fitNet = d => fit(d) && !hasS2(d);
   const idb = (mode, f) => new Promise((ok, no) => { const q = indexedDB.open('bf-set2', 1); q.onupgradeneeded = () => q.result.createObjectStore('d'); q.onerror = () => no(q.error); q.onsuccess = () => { const t = q.result.transaction('d', mode), r = f(t.objectStore('d')); t.oncomplete = () => { q.result.close(); ok(r.result); }; t.onerror = () => no(t.error); }; });
   let s2v = null; const s2ver = m => VER + (m && m.decks && m.decks.some(hasS2) ? '+' + s2v : ''), s2miss = m => !!(m && m.decks && m.decks.some(d => d.base.concat(d.cards.map(c => c[0])).some(id => !C[id])));
-  function s2install(d) { // d: {v: 版, js: カードとルールの処理, img: {番号: 画像}, decks: 試すためのデッキ}
+  function s2install(d) { // d: {v: 版, js: カードとルールの処理, img: {番号: 画像}, decks: 構築済みデッキ, old: なくした構築済みデッキ}
     if (s2v === d.v) return true; if (G && s2v) return false; (new Function('BF', d.js))(BF); BF.IMG = BF.IMG || {}; Object.assign(BF.IMG, d.img); s2v = d.v;
+    for (const k of d.old || []) { const i = BF.DECKS.findIndex(x => x.id === k.id), j = decks.findIndex(x => x.id === k.id); if (i >= 0) BF.DECKS.splice(i, 1); if (j >= 0 && same(decks[j], k)) decks.splice(j, 1); } // なくなった構築済みデッキ。中身を変えていれば、登録したデッキとして残す
     for (const k of d.decks || []) { const i = BF.DECKS.findIndex(x => x.id === k.id); if (i < 0) BF.DECKS.push(k); else BF.DECKS[i] = k; } fixDecks(); save('decks', decks, true); const o = load('opt', {}); for (const k of ['my', 'cpu']) if (decks.some(x => x.id === o[k])) opt[k] = o[k]; return true;
   }
   const s2drop = () => { if (load('s2', null)) { save('s2', null); idb('readwrite', t => t.clear()).catch(() => {}); } };
@@ -2394,7 +2416,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   function boot(past, quiet, saved) {
     if (NET) NET.trim(past.length); tk = Date.now(); const my = ++run, replay = past.slice(), never = () => new Promise(() => {}); let mute = quiet; last = null; hist = []; mains = []; point = back = null; pend = sel = null; pvId = pvU = pick = null; closeDlg(); document.querySelectorAll('.fx,.fly').forEach(x => x.remove());
     const tick = () => new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); });
-    const ai = BF.makeSmartAI({ ms: () => NET ? 300 : THINK[opt.level] || THINK.normal, pause: tick, alive: () => my === run }), cpu = async (r, g) => { if (r.t === 'info') return true; render(); await settle(); if (my !== run) return never(); return ai(r, g); };
+    const ai = BF.makeSmartAI({ set: () => NET ? { ms: 300 } : THINK[opt.level] || THINK.normal, pause: tick, alive: () => my === run }), cpu = async (r, g) => { if (r.t === 'info') return true; render(); await settle(); if (my !== run) return never(); return ai(r, g); };
     // 隠れた情報(引いたカードや相手の手札など)を見た後は、キャンセルで戻れない
     const hidden = r => r.p === OP || r.t === 'info' || r.show || (r.cards && r.cards.some(x => [G.P[ME].deck, G.P[ME].life, G.P[OP].hand].some(a => a.includes(x))));
     const ctl = async (r, g) => {
