@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ddaabbbf53"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="e907666af7"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2016,7 +2016,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   let preNet = null, myImg = Promise.resolve();
   function netWarm(code, decks) { if (preNet) preNet(); myImg = deckImg(decks.filter(Boolean)).then(k => { warmed = k; }); const un = CL.room.moves(code, () => {}); preNet = () => { un(); preNet = null; }; }
   // BGMと効果音は、部屋を作った時と入った時から自動で読み込む。BGMは読み込んだものをそのまま使うので、対戦中に曲が替わっても通信しない
-  const BSZ = [53, 17, 18, 10, 17, 11], PREP = { p: null, v: 0, ng: false }, prepTxt = () => PREP.p ? `対戦のデータを読み込んでいます… ${Math.min(99, Math.floor(PREP.v * 100))}%` : PREP.ng ? '一部のデータを読み込めませんでした。このまま対戦できます。' : '対戦のデータの準備ができました。', prepPaint = () => { const e = $('#npr'); if (e) { e.textContent = prepTxt(); e.classList.toggle('ok', !PREP.p && !PREP.ng); } };
+  const BSZ = [18, 17, 18, 10, 17, 11], PREP = { p: null, v: 0, ng: false }, prepTxt = () => PREP.p ? `対戦のデータを読み込んでいます… ${Math.min(99, Math.floor(PREP.v * 100))}%` : PREP.ng ? '一部のデータを読み込めませんでした。このまま対戦できます。' : '対戦のデータの準備ができました。', prepPaint = () => { const e = $('#npr'); if (e) { e.textContent = prepTxt(); e.classList.toggle('ok', !PREP.p && !PREP.ng); } };
   async function bgmGet(i, add) {
     const k = 'BGM' + (i ? i + 1 : ''), r = await fetch(`bgm${i ? i + 1 : ''}.m4a`, { cache: 'no-cache' }); if (!r.ok) throw new Error('bgm ' + r.status); const len = +r.headers.get('content-length') || 0, a = []; let got = 0;
     if (r.body && r.body.getReader) { const rd = r.body.getReader(); for (;;) { const x = await rd.read(); if (x.done) break; a.push(x.value); got += x.value.length; if (len) add(Math.min(1, got / len)); } } else a.push(await r.blob());
