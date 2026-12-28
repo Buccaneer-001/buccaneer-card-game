@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="5fe381d65b"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="b1d271b622"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -814,6 +814,9 @@ body:has(.prep .mdb) #admb{display:none}
 /* 効果のアイコンはバフとデバフの2つ。窓の中の行を押すと、その効果の対象だけを光らせる */
 .efk{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 7px 0 2px;border-radius:8px;background:#1d4a43;color:#e9fff9;font-size:12.5px;font-weight:700}.efk.bad{background:#5b231c;color:#fff0ec}.efk .ic,.two .efk .ic{width:24px;height:24px}.efk>b{position:static;min-width:17px;line-height:17px;font-size:12px}.efk.on{outline:2px solid #ffe08a;outline-offset:1px}.efk.on .ic{outline:none}.efks{gap:6px}.efr{cursor:pointer;border-radius:6px}.efr.on{background:#ffffff1c;box-shadow:0 0 0 2px #ffe08a}
 @media(max-width:760px){.efk{position:relative;width:31px;padding:0;background:none!important;justify-content:center}.efk>span{display:none}.efk .ic,.two .efk .ic{width:28px;height:28px}.efk>b{position:absolute;right:-3px;top:-3px;min-width:15px;line-height:15px;font-size:11px}.efks{gap:7px}}@media(max-width:760px) and (max-height:600px){.efk .ic,.two .efk .ic{width:25px;height:25px}}
+/* スマホ: 窓を開いている間は後ろの画面を止める。窓の中を端まで動かしても、後ろへ伝えない */
+.ov .body,.ov.pov,#tut{overscroll-behavior:contain}
+@media(pointer:coarse){html:has(#layer>.ov:not(.min),#packhost):not(:has(.battle)){overflow:hidden}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -2715,7 +2718,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   // ---------- トロフィー。[番号, 分類, 名前, 条件, 段階, 進み具合(S, 対戦の中身) → [いま, 目標]]
   const GRADE = { b: ['銅', 10], s: ['銀', 20], g: ['金', 40], p: ['白金', 100] }, KIND = ['CPU戦', 'オンライン対戦', '戦い方', '集める・学ぶ', '隠しトロフィー'];
   const cnt = o => Object.keys(o).length, N = (k, m) => S => [S.n[k], m], F = f => (S, e) => [e && f(e, S) ? 1 : 0, 1], AW = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
-  const TROPHY = [
+  const TROPHY = [ // E44は欠番(2026-12-29になくした。取った人のポイントはそのまま)
     ['E1', 0, '初勝利おめでとう！', 'CPU戦で初めて勝つ', 'b', N('cw', 1)], ['E2', 0, 'よくぞ勝利した！', 'ハードで初めて勝つ', 's', N('hw', 1)],
     ['E3', 0, '駆け出しの札使い', 'CPU戦で5勝', 'b', N('cw', 5)], ['E4', 0, '一人前の札使い', 'CPU戦で10勝', 'b', N('cw', 10)], ['E5', 0, '酒場の常連', 'CPU戦で20勝', 's', N('cw', 20)], ['E6', 0, '歴戦の札使い', 'CPU戦で30勝', 's', N('cw', 30)], ['E7', 0, 'ルガドラの覇王', 'CPU戦で50勝', 'g', N('cw', 50)], ['E8', 0, '王の兜', 'CPU戦で100勝', 'p', N('cw', 100)],
     ['E9', 0, '己に勝つ！', '自分の作ったデッキ同士の対戦で、ハードに勝つ', 'g', F(e => e.win && e.lv === 'hard' && e.mine && e.foeMine)], ['E10', 0, '九つの戦術書', '構築済みデッキ01〜09のすべてで勝つ', 'g', S => [builts().filter(d => S.bw[d.id]).length, 9]], ['E11', 0, '猛者の証', 'ハードで10勝', 'g', N('hw', 10)],
@@ -2725,7 +2728,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     ['E27', 2, '生命力の塊', 'ライフを5枚にする', 's', F(e => e.maxLife >= 5)], ['E28', 2, '降参したっていいんだぜ？', 'ライフを6枚にする', 'g', F(e => e.maxLife >= 6)], ['E29', 2, '完全勝利', 'ライフ4枚以上を残して10勝', 'g', N('full', 10)], ['E30', 2, '電光石火', '13ターン以内に勝つ', 's', F(e => e.win && e.turn <= 13)], ['E31', 2, '丸腰の勇者', '装備カードを1枚も使わずに勝つ', 's', F(e => e.win && !e.equip)], ['E32', 2, '十二の覚者', '第1弾の覚醒できるキャラ12人を、それぞれリーダーにして勝つ', 'p', S => [AW.filter(i => S.ld[i]).length, 12]],
     ['E33', 3, '自分らしさ', '自分のデッキを1つ登録する', 'b', (S, e, X) => [X.decks, 1]], ['E34', 3, '戦闘準備完了！', '自分のデッキを3つ登録する', 's', (S, e, X) => [X.decks, 3]], ['E35', 3, '精霊の森の足音', 'チュートリアルを終える', 'b', S => [S.tut, 1]], ['E36', 3, '詰めの見習い', '詰めバトルを8問解く', 's', S => [cnt(S.pz), 8]], ['E37', 3, '詰めの名人', '詰めバトルを全24問解く', 'g', S => [cnt(S.pz), 24]],
     ['E38', 3, 'ハイデルリスの宝物', '初めてパックを開ける', 'b', S => [S.opened, 1]], ['E39', 3, '魔石鉱の主', 'パックを30個開ける', 'g', S => [S.opened, 30]], ['E40', 3, '模様替え', 'プレイマットを5枚集める', 's', S => [cnt(S.mt), 5]], ['E41', 3, 'ガリアピス全図', '第1弾のカードをすべて集める', 'p', S => [S1().filter(i => use(S, i)).length, S1().length]],
-    ['E42', 4, '九死に一生', 'ライフ0枚で勝つ', 's', F(e => e.win && !e.life)], ['E43', 4, '枯れた魔石', '相手のデッキ切れで勝つ', 'g', F(e => e.win && e.out)], ['E44', 4, '一網打尽', '1ターンに相手キャラを3体以上倒す', 'g', F(e => e.koT >= 3)], ['E45', 4, '七転び八起き', '累計50回負ける', 'g', N('loss', 50)], ['E46', 4, '月夜のケットシー', '夜0時〜4時に勝つ', 'b', F(e => e.win && e.hour < 4)]
+    ['E42', 4, '九死に一生', 'ライフ0枚で勝つ', 's', F(e => e.win && !e.life)], ['E43', 4, '枯れた魔石', '相手のデッキ切れで勝つ', 'g', F(e => e.win && e.out)], ['E45', 4, '七転び八起き', '累計50回負ける', 'g', N('loss', 50)], ['E46', 4, '月夜のケットシー', '夜0時〜4時に勝つ', 'b', F(e => e.win && e.hour < 4)]
   ].map(([id, k, n, c, g, f]) => ({ id, k, n, c, g, pt: GRADE[g][1], f }));
 
   // ---------- もらう。out に起きたことを足す
@@ -2817,12 +2820,12 @@ window.BF = window.BF || {}; BF.DECKS = [
   // ---------- 対戦の中身を調べる。乱数の種と選択の記録から、画面なしで最初から計算し直す。だから、やり直しや再開をしても数え間違えない
   // m: match, H: hist, me: 自分の番号, K: {dec, thaw, rng}
   async function stat(m, H, me, K) {
-    const f = H.slice(), R = { used: new Set(), legT: 0, cardT: 0, koT: 0, maxLife: 0, minFoe: 9, awk: false, strip: false, equip: 0 }, END = {}; let g = null, tn = -1, lg = 0, cd = 0, ko = 0;
-    const look = () => { if (!g || !g.P.length || !g.turn) return; const a = g.P[me], b = g.P[1 - me]; R.maxLife = Math.max(R.maxLife, a.life.length); R.minFoe = Math.min(R.minFoe, b.life.length); if (g.turn !== tn) { tn = g.turn; lg = cd = ko = 0; } };
+    const f = H.slice(), R = { used: new Set(), legT: 0, cardT: 0, maxLife: 0, minFoe: 9, awk: false, strip: false, equip: 0 }, END = {}; let g = null, tn = -1, lg = 0, cd = 0;
+    const look = () => { if (!g || !g.P.length || !g.turn) return; const a = g.P[me], b = g.P[1 - me]; R.maxLife = Math.max(R.maxLife, a.life.length); R.minFoe = Math.min(R.minFoe, b.life.length); if (g.turn !== tn) { tn = g.turn; lg = cd = 0; } };
     const ctl = async (r, G) => { look(); if (!f.length) throw END; return K.dec(f.shift(), r, G); };
     const fx = async e => {
       look(); if (e.t === 'play' && e.p === me) { const c = C[e.x.id]; R.used.add(c.id); R.cardT = Math.max(R.cardT, ++cd); if (c.kind === 'legend') R.legT = Math.max(R.legT, ++lg); if (c.kind === 'awk') R.awk = true; if (c.kind === 'equip') R.equip++; }
-      if (e.t === 'ko' && e.u.p !== me) R.koT = Math.max(R.koT, ++ko); if (e.t === 'strip' && e.u.p !== me && g.by === 6) R.strip = true;
+      if (e.t === 'strip' && e.u.p !== me && g.by === 6) R.strip = true;
     };
     g = BF.create({ decks: m.decks, pre: m.test, state: m.state ? K.thaw(m.state) : undefined, names: ['A', 'B'], first: m.first, random: K.rng(m.seed), silent: true, ctrl: [ctl, ctl], fx });
     try { await g.run(); } catch (e) { if (e !== END) { console.warn(e); R.ng = 1; } } look(); return { ...R, used: [...R.used], end: g };
@@ -3921,7 +3924,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     }
 
     // ---------- シリアルコードとプレゼント(js/gift.js)。sum: アカウント管理の画面に出す基本情報
-    const sum = () => { const s = st(), n = o => Object.values(o || {}).reduce((a, x) => a + x, 0), R = load('recs', []); return { nick: load('nick', '') || '', pt: s.pt, life: s.life, decks: P.builts().concat(P.starters()).filter(d => P.has(s, d)).length, my: K.decks().filter(d => !dkCat(d)).length + s.pd.length, kinds: P.S1().filter(i => P.use(s, i)).length, cards: n(s.own) + n(s.ex && s.ex.h) + n(s.ex && s.ex.m), packs: s.packs, opened: s.opened, games: R.length, wins: R.filter(x => x.win).length, tr: Object.keys(s.tr).length, ...(GF.claims() ? { sr: GF.claims().filter(c => c.src === 's').length } : {}) }; };
+    const sum = () => { const s = st(), n = o => Object.values(o || {}).reduce((a, x) => a + x, 0), R = load('recs', []); return { nick: load('nick', '') || '', pt: s.pt, life: s.life, decks: P.builts().concat(P.starters()).filter(d => P.has(s, d)).length, my: K.decks().filter(d => !dkCat(d)).length + s.pd.length, kinds: P.S1().filter(i => P.use(s, i)).length, cards: n(s.own) + n(s.ex && s.ex.h) + n(s.ex && s.ex.m), packs: s.packs, opened: s.opened, games: R.length, wins: R.filter(x => x.win).length, tr: P.TROPHY.filter(t => s.tr[t.id]).length, ...(GF.claims() ? { sr: GF.claims().filter(c => c.src === 's').length } : {}) }; };
     GF = BF.gift({ ...K, st, keep, page, ask, reveal, nfm, user, on, openPack, sweep, sum });
 
     // ---------- ui.js から使う
@@ -4582,6 +4585,17 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   // ---------- 窓
   function closeDlg() { layer.innerHTML = ''; }
+  // 窓を開いている間は、窓の上のスワイプで後ろの画面を動かさない。窓の中で、その向きに動かせる所だけを動かす(iPhoneはCSSだけでは止まらない)
+  { let tw = null, tx = 0, ty = 0, stop = null;
+    document.addEventListener('touchstart', e => { const t = e.touches[0]; tw = e.touches.length === 1 && e.target.closest ? e.target.closest('.ov,.tutw,.pwov,#packhost') : null; tx = t.clientX; ty = t.clientY; stop = null; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (!tw || e.touches.length > 1) return; const t = e.touches[0], dx = Math.abs(t.clientX - tx), dy = Math.abs(t.clientY - ty);
+      if (stop === null) {
+        if (!dx && !dy) return; const v = dy >= dx; stop = !e.target.matches('input,textarea,select');
+        for (const n of e.composedPath()) { if (!stop || n === document.body) break; if (!n.matches) continue; const c = getComputedStyle(n); if (/auto|scroll/.test(v ? c.overflowY : c.overflowX) && (v ? n.scrollHeight > n.clientHeight + 1 : n.scrollWidth > n.clientWidth + 1)) stop = false; }
+      }
+      if (stop && e.cancelable) e.preventDefault();
+    }, { passive: false }); }
   // 窓をずらす。見出しが必ず画面に残る所までで止める
   let minAt = [0, 0]; function wmPut(w, at) {
     if (!w) return; w.style.translate = 'none'; const q = w.getBoundingClientRect(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), low = document.documentElement.classList.contains('hsa') ? 34 : 0, all = !!w.closest('.ov.min') || w.matches('.pop,.efw'), top = all ? 4 : Math.min(4, q.top), bh = all ? q.height + 4 : 64;
