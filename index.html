@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="0d4349f67a"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="a38d6b3007"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2757,7 +2757,7 @@ window.BF = window.BF || {}; BF.DECKS = [
 // 1枚のカードを「背景の煙」「キャラ」「文字と枠」に分けて、WebGLで毎コマ描き直す。
 // live/番号b.jpg = キャラを抜いた背景、live/番号a.jpg = 文字を抜いた絵、live/番号m.webp = 切り抜き(赤:キャラ 緑:文字と枠 青:揺れる所)
 // Live.mount(枠, 57, { kind: 'foil' }) は「光るカード」。
-// 使い方: const v = Live.mount(カードの枠, 4);  v.power(0〜1);  v.burst();  crop:464/749 で絵の部分だけを映す。枠がページから外れると自動で止まる。
+// 使い方: const v = Live.mount(カードの枠, 4);  v.power(0〜1);  v.burst();  v.enter() で登場の演出(覚醒=被写体が外から収まる、伝説=焦げた札に火が走って現れる);  crop:464/749 で絵の部分だけを映す。枠がページから外れると自動で止まる。
 // WebGLの準備と描き直しは最初の mount(または load)で始まり、動かすカードが無い間は止まる。
 // 画像の場所: Live.src = 名前 => URL。名前は 'card/18' 'live/18a' 'live/18b' 'live/18m' 'noise'。mount より前に入れ替える。
 // 一覧の小さい絵: Live.css を <style> に入れ、Live.dress(枠, 番号, 'live' か 'foil') とすると、WebGLを使わない軽い見た目になる(第3引数を省くと外す)。
@@ -2795,9 +2795,11 @@ const Live = (() => {
     57: { name: '光陰流転', dir: [.15, -.9], sway: 1, spark: 1.1, sv: [.12, -.45], sc: [1, .5, .22], src: [.36, .17, .36], lc: [1, .34, .12], flick: .7, edge: [.3, .66, .68], note: '炎の紋章がゆらめき、青い煙が立ちのぼります。' },
     69: { name: '幻影', dir: [-.5, -.55], sway: 1.1, spark: .5, sv: [-.12, -.2], sc: [.6, .8, 1], src: [.36, .3, .4], lc: [.3, .55, 1], flick: .45, edge: [.34, .52, .86], note: '人形が糸にゆらされ、青い煙が渦を巻きます。' },
   };
+  // 被写体だけの絵 live/番号s.webp を、カードのどこに置くか [左, 上, 幅, 高さ](カードの幅と高さを1とする)。作成用/cut3.py が作る。番号l.webp は同じ位置の線画
+  const CUT = {2: [-0.0866, -0.0505, 1.1088, 0.9401], 4: [-0.117, 0.0868, 1.2939, 0.9005], 6: [0.0785, -0.0244, 0.9563, 1.0607], 8: [0.1083, 0.1281, 0.8666, 0.8911], 10: [-0.008, 0.1179, 0.8649, 0.7609], 12: [0.2291, 0.0531, 1.1227, 0.7888], 14: [0.1405, 0.0225, 0.9775, 1.1844], 16: [0.0759, -0.0917, 1.0833, 1.122], 18: [-0.1842, 0.1128, 1.415, 0.8187], 20: [-0.0301, 0.0376, 0.9672, 0.9702], 22: [0.1086, 0.072, 0.8399, 0.8183], 24: [-0.0414, 0.06, 1.2248, 1.1469]};
   const F = `#version 300 es
   precision highp float;
-  uniform sampler2D card,bg,art,mk,nz; uniform vec2 res,dir,tilt,sv; uniform float t,pw,bu,pad,sway,spark,flick,gain,vh,st; uniform vec3 sc,lc,edge,src; out vec4 o;
+  uniform sampler2D card,bg,art,mk,nz; uniform vec2 res,dir,tilt,sv; uniform float t,pw,bu,pad,sway,spark,flick,gain,vh,st,ent; uniform vec3 sc,lc,edge,src; out vec4 o;
   const float A=464./749., AR=536./749.;
   float GU=0.,FL=0.;                                         // 風の強まりと、光の吹き上がり
   float N(vec2 p){return texture(nz,p).r;}
@@ -2836,8 +2838,8 @@ const Live = (() => {
       vec2 fu=clamp(au(u+off),.002,.998);vec4 m=texture(mk,fu);vec3 C=texture(art,fu).rgb;
       float rim=m.r*(1.-smoothstep(.45,1.,textureLod(mk,fu,3.6).r));
       C*=1.+(fl-.5)*.16*flick;C+=L*rim*(.15+.8*s+.5*GU)*.85+lc*glow*.12*m.r;
-      if(sway<.95&&dir.x>.3)C+=vec3(.7,1.,.75)*m0.b*m.r*pow(max(0.,sin(q.x*7.-q.y*9.-t*1.1)),8.)*.45; // 羽のきらめき
-      vec3 an=mix(B,C,m.r);
+      if(sway>0.&&sway<.95&&dir.x>.3)C+=vec3(.7,1.,.75)*m0.b*m.r*pow(max(0.,sin(q.x*7.-q.y*9.-t*1.1)),8.)*.45; // 羽のきらめき
+      vec3 an=mix(B,C,m.r*ent);
       float f=smoke(q*1.15+3.7,dir*1.5);an=mix(an,an*.55+L*1.05,f*smoothstep(.15,.6,u.y)*(.40+.18*GU)); // 手前の薄い煙
       c=base+(roll(an)-roll(texture(art,a).rgb))*(1.-m0.g)*pw;
     }
@@ -2900,16 +2902,52 @@ const Live = (() => {
     float ou=max(d,0.),al=exp(-ou*70.)*(run*.14+bu*.5)*pw*smoothstep(1.,.2,ou/max(pad*AR,.001));
     o=pad>0.?vec4(mix(sil*al,c,ins),mix(al*.6,1.,ins)):vec4(c*ins,ins);
   }`;
+  // 伝説カードの登場。焦げた札に下から火が走り、燃えた跡に絵が現れる。火の色はカードのふちの色(SET の edge)。p:進み具合(0〜1)
+  const F3 = `#version 300 es
+  precision highp float;
+  uniform sampler2D card,nz; uniform vec2 res; uniform float t,p,pad; uniform vec3 sc,lc,edge; out vec4 o;
+  const float AR=536./749.;
+  float N(vec2 x){return texture(nz,x).r;}
+  float h1(vec2 x){x=fract(x*vec2(123.34,456.21));x+=dot(x,x+45.32);return fract(x.x*x.y);}
+  float sparks(vec2 q,float n,float up,float sd){vec2 x=q*n;x.y+=t*up*n;x.x+=sin(t*1.3+q.y*8.+sd*5.)*.3;vec2 c=floor(x),f=fract(x)-.5;float r=h1(c+sd*13.);vec2 e=f-(vec2(h1(c+3.1),h1(c+7.7))-.5)*.6;e.y*=.55;float l=dot(e,e);return step(.70,r)*(.55+.45*sin(t*(6.+r*9.)+r*40.))*(exp(-l*420.)+.25*exp(-l*70.));}
+  void main(){
+    vec2 u=gl_FragCoord.xy/res;u.y=1.-u.y;u=u*(1.+2.*pad)-pad;
+    vec2 q=vec2(u.x*AR,u.y),hs=vec2(AR,1.)*.5,v=q-hs,e=abs(v)-hs+.033;float d=length(max(e,0.))+min(max(e.x,e.y),0.)-.033;
+    float px=(1.+2.*pad)/res.y,ins=1.-smoothstep(-px,px,d),ou=max(d,0.),box=1.-smoothstep(.45,.98,max(abs(v.x)/(AR*(.5+pad)),abs(v.y)/(.5+pad)));
+    vec3 C=texture(card,clamp(u,0.,1.)).rgb,tn=edge;tn/=max(tn.r,max(tn.g,tn.b));
+    float inn=smoothstep(0.,.10,p),out1=1.-smoothstep(.86,1.,p);
+    vec3 c;float al;
+    // 焦げた紙の下から火が走り、燃えた跡に絵が現れる
+    float n=N(q*.85+.2)*.62+N(q*2.6)*.28+N(q*7.)*.10,b=(1.-u.y)*.70+n*.62-.16+abs(u.x-.5)*.10,fr=mix(-.12,1.12,clamp((p-.10)/.68,0.,1.)),x=fr-b;
+    float on=smoothstep(.06,.16,p)*(1.-smoothstep(.80,.93,p));
+    vec3 hot=pow(tn,vec3(1.4));hot=mix(vec3(dot(hot,vec3(.3,.59,.11))),hot,.86)*.88;vec3 core=tn+(1.-tn)*vec3(.55,.60,.26);
+    float l=dot(C,vec3(.3,.59,.11)),cr=pow(1.-abs(N(q*2.1+.6)*.6+N(q*5.3)*.4-.5)*2.,18.);
+    vec3 ch=vec3(.030,.026,.026)+l*.075*vec3(1.,.93,.88);ch*=.6+.8*N(q*9.);
+    ch+=hot*cr*.55*smoothstep(-.42,-.04,x)*(.6+.4*sin(t*5.+n*30.));ch+=hot*exp(min(x,0.)*13.)*.42*on;
+    vec3 rv=C*(1.+.55*exp(-max(x,0.)*7.)*on)+hot*exp(-max(x,0.)*11.)*.45*on;
+    vec3 K=mix(ch,rv,smoothstep(-.006,.010,x));K+=(hot*exp(-abs(x)*46.)*1.25+core*exp(-abs(x)*170.)*1.3)*on;K=mix(C,K,inn);
+    // 火の先から立ちのぼる炎と煙。枠の外にもはみ出す
+    float fy=1.-(fr-.10)/.70,dy=q.y-fy,wv=N(vec2(q.x*1.1,q.y*.55+t*.42))-.5,wf=N(vec2(q.x*2.6+wv*.6,q.y*1.2+t*.95)),fl=0.,gw=0.,jt=h1(gl_FragCoord.xy*.013+fract(t));
+    for(int i=0;i<9;i++){float h=(float(i)+jt)/9.;vec2 z=q+vec2(wv*.20*h+(wf-.5)*.07*h,h*.25);vec2 ez=abs(z-hs)-hs;float y=fr-((1.-z.y)*.70+(N(z*.85+.2)*.62+N(z*2.6)*.28+.05)*.62-.16+abs(z.x-hs.x)*.13),iz=smoothstep(.012,-.012,max(ez.x,ez.y)),k=exp(-y*y*620.)*iz;fl+=k*(1.-h)*(.12+1.25*smoothstep(.42,.70,wf+.14*(1.-h)));gw+=exp(-abs(y)*9.)*iz*(1.-h*.5);}
+    fl=clamp(fl*.60,0.,1.)*on;gw*=on*.11;
+    fl*=.40+1.05*smoothstep(.32,.68,N(vec2(q.x*4.4+wv,q.y*1.5+t*1.4))*.65+N(vec2(q.x*11.,q.y*4.+t*2.6))*.35);vec3 fc=mix(hot*hot*.22,hot*.62,smoothstep(.05,.42,fl));fc=mix(fc,hot,smoothstep(.36,.72,fl));fc=mix(fc,core,smoothstep(.70,1.05,fl)*.5);fl=smoothstep(.04,.75,fl);
+    float sm=smoothstep(.40,.80,N(vec2(q.x*1.1+wv*.3,q.y*.8+t*.30))*.7+wf*.3)*smoothstep(.10,-.16,dy)*smoothstep(-1.0,-.15,dy)*smoothstep(.30,-.06,abs(v.x)-hs.x)*on*box*.55;
+    vec3 sk=vec3(.045,.038,.040)+hot*.16*exp(dy*5.);
+    float hal=gw*box*exp(-ou*7.),sp=(sparks(q,12.,.42,1.)+sparks(q+.4,19.,.62,2.)*.8+sparks(q+.7,7.,.34,3.))*smoothstep(.16,-.05,dy)*smoothstep(-1.0,-.1,dy)*smoothstep(.36,.05,abs(v.x)-hs.x)*on*box*2.;
+    K=mix(K,sk,sm*.45*ins*step(x,.1));K=K*(1.-fl*.5)+fc*fl*.72+hot*gw*.35*step(x,0.);
+    vec3 so=sk*sm;so=so*(1.-fl)+fc*fl*.95+hot*hal;c=mix(so,K,ins)+mix(hot,core,.55)*sp;al=mix(clamp(sm+fl*.8+hal*.5+sp,0.,1.),1.,ins);
+    c=c*(1.-.12*max(c-.7,0.));o=vec4(min(c,1.),al)*out1;
+  }`;
   const MW = 1000, MH = 1400; let cv, gl = null, begun = false;
-  const U = {}, U2 = {}, T = {}, set = new Set(); let P, P2, ok = false, noise, q = 1, slow = 0;
+  const U = {}, U2 = {}, U3 = {}, T = {}, set = new Set(); let P, P2, P3, ok = false, noise, q = 1, slow = 0;
   const tex = (im, rep) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); return x; };
   const pic = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u; });
   const init = () => {
     const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
     const prog = f => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null; };
-    P2 = prog(F2); P = prog(F); if (!P || !P2) return; gl.useProgram(P2); for (const k of 'card nz res tilt t pw bu pad vh gain shine'.split(' ')) U2[k] = gl.getUniformLocation(P2, k); gl.uniform1i(U2.card, 0); gl.uniform1i(U2.nz, 4); gl.useProgram(P);
+    P2 = prog(F2); P3 = prog(F3); P = prog(F); if (!P || !P2) return; if (P3) { gl.useProgram(P3); for (const k of 'card nz res t p pad sc lc edge'.split(' ')) U3[k] = gl.getUniformLocation(P3, k); gl.uniform1i(U3.card, 0); gl.uniform1i(U3.nz, 4); } gl.useProgram(P2); for (const k of 'card nz res tilt t pw bu pad vh gain shine'.split(' ')) U2[k] = gl.getUniformLocation(P2, k); gl.uniform1i(U2.card, 0); gl.uniform1i(U2.nz, 4); gl.useProgram(P);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    for (const k of 'card bg art mk nz res dir tilt sv t pw bu pad sway spark flick gain vh st sc lc edge src'.split(' ')) U[k] = gl.getUniformLocation(P, k);
+    for (const k of 'card bg art mk nz res dir tilt sv t pw bu pad sway spark flick gain vh st ent sc lc edge src'.split(' ')) U[k] = gl.getUniformLocation(P, k);
     ['card', 'bg', 'art', 'mk', 'nz'].forEach((k, i) => gl.uniform1i(U[k], i)); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     for (const k in T) delete T[k]; noise = null; pic(API.src('noise')).then(i => { noise = tex(i, true); ok = true; });
   };
@@ -2928,7 +2966,7 @@ const Live = (() => {
     gl.useProgram(foil ? P2 : P); L.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, noise);
     gl.uniform2f(u.res, w, h); gl.uniform1f(u.t, t + v.no * 3.7); gl.uniform1f(u.pw, v.pw); gl.uniform1f(u.bu, v.bu); gl.uniform1f(u.pad, v.pad); gl.uniform1f(u.vh, v.crop); gl.uniform1f(u.gain, v.w < 150 ? 1 : 0); gl.uniform2f(u.tilt, v.tx, v.ty);
     if (foil) { gl.uniform1f(u.shine, API.shine); return [w, h]; }
-    gl.uniform1f(U.st, API.strength);
+    gl.uniform1f(U.st, API.strength); gl.uniform1f(U.ent, v.en);
     for (const n of ['sway', 'spark', 'flick']) gl.uniform1f(U[n], s[n]); for (const n of ['dir', 'sv']) gl.uniform2f(U[n], ...s[n]); for (const n of ['sc', 'lc', 'edge', 'src']) gl.uniform3f(U[n], ...s[n]);
     return [w, h];
   };
@@ -2939,10 +2977,10 @@ const Live = (() => {
     if (!set.size) { on = false; setTimeout(() => { if (!on && gl) tidy(performance.now()); }, 5200); return; } requestAnimationFrame(loop); if (document.hidden) return; const dt = Math.min(.1, (now - last) / 1000); last = now; n++; if (gl && n % 120 === 0) tidy(now);
     if (set.size) { slow += (dt > .042 ? 1 : -.35); slow = Math.max(0, slow); if (slow > 30 && q > .75) { q -= .15; slow = 0; } } // 重い端末では細かさを落として動きを優先
     let i = 0; for (const v of set) {
-      if (!v.cv.isConnected) { set.delete(v); continue; } i++;
+      if (!v.cv.isConnected) { v.cut?.(); set.delete(v); continue; } i++;
       v.pw += (v.pt - v.pw) * (1 - Math.exp(-dt * 2.6)); v.bu *= Math.exp(-dt * 2.1); v.tx += (v.ax + Math.sin(now / 1500) * .9 - v.tx) * Math.min(1, dt * 6); v.ty += (v.ay + Math.cos(now / 2100) * .6 - v.ty) * Math.min(1, dt * 6);
       if (v.w < 150 && (n + i) % 2 && dt < .025) continue; // 小さいカードは1秒30コマで足りる
-      if (n % 12 === i % 12 || !v.w) { v.w = v.host.offsetWidth; v.h = v.host.offsetHeight; } if (!v.w || !v.vis) continue;
+      if (n % 12 === i % 12 || !v.w) { v.w = v.host.offsetWidth; v.h = v.host.offsetHeight; } if (!v.w || !v.vis || v.hold) continue;
       paint(v, now / 1000);
     }
   };
@@ -2950,23 +2988,67 @@ const Live = (() => {
   const io = new IntersectionObserver(L => { for (const e of L) if (e.target._v) e.target._v.vis = e.isIntersecting; });
   // strength = 動くカードの動きの強さ、shine = 光るカードの光の強さ。1が今の見本。ここだけ変えれば全カードに効く
   const API = {
-    strength: 1, shine: 1, SET,
-    src: n => n === 'noise' ? 'img/noise.png' : n[0] === 'c' ? `img/${n.slice(5)}.jpg` : n + (n.slice(-1) === 'm' ? '.webp' : '.jpg'),
+    strength: 1, shine: 1, enterStyle: 'photo', SET,
+    src: n => n === 'noise' ? 'img/noise.png' : n[0] === 'c' ? `img/${n.slice(5)}.jpg` : n + (/[msl]$/.test(n) ? '.webp' : '.jpg'),
     css: `.lv-foil,.lv-live{position:relative}.lv-foil::after,.lv-live::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:4.6%/3.3%}
 .lv-foil::after{background:linear-gradient(118deg,#fff0 24%,rgba(214,230,255,.20) 33%,rgba(255,255,255,.42) 39%,rgba(226,214,255,.20) 45%,#fff0 54%,#fff0 70%,rgba(214,255,240,.20) 76%,#fff0 82%);box-shadow:inset 0 0 0 1.5px #c9d2de,inset 0 0 0 2.5px rgba(8,10,14,.5)}
 .lv-live::after{box-shadow:0 0 0 1.5px rgb(var(--lv2)),0 0 7px 2px rgb(var(--lv)),0 0 18px 5px rgba(var(--lv),.55),inset 0 0 9px 1px rgba(var(--lv),.75);animation:lvp 2.6s ease-in-out infinite alternate}@keyframes lvp{from{opacity:.68}}@media(prefers-reduced-motion:reduce){.lv-live::after{animation:none}}`,
+    // 伝説カードの登場(v.enter() から呼ばれる)。焦げた札に下から火が走り、燃えた跡に絵が現れる
+    async reveal(v, { ms = 1900 } = {}) {
+      const host = v.host; v.busy = true; let lay, stop = false; v.cut = () => { stop = true; };
+      try {
+        load(v.no); for (let i = 0; i < 60 && !stop && !(ok && T[v.no]?.t); i++) await new Promise(r => setTimeout(r, 25)); const r = host.getBoundingClientRect(); if (stop || !gl || !P3 || !T[v.no]?.t || !v.cv.isConnected || !r.width) return;
+        const s = SET[v.no], H = r.width * 749 / 536, pad = .62, W = r.width * (1 + 2 * pad), h0 = H * (1 + 2 * pad), k = Math.min(Math.max(1, devicePixelRatio || 1), 2, MW / W, MH / h0), w = Math.round(W * k), h = Math.round(h0 * k), px = r.left + r.width / 2, py = r.top + H / 2, rgb = s.edge.map(x => x * 34 | 0);
+        lay = document.createElement('div'); lay.setAttribute('aria-hidden', 'true'); lay.style.cssText = 'position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;z-index:2147483000';
+        const dk = document.createElement('i'), c = document.createElement('canvas'), g = c.getContext('2d'); dk.style.cssText = `position:absolute;inset:0;opacity:0;background:radial-gradient(circle at ${px}px ${py}px,rgba(${rgb},.6),rgba(4,3,5,.86) 75%)`;
+        c.width = w; c.height = h; c.style.cssText = `position:absolute;left:${r.left - r.width * pad}px;top:${r.top - H * pad}px;width:${W}px;height:${h0}px`; lay.append(dk, c); const t0 = performance.now(); let hit = false;
+        const at = p => {
+          const L = T[v.no]?.t; if (!ok || !L) return false; T[v.no].at = performance.now(); gl.enable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); gl.scissor(0, 0, w, h); gl.useProgram(P3); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, L[0]); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, noise);
+          gl.uniform2f(U3.res, w, h); gl.uniform1f(U3.t, p * ms / 1000 + v.no * 1.7); gl.uniform1f(U3.p, p); gl.uniform1f(U3.pad, pad); for (const n of ['sc', 'lc', 'edge']) gl.uniform3f(U3[n], ...s[n]); gl.drawArrays(gl.TRIANGLES, 0, 3); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, MH - h, w, h, 0, 0, w, h);
+          dk.style.opacity = Math.min(1, p / .14) * (1 - Math.max(0, Math.min(1, (p - .6) / .36))); v.hold = p < .74; if (p > .84 && !hit) { hit = true; v.bu = 1.1; } return true;
+        };
+        API.at = at; if (!at(0)) return; document.body.append(lay); if (lay.showPopover) { lay.popover = 'manual'; lay.showPopover(); }
+        await new Promise(done => { const f = now => { const p = (now - t0) / ms; if (API.frozen) return requestAnimationFrame(f); if (stop || p >= 1 || !v.cv.isConnected || !at(Math.max(0, p))) return done(); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      } catch (e) { } finally { lay?.remove(); v.hold = false; v.busy = false; v.cut = null; }
+    },
+    // 登場の演出(覚醒カード): 被写体がカードの中の1.2倍の大きさで枠からはみ出して現れ、その場で縮んで枠の中へ収まる。終わると解決するPromiseを返す
+    // style:'photo'=写真 'line'=白い線のアンティークな線画(省くと Live.enterStyle)  scale:最初の大きさ(カードの中での大きさの何倍か)  ms:長さ。画面の一番上の層に描くので、枠やダイアログの切り抜きを受けない
+    async enter(v, { scale: S = 1.2, ms = 1050, style = API.enterStyle } = {}) {
+      if (v.no >= 57) { if (v.kind === 'live' && !v.busy && !matchMedia('(prefers-reduced-motion:reduce)').matches) await API.reveal(v); return; }
+      const b = CUT[v.no], host = v.host; if (!b || v.kind !== 'live' || v.busy || matchMedia('(prefers-reduced-motion:reduce)').matches) return; v.busy = true;
+      let lay; try {
+        const im = await pic(API.src(`live/${v.no}${style === 'line' ? 'l' : 's'}`)); await im.decode?.().catch(() => { }); const r = host.getBoundingClientRect(); if (!v.cv.isConnected || !r.width) return;
+        const H = r.width * 749 / 536, c = SET[v.no].edge, m = Math.max(...c), rgb = c.map(x => Math.round(x / m * 255)), px = (r.left + r.width * (b[0] + b[2] / 2)), py = r.top + H * (b[1] + b[3] / 2);
+        lay = document.createElement('div'); lay.setAttribute('aria-hidden', 'true'); lay.style.cssText = 'position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;z-index:2147483000';
+        const dk = document.createElement('i'); dk.style.cssText = `position:absolute;inset:0;opacity:0;background:radial-gradient(circle at ${px}px ${py}px,rgba(${rgb.map(x => x * .22 | 0)},.55),rgba(4,3,5,.72) 70%)`; lay.append(dk);
+        const at = `position:absolute;left:${r.left + r.width * b[0]}px;top:${r.top + H * b[1]}px;width:${r.width * b[2]}px;height:${H * b[3]}px;opacity:0;will-change:transform,opacity;`;
+        const mk = () => { const e = im.cloneNode(); e.alt = ''; e.style.cssText = at; lay.append(e); return e; }, G = [mk(), mk()], hero = mk();
+        const glow = document.createElement('i'); glow.style.cssText = at + `background:radial-gradient(closest-side,rgba(${rgb},.55),rgba(${rgb},0))`; lay.insertBefore(glow, G[0]);
+        document.body.append(lay); if (lay.showPopover) { lay.popover = 'manual'; lay.showPopover(); }
+        const T = k => `scale(${k})`, an = (e, k, o = {}) => e.animate(k, { duration: ms, fill: 'both', ...o });
+        // 全身のままカードまで縮み、最後にカードの外へはみ出す分だけを枠で切り取る
+        const cl = [Math.max(0, -b[1] / b[3]), Math.max(0, (b[0] + b[2] - 1) / b[2]), Math.max(0, (b[1] + b[3] - 1) / b[3]), Math.max(0, -b[0] / b[2])].map(x => (x * 100).toFixed(1) + '%').join(' ');
+        v.en = 0; an(dk, [{ opacity: 0 }, { opacity: 1, offset: .16 }, { opacity: 1, offset: .5 }, { opacity: 0 }]);
+        an(glow, [{ opacity: 0, transform: T(S * 1.5) }, { opacity: .9, transform: T(S * 1.4), offset: .3 }, { opacity: .5, transform: T(1.3), offset: .84 }, { opacity: 0, transform: T(1.15) }]);
+        const K = [{ opacity: 0, transform: T(S) }, { opacity: 1, transform: T(S), offset: .2 }, { opacity: 1, transform: T(S), offset: .4, easing: 'cubic-bezier(.5,0,.25,1)' }, { opacity: 1, transform: T(1), offset: .82 }, { opacity: 0, transform: T(1) }];
+        G.forEach((e, i) => an(e, K.map(k => ({ ...k, opacity: k.opacity * (.3 - i * .14) })), { delay: 45 + i * 45 })); for (const e of [...G, hero]) an(e, [{ clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: `inset(${cl})` }], { delay: ms * .68, duration: ms * .14 }); const A = an(hero, K), t0 = performance.now();
+        const land = setTimeout(() => { v.bu = 1.5; host.animate([{ scale: 1 }, { scale: .955, offset: .25 }, { scale: 1.018, offset: .6 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); }, ms * .8);
+        const ramp = () => { const u = (performance.now() - t0) / ms; v.en = Math.max(0, Math.min(1, (u - .78) / .14)); if (u < 1 && v.busy) requestAnimationFrame(ramp); }; ramp();
+        v.cut = () => { clearTimeout(land); A.cancel(); }; await A.finished.catch(() => { });
+      } catch (e) { } finally { lay?.remove(); v.en = 1; v.busy = false; v.cut = null; }
+    },
     dress(e, no, kind) { e.classList.toggle('lv-foil', kind === 'foil'); e.classList.toggle('lv-live', kind === 'live'); if (kind === 'live') { const c = SET[no].edge, m = Math.max(...c), f = k => c.map(x => Math.round(255 * (x / m * (1 - k) + k))).join(); e.style.setProperty('--lv', f(.05)); e.style.setProperty('--lv2', f(.6)); } }, ids: Object.keys(SET).map(Number), load, get quality() { return q; }, set: a => { q = a; }, all: set, paint,
     mount(host, no, { pad = .15, power = 1, crop = 1, kind = 'live' } = {}) {
       load(kind === 'foil' ? 'k' + no : no); const c = document.createElement('canvas'); c.className = 'lv'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = `position:absolute;left:${-pad * 100}%;top:${-pad * 100}%;width:${(1 + 2 * pad) * 100}%;height:${(1 + 2 * pad) * 100}%;pointer-events:none;opacity:0`;
-      const v = { no, kind, host, cv: c, g: c.getContext('2d'), pad, crop, pw: power, pt: power, bu: 0, tx: 0, ty: 0, ax: 0, ay: 0, w: 0, h: 0, vis: true };
+      const v = { no, kind, host, cv: c, g: c.getContext('2d'), pad, crop, pw: power, pt: power, bu: 0, en: 1, tx: 0, ty: 0, ax: 0, ay: 0, w: 0, h: 0, vis: true };
       c._v = v; host.append(c); if (gl) { io.observe(c); set.add(v); wake(); } else API.dress(host, no, kind);
-      v.power = (p, now) => { v.pt = p; if (now) v.pw = p; }; v.burst = (k = 1) => { v.bu = k; }; v.lean = (x, y) => { v.ax = x; v.ay = y; }; v.stop = () => { set.delete(v); io.unobserve(c); c.remove(); if (!gl) API.dress(host); }; return v;
+      v.power = (p, now) => { v.pt = p; if (now) v.pw = p; }; v.burst = (k = 1) => { v.bu = k; }; v.lean = (x, y) => { v.ax = x; v.ay = y; }; v.enter = o => API.enter(v, o); v.stop = () => { v.cut?.(); set.delete(v); io.unobserve(c); c.remove(); if (!gl) API.dress(host); }; return v;
     }
   };
   return API;
 })();
 </script><script>// 光るカード・動くカードの見た目を、カードの枠に付ける。描くのは js/live.js(「動く高レアカードのサンプル」で作った物をそのまま使う)。
-// BF.special(枠, 番号, 'h' か 'm', { live: 動く版を使うか, src: 画像の場所を返す関数 }) 戻り値の burst() で、ぱっと光る
+// BF.special(枠, 番号, 'h' か 'm', { live: 動く版を使うか, enter: 動くカードの登場の演出(覚醒=全身の写真が縮んで収まる、伝説=走る火)を出すか(演出オフの時は出さない), src: 画像の場所を返す関数 }) 戻り値の burst() で、ぱっと光る
 // BF.special.ready(番号, 'h' か 'm', src) で、画像を先に読んでおける
 // まず軽い見た目(CSS)を付け、画像が読めたら動く版に替える。画像が読めない時、WebGLが使えない時、「視差効果を減らす」の時は、軽い見た目のまま
 (function () {
@@ -2974,13 +3056,14 @@ const Live = (() => {
   document.head.insertAdjacentHTML('afterbegin', `<style>${Live.css}</style>`);
   const pic = u => seen[u] = seen[u] || new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(); i.onerror = () => { delete seen[u]; ng(); }; i.src = u; });
   const from = src => { if (src) Live.src = n => n[0] === 'c' ? src(n.slice(5)) : (BF.IMG && BF.IMG[n]) || (n === 'noise' ? 'live/noise.png' : url(n)); };
-  const need = (id, v) => Promise.all(['card/' + id, 'noise'].concat(v === 'm' ? ['a', 'b', 'm'].map(x => `live/${id}${x}`) : []).map(n => pic(Live.src(n))));
-  BF.special = (host, id, v, { live = false, src } = {}) => {
+  const need = (id, v) => Promise.all(['card/' + id, 'noise'].concat(v === 'm' ? ['a', 'b', 'm'].concat(id < 57 ? [Live.enterStyle === 'line' ? 'l' : 's'] : []).map(x => `live/${id}${x}`) : []).map(n => pic(Live.src(n))));
+  BF.special = (host, id, v, { live = false, enter = false, src } = {}) => {
     const kind = K[v], h = { burst() { } }; if (!kind || (v === 'm' && !Live.SET[id])) return h; Live.dress(host, id, kind); if (!live || matchMedia('(prefers-reduced-motion:reduce)').matches) return h;
     from(src); let b = 0;
-    h.burst = () => { b = 1; }; need(id, v).then(() => { if (!host.isConnected) return; const m = Live.mount(host, id, v === 'h' ? { kind, pad: .06 } : { pad: .15 }); if (Live.all.size) Live.dress(host, id); h.burst = () => m.burst(); if (b) m.burst(); }).catch(() => { });
+    h.burst = () => { b = 1; }; need(id, v).then(() => { if (!host.isConnected) return; const m = Live.mount(host, id, v === 'h' ? { kind, pad: .06 } : { pad: .15 }); if (Live.all.size) Live.dress(host, id); h.burst = () => m.burst(); if (enter && v === 'm') m.enter().catch(() => { }); else if (b) m.burst(); }).catch(() => { });
     return h;
   };
+  BF.special.cut = () => { let n = 0; for (const m of Live.all) if (m.cut) { m.cut(); n++; } return n > 0; }; // 登場の演出の途中で、次のカードへ進む時や閉じる時
   BF.special.ready = (id, v, src) => { from(src); if (v) need(id, v).catch(() => { }); };
 })();
 </script><script>// パック開封の背景と粒の演出。開いている間だけ動き、閉じると止まる
@@ -3211,7 +3294,7 @@ BF.packOpen = o => {
   const autoTear = async () => { if (busy || !(S === 'pack' || S === 'open')) return; startTear(1); busy = true; const my = run, t0 = performance.now(), v0 = tear, T = (FX.slow ? 80 : 520) * (1 - v0) + 1; await new Promise(ok => { const f = n => { if (my !== run) return ok(); const u = Math.min(1, Math.max(0, n - t0) / T); setTear(v0 + (1 - v0) * u * u * (3 - 2 * u)); u < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }); if (my === run) opened(); };
 
   // ---- 場面2: 束が抜け出し、パックは煙になって消える
-  const sp = (host, c) => BF.special(host, c.id, c.v, { live: true, src }); // 光る・動くカードの見た目
+  const sp = (host, c, enter) => BF.special(host, c.id, c.v, { live: true, enter: enter && !o.fast, src }); // 光る・動くカードの見た目
   const opened = async () => {
     const my = run; busy = true; hurry = false; const b = box(), y = b.top + b.height * SEAL; fly = { b, a: 0, x: 0, y: 0, vx: dir * 190, vy: -330 }; SE.play('open'); FX.set({ slit: 0 }); navigator.vibrate?.(20);
     FX.ash(26, b.left + b.width / 2, y, { w: b.width / 2, v: 190 }); FX.smoke(6, b.left + b.width / 2, y, { w: b.width / 2.4, s: b.width * .7 }); if (hot()) FX.embers(34, b.left + b.width / 2, y, { w: b.width / 2, v: 260, up: 170 }); say(''); btns(['スキップ', skip]);
@@ -3243,26 +3326,26 @@ BF.packOpen = o => {
       a = turn(620, 540, 1.16); await wait(560);
     } else if (c.rar === 'SR' || c.v) { SE.play('sr'); FX.tint(ti); FX.set({ glow: .85, dark: 0 }); FX.ring(); FX.embers(26, x, y, { c: rgb(ti), w, h, v: 260, up: 30, s: 6 }); FX.smoke(9, x, y, { w, h, v: 120, s: w, life: 1.2, rim: 1 }); a = turn(380, 180, 1.08); await wait(300); }
     else { SE.play('flip'); FX.tint(ti); FX.set({ glow: .34, dark: 0 }); a = turn(260, 180, 1.04); await wait(210); }
-    if (my !== run) return; await a.done; inn.style.transition = 'none'; e.classList.add('up'); a.cancel(); inn.offsetWidth; if (c.v) sp(e.querySelector('.ft'), c).burst(); /* 伏せている間に付けると、Safari では裏向きのカードの光が透けて見える */ requestAnimationFrame(() => requestAnimationFrame(() => { inn.style.transition = ''; })); // 傾き用の transition を止めてから表の向きに固定する。止めないと Safari で裏からもう一度めくれる
+    if (my !== run) return; await a.done; inn.style.transition = 'none'; e.classList.add('up'); a.cancel(); inn.offsetWidth; if (c.v) sp(e.querySelector('.ft'), c, true).burst(); /* 伏せている間に付けると、Safari では裏向きのカードの光が透けて見える */ requestAnimationFrame(() => requestAnimationFrame(() => { inn.style.transition = ''; })); // 傾き用の transition を止めてから表の向きに固定する。止めないと Safari で裏からもう一度めくれる
     live.clear(); say('', c); if (c.rar === 'SSR') FX.set({ glow: .7 }); else FX.set({ glow: c.rar === 'SR' ? .5 : .28 });
     busy = false; hurry = false;
   };
   const next = async () => {
-    const my = run, e = els[idx], c = BY[ids[idx]], s = $('tray').children[idx], a = e.getBoundingClientRect(), b = s.getBoundingClientRect(); busy = true; hurry = false; say(''); if (c.rar === 'SSR') $('art').animate([{ opacity: 0 }], { duration: 300, fill: 'forwards' });
+    const my = run, e = els[idx], c = BY[ids[idx]], s = $('tray').children[idx], a = e.getBoundingClientRect(), b = s.getBoundingClientRect(); BF.special.cut(); busy = true; hurry = false; say(''); if (c.rar === 'SSR') $('art').animate([{ opacity: 0 }], { duration: 300, fill: 'forwards' });
     e.style.zIndex = 30; const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2, m = anim(e, [{ transform: `translate(0,0) scale(1)` }, { transform: `translate(${dx}px,${dy}px) scale(${b.width / a.width})` }], { duration: 230, easing: 'cubic-bezier(.5,0,.7,.6)' });
     m.done.then(() => { e.remove(); if (my !== run) return; s.className = c.rar; s.style.backgroundImage = `url(${th(c.id)})`; });
     if (idx === ids.length - 1) { await m.done; if (my === run) result(); return; }
     idx++; for (let i = idx; i < els.length; i++) els[i].style.transform = `translate(${(i - idx) * 1.6}px,${(i - idx) * -1.8}px)`;
     await wait(90); if (my !== run) return; if (BY[ids[idx]].rar === 'SSR') { SE.play('flip', .5); await m.done; arrive(); } else flip();
   };
-  const advance = () => { if (S !== 'reveal') return; if (busy) return rush(); els[idx].classList.contains('up') ? next() : flip(); };
+  const advance = () => { if (S !== 'reveal') return; if (busy) return rush(); if (BF.special.cut()) return; /* 登場の演出の途中のタップは、演出を終わらせるだけにする。次のカードへ進むのは次のタップから */ els[idx].classList.contains('up') ? next() : flip(); };
   const now = () => { if (S !== 'pack') return; run++; rush(); $('hint').hidden = true; result(); };
   const skip = () => { if (S !== 'open' && S !== 'reveal') return; run++; rush(); FX.painter(null); result(); };
 
   // ---- 場面4: 結果
   const fit = () => { if (S !== 'result') return; const r = $('result').getBoundingClientRect(), n = ids.length; let best = 0; for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), w = Math.min((r.width - 32 - (c - 1) * 14) / c - .5, ((r.height - rows * 28) / rows) * .7156, 230); if (w > best) { best = w; $('grid').style.maxWidth = c * w + (c - 1) * 14 + 2 + 'px'; } } $('grid').style.setProperty('--rw', best + 'px'); };
   const result = () => {
-    const my = ++run; hurry = false; S = app.dataset.s = 'result'; fresh = o.neu;
+    const my = ++run; BF.special.cut(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu;
     stack.replaceChildren(); pack.hidden = true; stage.hidden = true; showArt(null); $('result').hidden = false; const h = hot(); FX.tint(h ? GOLD : [.7, .62, .52]); FX.set({ glow: h ? .5 : .3, dark: 0, slit: 0 });
     $('grid').replaceChildren(...ids.map((id, i) => { const c = BY[id], b = document.createElement('button'); b.className = 'rc ' + c.rar + (c.v ? ' v' + c.v : ''); b.innerHTML = `<span class="im"><img src="${src(id)}" alt=""></span><span class="rar ${c.rar}">${c.rar}</span>${c.v ? `<i class="vt ${c.v}">${c.vn}</i>` : ''}${fresh[i] ? '<span class="new">NEW</span>' : ''}`; b.querySelector('img').alt = c.name; b.onclick = () => zoom(id); if (c.v) sp(b.querySelector('.im'), c); return b; })); FX.at(innerWidth / 2, innerHeight * .42); fit();
     [...$('grid').children].forEach((b, i) => anim(b, [{ opacity: 0, transform: 'translateY(18px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: FX.slow ? 0 : i * 45, easing: 'ease-out' })); SE.play('rise', .7);
@@ -3284,9 +3367,9 @@ BF.packOpen = o => {
   // キーは後ろの画面へ渡さない
   const onKey = e => { e.stopPropagation(); const b = root.activeElement, z = $('zoom').open; if (e.repeat || z || (b && b.tagName === 'BUTTON' && e.key !== 'Escape')) return; if (e.key === 'Escape') { e.preventDefault(); return S === 'result' ? close(o.end) : S === 'pack' ? now() : skip(); } if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (S === 'pack') autoTear(); else if (S === 'reveal') advance(); } };
   addEventListener('keydown', onKey, true);
-  const zoom = id => { const c = BY[id], i = new Image(); i.src = src(id); i.alt = c.name; $('zc').replaceChildren(i); $('zc').className = ''; $('zc').removeAttribute('style'); if (c.v) sp($('zc'), c); $('zt').textContent = `${c.rar} ${c.name}`; if (c.v) $('zt').append(vtag(c)); $('zoom').showModal(); SE.play('tap'); };
-  $('zoom').addEventListener('click', () => $('zoom').close()); $('zoom').addEventListener('close', () => $('zc').replaceChildren());
-  const close = f => { run++; rush(); removeEventListener('resize', onSize); removeEventListener('keydown', onKey, true); FX.painter(null); FX.end(); host.remove(); if (f) f(); };
+  const zoom = id => { const c = BY[id], i = new Image(); i.src = src(id); i.alt = c.name; $('zc').replaceChildren(i); $('zc').className = ''; $('zc').removeAttribute('style');  $('zt').textContent = `${c.rar} ${c.name}`; if (c.v) $('zt').append(vtag(c)); $('zoom').showModal(); if (c.v) sp($('zc'), c, true); SE.play('tap'); };
+  $('zoom').addEventListener('click', () => $('zoom').close()); $('zoom').addEventListener('close', () => { BF.special.cut(); $('zc').replaceChildren(); });
+  const close = f => { run++; BF.special.cut(); rush(); removeEventListener('resize', onSize); removeEventListener('keydown', onKey, true); FX.painter(null); FX.end(); host.remove(); if (f) f(); };
   if (o.fast) { S = 'pack'; ids = o.ids.slice(); ids.forEach(i => load(src(i))); pack.hidden = true; stage.hidden = true; result(); } else newPack();
 };
 </script><script>// ポイント・トロフィー・階級・ショップ・パック・対人戦用デッキの画面。決まりと計算は points.js。
@@ -3400,7 +3483,7 @@ BF.packOpen = o => {
       $('#ptx').onclick = () => K.home(); d.querySelectorAll('[data-tb],[data-go]').forEach(x => x.onclick = () => page(x.dataset.tb || x.dataset.go)); if (V.f) V.f(b); b.scrollTop = y; const a = n.querySelector('[aria-selected=true]') || $('#ptx'); a.focus({ preventScroll: true });
     }
     // 確認の窓。ボタンは下に固定する。opts: [[番号, 文字, クラス]]
-    const ask = (title, html, opts) => new Promise(ok => { dlg(title, html, opts.map(([k, l, c]) => `<button data-k="${k}" class="${c || ''}">${esc(l)}</button>`).join('')); layer.querySelector('.dlg').classList.add('ptd', 'pta'); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); ok(b.dataset.k); }); const b = layer.querySelector('.foot button'); if (b) b.focus({ preventScroll: true }); });
+    const ask = (title, html, opts) => new Promise(ok => { dlg(title, html, opts.map(([k, l, c]) => `<button data-k="${k}" class="${c || ''}">${esc(l)}</button>`).join('')); layer.querySelector('.dlg').classList.add('ptd', 'pta'); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { BF.special.cut(); closeDlg(); ok(b.dataset.k); }); const b = layer.querySelector('.foot button'); if (b) b.focus({ preventScroll: true }); });
 
     // ---- マイページ(階級・トロフィー・記録)
     function my() { const V = { rank, trophy, log }[sub.my](); return { h: seg('data-tb', MY, sub.my) + V.h, f: V.f }; }
@@ -3482,7 +3565,7 @@ BF.packOpen = o => {
       const y = layer.querySelector('.ptw .body') ? layer.querySelector('.ptw .body').scrollTop : 0;
       for (;;) {
         const s = st(), n = P.ex(s, v, i), o = P.own(s, i), c = P.PRICE.card[P.rar(i)], fl = o >= P.MAXOWN;
-        const q = ask(BF.full(i), `<div class="cvw"><span class="cim big ${n ? (v ? 'sp-' + v : '') : 'no'}"><img src="${src(i)}" alt="${full(i)}"></span><div><p class="cvr"><i class="rar ${P.rar(i)}">${P.rar(i)}</i>${KN[C[i].kind]}</p><ul class="stl two">${VN.map(([k, l]) => `<li class="${k === v ? 'on' : ''}"><span>${l}</span><b>${k && !P.vpool(k).includes(i) ? '−' : `${P.ex(s, k, i)}枚`}</b></li>`).join('')}</ul><p class="shd">${v ? `${P.VER[v].n}はパックから出ます。` : fl ? `通常カードは${P.MAXOWN}枚そろっています。` : s.pt >= c ? `交換すると、使えるポイントは${nfm(s.pt)}ptから${nfm(s.pt - c)}ptになります。` : `1枚${c}ptで交換できます。あと${nfm(c - s.pt)}pt足りません。`}</p></div></div>`, (!v && !fl && s.pt >= c ? [['y', `${c}ptで1枚交換する`, 'pri']] : []).concat([['n', '閉じる']])); if (n && v) BF.special(layer.querySelector('.cim.big'), i, v, { live: true, src }); const r = await q;
+        const q = ask(BF.full(i), `<div class="cvw"><span class="cim big ${n ? (v ? 'sp-' + v : '') : 'no'}"><img src="${src(i)}" alt="${full(i)}"></span><div><p class="cvr"><i class="rar ${P.rar(i)}">${P.rar(i)}</i>${KN[C[i].kind]}</p><ul class="stl two">${VN.map(([k, l]) => `<li class="${k === v ? 'on' : ''}"><span>${l}</span><b>${k && !P.vpool(k).includes(i) ? '−' : `${P.ex(s, k, i)}枚`}</b></li>`).join('')}</ul><p class="shd">${v ? `${P.VER[v].n}はパックから出ます。` : fl ? `通常カードは${P.MAXOWN}枚そろっています。` : s.pt >= c ? `交換すると、使えるポイントは${nfm(s.pt)}ptから${nfm(s.pt - c)}ptになります。` : `1枚${c}ptで交換できます。あと${nfm(c - s.pt)}pt足りません。`}</p></div></div>`, (!v && !fl && s.pt >= c ? [['y', `${c}ptで1枚交換する`, 'pri']] : []).concat([['n', '閉じる']])); if (n && v) BF.special(layer.querySelector('.cim.big'), i, v, { live: true, enter: !cut(), src }); const r = await q;
         if (r !== 'y') break; const no = P.buy(s, 'card:' + i, { name: BF.full(i) }); if (no) { toast(no); break; } keep(); snd('ptsum'); sweep(); toast(`「${BF.full(i)}」を1枚手に入れました`);
       }
       page('card'); layer.querySelector('.ptw .body').scrollTop = y;
