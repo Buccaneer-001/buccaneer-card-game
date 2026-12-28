@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="14d0fd20ea"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="6e96e168fc"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2588,7 +2588,7 @@ window.BF = window.BF || {}; BF.DECKS = [
   const RATE = { size: 7, normal: { R: .62, SR: .35, SSR: .03 }, last: { R: 0, SR: .85, SSR: .15 } };
   // 特別なカード。絵柄だけが違い、性能は同じ。通常カードとは別に数える(S.ex)。rate: パックの1枚ごとに、この割合で特別なカードに変わる(仮)
   // back: 5枚目からポイントになる時の倍率。今は、まだ持っていない種類から先に出るので、集め終わるまで重ならない
-  const VER = { h: { n: 'ルミナカード', s: 'ルミナ', rate: .1, back: 3 }, m: { n: 'アニマカード', s: 'アニマ', rate: .003, back: 10 } };
+  const VER = { h: { n: 'ルミナカード', s: 'ルミナ', rate: .1, back: 3 }, m: { n: 'アニマカード', s: 'アニマ', rate: .006, back: 10 } };
   // 袋のクリスタルの色で、中身を予告する。w0 白:動くカードは入っていない　w1 白の発光:光るカードが必ず1枚以上。動くカードも入っているかもしれない　6属性:その属性の動くカードが必ず入っている　rb 虹:動くカードが1枚以上、SSR が合計 ssr 枚以上
   // 動くカードになるのは覚醒キャラと伝説だけ。伝説は属性を持たないので、属性の色の時は覚醒キャラが出る
   // glow: 動くカードが入っている時に、発光になる割合　rainbow: 同じく、虹になる割合(仮)。残りは属性の色　foil: 光るカードだけが入っている時に、発光になる割合(仮)
