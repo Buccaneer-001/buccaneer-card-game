@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="07c69cd49e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="880940095c"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -3257,7 +3257,7 @@ dialog::backdrop{background:#000c}dialog h2{font:700 22px/1.3 var(--serif);margi
 @media(max-height:560px){#tray{height:50px}footer{height:100px;gap:0}#app{--cw:calc((100dvh - 215px)*.7156);--pw:calc((100dvh - 215px)*.6)}[data-s=result] #msg{display:none}}
 @media(prefers-reduced-motion:reduce){#hint,.SSR.up .sheen,.SSR.wait .glow,#gem *{animation:none!important}#gem[data-g=w1] img{filter:brightness(1.4) drop-shadow(0 0 14px #fff)}#gem[data-g=w1] i{opacity:.8}#hint{opacity:.7}}
 .vh .glow,.vm .glow{opacity:.6}.vh.up .glow,.vm.up .glow{box-shadow:none}.vh .ft,.vm .ft{overflow:visible;background:none;box-shadow:none}.vh .ft img,.vm .ft img{border-radius:4.6%/3.3%}.rc{position:relative;z-index:1}.rc.vm{z-index:0}.rc .im{position:relative;z-index:0;display:block;border-radius:4.6%/3.3%}.rc.vh img,.rc.vm img{box-shadow:none}.rc>:not(.im),#zt{position:relative;z-index:3}#grid.sm .rc{font-size:11.5px}#grid.sm .new{margin-left:2px}#grid.sm .vt{font-size:10px;margin:0 2px}#grid.row{flex-wrap:nowrap}#grid.row:not(.sm) .rc{font-size:clamp(13px,calc(var(--rw)*.06),18px);line-height:2.2}#grid.row:not(.sm) .vt{font-size:.88em}#grid.row .rc{flex:none}.rc>:not(.im){text-shadow:0 1px 3px #000,0 0 6px #000}.vt{font-size:13px;margin-left:8px}.rc .vt{font-size:11px;padding:.3em .45em;letter-spacing:.02em;margin:0 4px}
-[data-s=result] footer{height:auto;min-height:96px;transform:translateY(var(--up,0px))}[data-s=result] #msg{font-size:13px;line-height:1.5}[data-s=result] #btns{flex-wrap:nowrap}[data-s=result] #btns button{padding-left:18px;padding-right:18px;font-size:15px;white-space:nowrap}`;
+[data-s=pack] footer,[data-s=open] footer{transform:translateY(var(--up,0px))}[data-s=result] footer{height:auto;min-height:96px;transform:translateY(var(--up,0px))}[data-s=result] #msg{font-size:13px;line-height:1.5}[data-s=result] #btns{flex-wrap:nowrap}[data-s=result] #btns button{padding-left:18px;padding-right:18px;font-size:15px;white-space:nowrap}`;
 BF.packOpen = o => {
   const sg = o.sg || 'w0'; // 袋のクリスタルの色(points.js の SIGNS)
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' }); host.id = 'packhost'; root.innerHTML = `<style>${Live.css}${BF.packCSS}</style><div id="app" data-s="pack"><canvas id="gl"></canvas><div id="art"></div><header><img src="${o.src('title-logo')}" alt="THE BUCCANEER FANTASY"></header>
@@ -3300,7 +3300,7 @@ BF.packOpen = o => {
     $('result').hidden = true; stack.replaceChildren(); for (const e of [pack, stack, $('body'), $('strip')]) { e.getAnimations().forEach(a => a.cancel()); e.style.visibility = ''; } $('hint').hidden = false; pack.hidden = false; stage.hidden = false; stack.style.zIndex = '';
     showArt(null); $('tray').replaceChildren(...ids.map(() => document.createElement('div')));
     FX.tint(BASE); FX.set({ glow: sg === 'w0' ? .3 : sg === 'rb' ? .75 : .55, dark: 0, slit: 0 }); FX.at(...mid());
-    say('封を横になぞって、パックを開けてください'); btns(['開ける', () => autoTear(), 1], ['すぐに中身を見る', now]);
+    say('封を横になぞって、パックを開けてください'); btns(['開ける', () => autoTear(), 1], ['すぐに中身を見る', now]); lift();
     anim(pack, [{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.3,1)' }); busy = false;
     if (my === run) $('body').decode?.().catch(() => { });
   };
@@ -3387,7 +3387,10 @@ BF.packOpen = o => {
   // ---- 場面4: 結果
   const fit = () => { if (S !== 'result') return; const r = $('result').getBoundingClientRect(), n = ids.length; let best = 0, gap = 14; const row = r.width >= 900 && r.width > r.height; if (row) { gap = Math.min(34, r.width * .016); best = Math.min((r.width - 80 - (n - 1) * gap) / n, (r.height - 60) * .7156, 300); $('grid').style.maxWidth = 'none'; } else for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), w = Math.min((r.width - 32 - (c - 1) * 14) / c - .5, ((r.height - rows * 28) / rows) * .7156, 230); if (w > best * .94) { best = w; $('grid').style.maxWidth = c * w + (c - 1) * 14 + 2 + 'px'; } } $('grid').style.setProperty('--rw', best + 'px'); $('grid').style.columnGap = gap + 'px'; $('grid').classList.toggle('row', row); $('grid').classList.toggle('sm', best < 115); lift(); requestAnimationFrame(lift); };
   // 結果の文とボタンを、カードの下と画面の下の、ちょうど中間に置く。空きがない時は動かさない
-  const lift = () => { if (S !== 'result') return; const f = root.querySelector('footer'), R = [...$('grid').children]; f.style.setProperty('--up', '0px'); if (!R.length) return; const low = Math.max(...R.map(e => e.offsetParent.getBoundingClientRect().top + e.offsetTop + e.offsetHeight)), m = $('msg'), a = (m.textContent && m.offsetHeight ? m : $('btns')).getBoundingClientRect().top, z = $('btns').getBoundingClientRect().bottom, up = (a - low - (app.getBoundingClientRect().bottom - z)) / 2; if (up > 6) f.style.setProperty('--up', -Math.round(up) + 'px'); };
+  const lift = () => { const f = root.querySelector('footer');
+    // 開ける前は、めくったカードが並ぶ列と同じ高さにボタンを置く。文が列の上にはみ出す時は、文の上端を列にそろえる
+    if (S === 'pack' || S === 'open') { f.style.setProperty('--up', '0px'); const t = $('tray').getBoundingClientRect(), b = $('btns').getBoundingClientRect(), m = $('msg').getBoundingClientRect(); f.style.setProperty('--up', Math.round(Math.max(t.top + t.height / 2 - b.top - b.height / 2, t.top - m.top)) + 'px'); return; }
+    if (S !== 'result') return; const R = [...$('grid').children]; f.style.setProperty('--up', '0px'); if (!R.length) return; const low = Math.max(...R.map(e => e.offsetParent.getBoundingClientRect().top + e.offsetTop + e.offsetHeight)), m = $('msg'), a = (m.textContent && m.offsetHeight ? m : $('btns')).getBoundingClientRect().top, z = $('btns').getBoundingClientRect().bottom, up = (a - low - (app.getBoundingClientRect().bottom - z)) / 2; if (up > 6) f.style.setProperty('--up', -Math.round(up) + 'px'); };
   const result = () => {
     const my = ++run; BF.special.cut(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu;
     stack.replaceChildren(); pack.hidden = true; stage.hidden = true; showArt(null); $('result').hidden = false; const h = hot(); FX.tint(h ? GOLD : [.7, .62, .52]); FX.set({ glow: h ? .5 : .3, dark: 0, slit: 0 });
@@ -3395,7 +3398,7 @@ BF.packOpen = o => {
     [...$('grid').children].forEach((b, i) => anim(b, [{ opacity: 0, transform: 'translateY(18px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: FX.slow ? 0 : i * 45, easing: 'ease-out' })); SE.play('rise', .7);
     say(o.foot); btns(...(o.left ? [[`もう1パック(残り${o.left})`, () => close(o.again), 1]] : []), ['閉じる', () => close(o.end), !o.left]); if (my === run) busy = false;
   };
-  const onSize = () => { fit(); if (S === 'pack' || S === 'reveal') FX.at(...mid()); }; addEventListener('resize', onSize); const ro = new ResizeObserver(() => lift()); for (const e of [$('grid'), $('msg'), $('result')]) ro.observe(e);
+  const onSize = () => { fit(); lift(); if (S === 'pack' || S === 'reveal') FX.at(...mid()); }; addEventListener('resize', onSize); const ro = new ResizeObserver(() => lift()); for (const e of [$('grid'), $('msg'), $('btns'), $('result')]) ro.observe(e);
 
   // ---- 指とマウス
   let pd = null;
