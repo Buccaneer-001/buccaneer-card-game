@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="4da62f05af"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="5dc4007278"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -827,6 +827,7 @@ body:has(.prep .mdb) #admb{display:none}
 .nrs2{margin:8px 0;padding:8px 10px;border:1px solid #a97f3a;border-radius:8px;font-size:13px;line-height:1.5;color:#f1dfb4}
 .dkn{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0;font-size:14px;line-height:1.5;color:#e9dcc0}.bar>.dkn{flex:1 0 100%}.dlg>.dkn{flex:none;justify-content:center;padding:0 12px 8px}.dkn span{white-space:nowrap}.dkn b{font-size:19px;color:#f6d98a;margin:0 2px}.dkn small{margin-left:7px;font-size:12px;opacity:.85}.dkn .ng,.dkn .ng b{color:#ffb978}
 @media (max-width:600px){.edit>.bar{padding:6px 0;gap:6px}.edit>.bar button{min-height:38px;padding:5px 10px;font-size:13px;flex:1 1 40%}.czw .dkn~.body .czm img{max-height:calc(100dvh - 290px);width:auto;max-width:100%;margin-inline:auto}.czw .foot button{padding-inline:6px;font-size:13px}}
+.onl .onkc{display:block;margin:-4px auto 16px;min-width:200px;min-height:44px}.onl .onkc.ok{border-color:#5f9a70;color:#9fe0b0}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -4439,6 +4440,11 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       if (fin) return; try { await Promise.race([deckImg([JSON.parse(od)]).then(k => { warmed = warmed.concat(k); }), wait(3000)]); } catch (er) { console.warn(er); } // 相手のデッキの画像は、中身が分かったここで用意する
       if (fin) return; fin = true; stop(); setStop(null); if (seat === 0) CL.room.set(code, { state: 'play' }).catch(() => {}); netBegin({ ...rm, ...d }, seat, code); });
   }
+  // 文字をコピーする。新しい方法が使えないブラウザでは、見えない入力欄から写す
+  async function copyTx(v) {
+    try { await navigator.clipboard.writeText(v); return true; } catch (e) { }
+    const e = document.createElement('textarea'); e.value = v; e.readOnly = true; e.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.append(e); e.select(); e.setSelectionRange(0, v.length); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { } e.remove(); return ok;
+  }
   const nRule = () => ({ tl: [60, 120, 0].includes(opt.ntl) ? opt.ntl : 60, xm: [2, 5, -1].includes(opt.nxm) ? opt.nxm : 2 });
   const ruleTxt = rm => { const tl = rm.tl === undefined ? 60 : rm.tl, xm = rm.xm === undefined ? 2 : rm.xm; return `時間制限: ${tl ? tl + '秒' : '無制限'} / 時間延長: ${!tl ? 'なし' : xm < 0 ? '無制限' : xm + '回まで'}`; };
   const netList = rm => rm && netS2(rm) === 'ok' ? decks.filter(fit) : PM && PM.lock() ? PM.netDecks() : decks.filter(fitNet); // 対人戦で選べるデッキ
@@ -4458,7 +4464,8 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     $('#onx').onclick = () => { if (stop) stop(); if (made) CL.room.drop(made); closeDlg(); };
     $('#onm').onclick = async () => { if (!okd) return msg('使えるデッキがありません。先にデッキを作るか直してください。'); busy(true); msg('部屋を作っています…', true); try {
       const nm = name(); const ru = T ? { tl: 0, xm: -1 } : nRule(); made = await CL.room.make({ hostName: nm, seed: Math.floor(Math.random() * 2 ** 31), tl: ru.tl, xm: ru.xm, ...(T ? { tst: 1, first: opt.first === 'r' ? -1 : +opt.first, ver: tstVer() } : { ver: VER, ...(s2k() ? { s2: s2k() } : {}) }) });
-      layer.querySelector('.onl').innerHTML = `<p>相手にこの合言葉を伝えてください。相手が入ると「準備完了」の画面になります。</p><p class="nrt">${ruleTxt(ru)}</p><p class="acm">合言葉を送ったら、すぐにこの画面に戻ってきてください。この画面を閉じたり、別のアプリを開いたままにしていると、相手は待ったままになります。</p><p class="onk">${made}</p><p class="acm ok">相手を待っています…</p><p id="npr" class="npr" role="status"></p>`;
+      layer.querySelector('.onl').innerHTML = `<p>相手にこの合言葉を伝えてください。相手が入ると「準備完了」の画面になります。</p><p class="nrt">${ruleTxt(ru)}</p><p class="acm">合言葉を送ったら、すぐにこの画面に戻ってきてください。この画面を閉じたり、別のアプリを開いたままにしていると、相手は待ったままになります。</p><p class="onk">${made}</p><button id="cpk" class="onkc" aria-live="polite">合言葉をコピー</button><p class="acm ok">相手を待っています…</p><p id="npr" class="npr" role="status"></p>`;
+      { const b = $('#cpk'), k = made; let t = 0; b.onclick = async () => { const ok = await copyTx(k); b.textContent = ok ? 'コピーしました' : 'コピーできませんでした'; b.classList.toggle('ok', ok); clearTimeout(t); t = setTimeout(() => { b.textContent = '合言葉をコピー'; b.classList.remove('ok'); }, 2500); }; }
       prep(); leaveBtn(); stop = CL.room.watch(made, rm => { if (rm && rm.guest && stop) { stop(); stop = null; const c = made; made = null; netReady(rm, 0, c, msg, f => { stop = f; }); } });
     } catch (e) { console.warn(e); busy(false); msg('部屋を作れませんでした。' + (e.code === 'permission-denied' ? 'Firebaseのルールに部屋の設定がまだありません。' : 'インターネットを確かめてください。')); } };
     $('#onw').onclick = async () => { const c = $('#onc').value.trim().toUpperCase(); if (c.length !== 6) return msg('合言葉は6文字です。'); busy(true); msg('部屋を探しています…', true); let fin = false; const un = CL.room.watch(c, rm => { if (fin) return; fin = true; setTimeout(() => un(), 0); busy(false); if (!rm) return msg('その合言葉の部屋はありません。'); if (rm.state !== 'play' || !rm.hostDeck || !rm.guestDeck) return msg('その部屋は、まだ対戦が始まっていません。始まってからもう一度押してください。'); if (rm.quit !== undefined && rm.quit !== null) return msg('その対戦は、もう終わっています。'); if (tstNg(rm)) return msg(TNG[tstNg(rm)]); if ([rm.hostDeck, rm.guestDeck].some(d => hasS2(JSON.parse(d))) && (!s2k() || (!rm.tst && rm.s2 !== s2k()))) return msg(s2k() ? TNG.tver : '第2弾のカードを使った対戦なので、管理者モードか対戦テスト中の人だけが観戦できます。'); specBegin(rm, c); }); };
