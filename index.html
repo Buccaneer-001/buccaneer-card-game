@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="6e96e168fc"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="661375be90"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2584,14 +2584,14 @@ window.BF = window.BF || {}; BF.DECKS = [
   };
   const OPEN = { build: 200, pvp: 300 };                  // 累計ptで開く機能。build:自由にデッキを組む pvp:対人戦
   const PRICE = { pack: 30, mat: 120, deck: 400, starter: 200, set: 1500, stamp: 60, title: 50, bgm: 150, card: { R: 10, SR: 30, SSR: 100 } }, DUP = { R: 1, SR: 2, SSR: 4 }, MAXOWN = 4, OFF = .8;
-  // パックの出現率(仮)。1〜6枚目と7枚目。合計は1にする
+  // パックの出現率。1〜6枚目と7枚目。合計は1にする
   const RATE = { size: 7, normal: { R: .62, SR: .35, SSR: .03 }, last: { R: 0, SR: .85, SSR: .15 } };
-  // 特別なカード。絵柄だけが違い、性能は同じ。通常カードとは別に数える(S.ex)。rate: パックの1枚ごとに、この割合で特別なカードに変わる(仮)
+  // 特別なカード。絵柄だけが違い、性能は同じ。通常カードとは別に数える(S.ex)。rate: パックの1枚ごとに、この割合で特別なカードに変わる
   // back: 5枚目からポイントになる時の倍率。今は、まだ持っていない種類から先に出るので、集め終わるまで重ならない
   const VER = { h: { n: 'ルミナカード', s: 'ルミナ', rate: .1, back: 3 }, m: { n: 'アニマカード', s: 'アニマ', rate: .006, back: 10 } };
   // 袋のクリスタルの色で、中身を予告する。w0 白:動くカードは入っていない　w1 白の発光:光るカードが必ず1枚以上。動くカードも入っているかもしれない　6属性:その属性の動くカードが必ず入っている　rb 虹:動くカードが1枚以上、SSR が合計 ssr 枚以上
   // 動くカードになるのは覚醒キャラと伝説だけ。伝説は属性を持たないので、属性の色の時は覚醒キャラが出る
-  // glow: 動くカードが入っている時に、発光になる割合　rainbow: 同じく、虹になる割合(仮)。残りは属性の色　foil: 光るカードだけが入っている時に、発光になる割合(仮)
+  // glow: 動くカードが入っている時に、発光になる割合　rainbow: 同じく、虹になる割合。残りは属性の色　foil: 光るカードだけが入っている時に、発光になる割合
   const SIGN = { glow: .5, rainbow: .1, foil: .2, ssr: 2 }, SIGNS = { w0: { n: '白', g: 'w' }, w1: { n: '白(発光)', g: 'w' }, fi: { n: '火', el: '火' }, wa: { n: '水', el: '水' }, ga: { n: '土', el: '土' }, wi: { n: '風', el: '風' }, li: { n: '光', el: '光' }, da: { n: '闇', el: '闇' }, rb: { n: '虹' } };
   const PACK_EVERY = 100;                                // 累計がこのptたまるごとにパックを1つ
   // 階級。gift: 着いた時にもらえる物 [種類, 数か番号]
@@ -3599,7 +3599,7 @@ BF.packOpen = o => {
       return { h: `<div class="pkh"><img src="${src('pack')}" alt=""><div><p>持っているパック<b>${s.packs}</b></p><button class="pri" id="pko" ${s.packs ? '' : 'disabled'}>パックを開ける</button><button id="pkb">1つ買う(${c}pt)</button>${freeP() ? '<button class="txt" data-go="shop:rec">今日の無料パックを受け取る</button>' : `<small>${got ? '今日の無料分は受け取り済み' : 'ログインすると、1日1つ無料でもらえます。'}</small>`}</div></div>
 <h3>集めた種類</h3>${vtabs('data-gv')}
 <details class="pdt"><summary>袋のクリスタルの色</summary><p class="pnote">パックを開ける時、袋のクリスタルの色で中身が少し分かります。</p><ul class="sgl">${[['w0', '白', 'アニマカードは入っていません'], ['w1', '白く光る', 'ルミナカードが1枚以上、必ず入っています。アニマカードも入っているかもしれません'], ['fi', '6属性の色', 'その属性のアニマカードが1枚以上、必ず入っています'], ['rb', '虹色', `アニマカード1枚以上と、SSR${P.SIGN.ssr}枚以上が必ず入っています`]].map(([k, l, t]) => `<li><span class="sgi">${(k === 'fi' ? ['fi', 'wa', 'ga', 'wi', 'li', 'da'] : [k]).map(x => `<img class="${x}" src="${src('packg-' + (P.SIGNS[x].g || x))}" alt="">`).join('')}</span><b>${l}</b><small>${t}</small></li>`).join('')}</ul></details>
-<details class="pdt"><summary>出る確率(仮)</summary><table class="rst"><thead><tr><th></th><th>1〜6枚目</th><th>7枚目</th><th>種類</th></tr></thead><tbody>${['SSR', 'SR', 'R'].map(r => `<tr><th scope="row" class="rar ${r}">${r}</th><td>${pc(P.RATE.normal[r])}</td><td>${pc(P.RATE.last[r])}</td><td>${P.POOL[r].length}</td></tr>`).join('')}</tbody></table><table class="rst"><thead><tr><th></th><th>1枚ごと</th><th>目安</th></tr></thead><tbody>${Object.entries(P.VER).map(([v, z]) => `<tr><th scope="row">${plate(v)}</th><td>${pc(z.rate)}</td><td>約${Math.round(1 / (1 - (1 - z.rate) ** P.RATE.size))}パックに1枚</td></tr>`).join('')}</tbody></table><p class="pnote">基本キャラと神竜の挽肉は、パックからは出ません。ルミナカードは光る加工の、アニマカードは絵が動く、特別なカードです。レア度とは別の種類で、アニマカードがあるのは、覚醒キャラと伝説だけです。ルミナカードとアニマカードは、まだ持っていない種類から先に出ます。</p></details>
+<details class="pdt"><summary>出る確率</summary><table class="rst"><thead><tr><th></th><th>1〜6枚目</th><th>7枚目</th><th>種類</th></tr></thead><tbody>${['SSR', 'SR', 'R'].map(r => `<tr><th scope="row" class="rar ${r}">${r}</th><td>${pc(P.RATE.normal[r])}</td><td>${pc(P.RATE.last[r])}</td><td>${P.POOL[r].length}</td></tr>`).join('')}</tbody></table><table class="rst"><thead><tr><th></th><th>1枚ごと</th><th>目安</th></tr></thead><tbody>${Object.entries(P.VER).map(([v, z]) => `<tr><th scope="row">${plate(v)}</th><td>${pc(z.rate)}</td><td>約${Math.round(1 / (1 - (1 - z.rate) ** P.RATE.size))}パックに1枚</td></tr>`).join('')}</tbody></table><p class="pnote">基本キャラと神竜の挽肉は、パックからは出ません。ルミナカードは光る加工の、アニマカードは絵が動く、特別なカードです。レア度とは別の種類で、アニマカードがあるのは、覚醒キャラと伝説だけです。ルミナカードとアニマカードは、まだ持っていない種類から先に出ます。</p></details>
 <details class="pdt"><summary>同じカードが重なったら</summary><p class="pnote">同じカードは${P.MAXOWN}枚まで持てます。5枚目からはポイントになります(R ${P.DUP.R}pt、SR ${P.DUP.SR}pt、SSR ${P.DUP.SSR}pt)。ルミナカードとアニマカードは、通常カードとは別に数えます。</p></details>`, f: b => { $('#pko').onclick = () => openPack(); $('#pkb').onclick = () => buy('pack:1', 'pack'); b.querySelectorAll('[data-gv]').forEach(x => x.onclick = () => { flt = { r: '', o: '', k: '', v: x.dataset.gv }; page('card'); }); } };
     }
     function openPack(force) {
