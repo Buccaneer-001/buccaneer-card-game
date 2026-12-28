@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="b664ca38e8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="034edf0309"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -775,6 +775,7 @@ img[style*="visibility: hidden"]~.lvb,img[style*="visibility: hidden"]~.lvp{disp
 .gfn{flex:none;display:grid;grid-template-columns:repeat(5,72px);text-align:right}.gfn small{display:block}.gfn b{font-size:14px;color:#ffe3a0;font-variant-numeric:tabular-nums}.gfg{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.gfg .stl{margin:0}.gfz{margin-top:12px}.stl.two.gfc li,.gfg .stl.two li{grid-template-columns:auto minmax(0,1fr);gap:12px}
 @media(max-width:560px){.ptbs,.ptnav{gap:3px;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.14fr))}.prep .ptbs button,.dlg .ptnav button{font-size:10px;letter-spacing:-.03em;padding:5px 0}.gfr{grid-template-columns:56px minmax(0,1fr) auto;gap:9px;padding:7px}.dlg .gfr button{padding:6px 10px;font-size:13px}.gfg{grid-template-columns:1fr}.dlg button.gfp{flex-direction:column;align-items:stretch;gap:6px}.gfn{grid-template-columns:repeat(5,auto);justify-content:space-between;text-align:left}.dlg.gfw{height:calc(100dvh - 24px);max-height:none}.gfl{flex-direction:column;align-items:stretch}}
 .gfsc.gfdy{max-height:236px;overflow-y:auto;margin-top:6px}.gfdy td:nth-child(2){text-align:right;width:52px;color:#ffe3a0}.gfdy td:first-child{width:130px}.gfdy .b i{display:block;height:8px;min-width:4px;background:#b98d45;border-radius:2px}.gfdy th{position:sticky;top:0;background:#211b16}
+.tvn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.tvn p{flex:1 1 320px;margin:0;font-size:13px;line-height:1.7;color:#cdbb98}.tvb{display:flex;gap:4px;margin-top:5px}.edit .tvb button{flex:1;min-width:0;min-height:32px;margin:0;padding:3px 2px;font:400 12px/1.3 var(--sans);letter-spacing:0;white-space:nowrap;color:#b9ab8e;background:#17110b;border:1px solid #57452a;border-radius:5px}.edit .tvb button.on{font-weight:700;color:#1d1a16}.edit .tvb .h.on{background:linear-gradient(#f4f6f8,#a9b2ba);border-color:#dfe5ea}.edit .tvb .m.on{background:linear-gradient(#ffeeb0,#c9973f);border-color:#e0b860}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -3118,6 +3119,8 @@ const Live = (() => {
     const vx = { m: {}, h: {} }; let k = 0; for (const [i, n] of d.cards || []) { let r = n; for (const v of ['m', 'h']) { const c = can(v, i) ? Math.min(r, all ? r : P.ex(S, v, i)) : 0; if (c > 0) { vx[v][i] = (vx[v][i] || 0) + c; r -= c; k++; } } }
     delete d.vx; if (k) d.vx = vx; return d;
   };
+  // テストプレイのデッキ構築で決めた枚数(tv。形は vx と同じ)を使う。持っている枚数は見ない
+  const pick = d => { const vx = { m: {}, h: {} }; let k = 0; for (const [i, n] of d.cards || []) { let r = n; for (const v of ['m', 'h']) { const c = can(v, i) ? Math.min(r, d.tv[v][i] || 0) : 0; if (c > 0) { vx[v][i] = c; r -= c; k++; } } } delete d.vx; if (k) d.vx = vx; return d; };
   const num = (d, v, i) => { const n = d && d.vx && d.vx[v] && d.vx[v][i]; return can(v, i) && Number.isInteger(n) && n > 0 ? n : 0; }; // 相手から届く値なので、形を確かめてから使う
   // 札ごとの番号(uid)の若い順に割り当てる。uid は2人の画面で同じなので、同じ札が特別になる。w は 札の番号 → { p: 持ち主, id }
   const vers = (G, decks, w) => {
@@ -3136,7 +3139,7 @@ const Live = (() => {
     }
     for (const [k, e] of kept) if (!seen.has(k)) { e.m.stop(); kept.delete(k); }
   };
-  BF.field = { attach, vers, put, clear: () => put([]), ready: (decks, src) => { BF.special.ready(0, '', src); for (const d of decks) for (const v of ['m', 'h']) for (const i in (d.vx && d.vx[v]) || {}) if (num(d, v, +i)) BF.special.ready(+i, v, src); } };
+  BF.field = { can, pick, attach, vers, put, clear: () => put([]), ready: (decks, src) => { BF.special.ready(0, '', src); for (const d of decks) for (const v of ['m', 'h']) for (const i in (d.vx && d.vx[v]) || {}) if (num(d, v, +i)) BF.special.ready(+i, v, src); } };
 })();
 </script><script>// パック開封の背景と粒の演出。開いている間だけ動き、閉じると止まる
 // 煙のもとになる模様(256×256)
@@ -4502,19 +4505,22 @@ ${grouped(decks.filter(vis), d => `<button class="pdk ${PM && !PM.usable(d) ? 'l
   // st: 保存する先。なければCPU戦のデッキ(decks)。対人戦デッキの時は meta.js の STORE
   function edit(d, isNew, warn, st) {
     const lk = (id, n) => { const k = PM && !hasS2(d) ? PM.count(d, id) : 0; return k ? `<span class="entl">あと${k}枚</span>` : ''; };
+    // テストプレイでは、持っていなくてもルミナ・アニマを枚数で選べる。まだ選んでいない時は、持っている分が入る(今までと同じ)
+    const tv = admOn() && !st, tvx = () => (d.tv ? FV.pick(cpy(d)) : fvOn(cpy(d))).vx || { m: {}, h: {} }, vb = (id, n, X) => { const L = ['h', 'm'].filter(v => FV.can(v, id)); return L.length ? `<div class="tvb">${L.map(v => { const c = X[v][id] || 0; return `<button data-tv="${v}${id}" class="${v} ${c ? 'on' : ''}" aria-label="${v === 'm' ? 'アニマ' : 'ルミナ'} ${c}枚。押すと枚数が変わります">${v === 'm' ? 'アニマ' : 'ルミナ'} ${c}</button>`; }).join('')}</div>` : ''; };
     const draw = () => {
-      const e = BF.checkDeck(d), y = scrollY;
+      const e = BF.checkDeck(d), y = scrollY, X = tv && tvx();
       const fixed = !!BUILT(d.id), df = dflt(d), mn = PM && !hasS2(d) ? PM.missN(d) : 0;
       app.innerHTML = `<div class="home edit"><header><h1>${isNew === 'make' ? 'デッキを作る' : isNew ? '読み取り結果の確認' : 'デッキの確認'}</h1><p>カードを選ぶと拡大表示され、カードの変更/削除ができます。</p></header>
 ${fixed && BUILT(d.id).desc ? `<p class="dds">${esc(BUILT(d.id).desc).replace(/\n/g, '<br>')}</p>` : ''}${fixed ? `<p class="dnm">デッキ名<b>${esc(d.name)}</b><small>${DKC[dkCat(d)].replace('デッキ', '')}デッキの名前は変えられません。名前を変えて残すときは「新しいデッキとして保存」を使います。</small></p>` : `<label>デッキ名<br><input type="text" id="nm" maxlength="30" value="${esc(d.name)}"></label>`}${warn && warn.length ? `<div class="warn"><ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
 ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : `<div class="good">このデッキは${st ? (mn ? '保存できます' : '対人戦に使えます') : PM && PM.on() ? 'CPU戦に使えます' : '対戦に使えます'}(デッキ${num(d)}枚)</div>`}${mn ? `<div class="warn lkw">対人戦で使うには、カードがあと${mn}枚必要です。足りないカードは暗くして、枚数を書いています。</div>` : ''}
 <h2>基本キャラ ${d.base.length}枚</h2><div class="grid">${d.base.map((id, i) => `<div class="ent ${id === d.leader ? 'lead' : ''} ${lk(id) ? 'lkc' : ''}"><div data-b="${i}">${img(id)}${lk(id)}</div><button data-l="${id}" ${id === d.leader || noLead(id) ? 'disabled' : ''}>${id === d.leader ? 'リーダー' : 'リーダーにする'}</button></div>`).join('')}${d.base.length < 5 ? '<div class="ent"><button id="ab">追加</button></div>' : ''}</div>
-<h2>デッキ ${num(d)}枚</h2><div class="grid">${d.cards.map(([id, n], i) => `<div class="ent ${lk(id) ? 'lkc' : ''}"><div data-c="${i}">${img(id)}${lk(id)}</div><div class="n"><button data-m="${i}" aria-label="減らす">−</button><b>${n}</b><button data-p="${i}" aria-label="増やす" ${n > 3 ? 'disabled' : ''}>+</button></div></div>`).join('')}<div class="ent"><button id="ac">カードを追加</button></div></div>
+<h2>デッキ ${num(d)}枚</h2>${tv ? `<div class="tvn"><p>テストプレイでは、持っていないルミナ・アニマカードも使えます。カードの下の「ルミナ」「アニマ」を押すと、その枚数が変わります。</p><button data-ta="1">すべてルミナ・アニマにする</button><button data-ta="0">すべて通常にする</button></div>` : ''}<div class="grid">${d.cards.map(([id, n], i) => `<div class="ent ${lk(id) ? 'lkc' : ''}"><div data-c="${i}">${img(id)}${lk(id)}</div><div class="n"><button data-m="${i}" aria-label="減らす">−</button><b>${n}</b><button data-p="${i}" aria-label="増やす" ${n > 3 ? 'disabled' : ''}>+</button></div>${tv ? vb(id, n, X) : ''}</div>`).join('')}<div class="ent"><button id="ac">カードを追加</button></div></div>
 <div class="bar row"><button class="pri" id="sv">保存する</button>${isNew || st ? '' : '<button id="sa">新しいデッキとして保存</button>'}${df && !isNew && !same(d, df) ? '<button id="rs">デフォルトに戻す</button>' : ''}<button id="cx">保存せずに戻る</button></div></div>`;
       scrollTo(0, y); if (!fixed) $('#nm').oninput = x => { d.name = x.target.value; }; $('#cx').onclick = st ? st.back : home;
       $('#sv').onclick = () => { d.name = d.name.trim() || '名前のないデッキ'; if (st) { st.put(d); st.back(); return toast('保存しました'); } if (!fixed && !d.orig) d.orig = { leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; const i = decks.findIndex(x => x.id === d.id); if (i < 0) { decks.push(d); opt.my = d.id; } else decks[i] = d; save('decks', decks); save('opt', opt); home(); toast('保存しました'); };
       if (!isNew && !st) $('#sa').onclick = () => saveAs(d); const rb = $('#rs'); if (rb) rb.onclick = async () => { if (await resetDeck(d)) { save('decks', decks); draw(); toast('デフォルトに戻しました'); } };
       const on = (s, f) => app.querySelectorAll(s).forEach(b => b.onclick = () => { f(b); }); const baseC = () => Object.values(C).filter(c => c.kind === 'base' && (!isS2(c.id) || s2on())).map(c => c.id), rest = () => Object.values(C).filter(c => c.kind !== 'base' && (!isS2(c.id) || s2on()) && !d.cards.some(x => x[0] === c.id)).map(c => c.id);
+      if (tv) { on('[data-tv]', b => { const v = b.dataset.tv[0], id = +b.dataset.tv.slice(1), o = v === 'm' ? 'h' : 'm', n = d.cards.find(x => x[0] === id)[1], c = ((X[v][id] || 0) + 1) % (n + 1); X[v][id] = c; X[o][id] = Math.min(X[o][id] || 0, n - c); d.tv = X; draw(); const e = $(`[data-tv="${v}${id}"]`); if (e) e.focus({ preventScroll: true }); }); on('[data-ta]', b => { d.tv = +b.dataset.ta && FV.attach(cpy(d), null, true).vx || { m: {}, h: {} }; draw(); }); }
       on('[data-l]', b => { d.leader = +b.dataset.l; draw(); }); const menu = (id, o) => new Promise(res => { dlg(BF.full(id), `<div class="czm">${img(id)}${BF.ERRATA[id] ? `<p>エラッタ: ${esc(BF.ERRATA[id])}</p>` : ''}</div>`, o.map(([k, l], i) => `<button data-k="${k}" class="${i ? '' : 'pri'}">${l}</button>`).join(''), { small: true }); layer.querySelector('.dlg').classList.add('czw'); layer.querySelectorAll('.foot [data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); }); layer.querySelector('.foot [data-k]').focus({ preventScroll: true }); }); on('[data-m]', b => { const c = d.cards[b.dataset.m]; if (--c[1] < 1) d.cards.splice(b.dataset.m, 1); draw(); }); on('[data-p]', b => { d.cards[b.dataset.p][1]++; draw(); });
       on('[data-b]', async b => { const i = +b.dataset.b, id = d.base[i], k = await menu(id, [['ch', '変更する'], ['rm', '削除する']].concat(id !== d.leader && !noLead(id) ? [['ld', 'リーダーにする']] : [], [['no', '閉じる']])); if (k === 'ld') d.leader = id; if (k === 'rm') { d.base.splice(i, 1); if (id === d.leader) d.leader = null; } if (k === 'ch') { const n = await pickId('変更する基本キャラを選んでください', baseC().filter(x => !d.base.includes(x))); if (!n) return; if (id === d.leader) d.leader = noLead(n) ? null : n; d.base[i] = n; } if (k !== 'no') draw(); });
       on('#ab', async () => { const n = await pickId('基本キャラを選んでください', baseC().filter(x => !d.base.includes(x))); if (n) { d.base.push(n); draw(); } });
@@ -4526,7 +4532,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   function saveAs(d) {
     dlg('新しいデッキとして保存', `<label class="snm">デッキ名<br><input type="text" id="snm" maxlength="30" value="${esc(dkCat(d) ? d.name.replace(/^\d+-/, '') + '改' : d.name + 'のコピー')}"></label><p>保存すると「登録したデッキ」に追加されます。元のデッキは変わりません。</p>`, '<button class="pri" id="sok">保存する</button><button id="scx">やめる</button>', { small: true });
     const f = $('#snm'); f.focus(); f.select(); $('#scx').onclick = closeDlg;
-    const go = () => { const n = { id: 'd' + Date.now(), name: f.value.trim() || '名前のないデッキ', leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; n.orig = { leader: n.leader, base: cpy(n.base), cards: cpy(n.cards) }; decks.push(n); save('decks', decks); closeDlg(); home(); toast(`「${n.name}」を登録したデッキに追加しました`); };
+    const go = () => { const n = { id: 'd' + Date.now(), name: f.value.trim() || '名前のないデッキ', leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; if (d.tv) n.tv = cpy(d.tv); n.orig = { leader: n.leader, base: cpy(n.base), cards: cpy(n.cards) }; decks.push(n); save('decks', decks); closeDlg(); home(); toast(`「${n.name}」を登録したデッキに追加しました`); };
     $('#sok').onclick = go; f.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
   }
   // ---------- 窓
@@ -4630,7 +4636,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     addEventListener('pointerdown', () => { BF.sound.on(opt.se); music(); }, { once: true }); toast('対戦の続きから再開しました'); return true;
   }
   // 光る・動くカードを対戦で使う。ポイントの機能が見える人だけ。fvAll は見た目の確認用の切り替え(全部の札を光る・動くにする)
-  const FV = BF.field, fvAll = () => tester() && load('ptvall', !!BF.DEV), fvOn = d => ptUi() && PM ? FV.attach(d, PM.state(), fvAll()) : d;
+  const FV = BF.field, fvAll = () => tester() && load('ptvall', !!BF.DEV), fvOn = d => { const t = d.tv; if (admOn() && t) FV.pick(d); else if (ptUi() && PM) FV.attach(d, PM.state(), fvAll()); delete d.tv; return d; }; // tv: テストプレイ用に選んだルミナ・アニマの枚数
   const fvMap = () => G && match && ptUi() && match.decks.some(d => d.vx) ? FV.vers(G, match.decks, places()) : null;
   // 大きく見ているカードがどの札か。盤面のキャラ、選んだ手札、同じ番号の見えている札の順に探す
   const fvSee = (id, u) => { const m = fvMap(); if (!m || !id) return ''; if (u) { const t = u.awk || u.base; return t.id === id ? m.get(t.uid) || '' : ''; } if (sel && sel.x && sel.x.id === id) return m.get(sel.x.uid) || ''; const spec = NET && NET.spec; let v = ''; for (const [i, o] of places()) if (o.id === id && m.has(i) && (o.z === 'cell' || GZ.includes(o.z) || o.z === 'grave' || o.z === 'exile' || o.z === 'limbo' || (o.z === 'hand' && o.p === ME && !spec)) && v !== 'm') v = m.get(i); return v; };
@@ -4643,7 +4649,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const b = $('#zm'), v = b && fvSee(pvId, pvU); if (v) L.push({ k: 'zm' + pvId, id: pvId, v, host: b, im: b.querySelector('img'), pad: v === 'm' ? .08 : .05 });
     FV.put(L, { cut: CUT() });
   }
-  function start(cd, how, md, test) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [md ? JSON.parse(JSON.stringify(md)) : P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '', adm: admOn() ? 1 : undefined, test }; fvOn(match.decks[0]); if (fvAll()) fvOn(match.decks[1]); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
+  function start(cd, how, md, test) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [md ? JSON.parse(JSON.stringify(md)) : P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '', adm: admOn() ? 1 : undefined, test }; fvOn(match.decks[0]); if (admOn() && match.decks[1].tv) fvOn(match.decks[1]); else delete match.decks[1].tv; if (fvAll()) fvOn(match.decks[1]); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
   let back = null; // 直前に動かす・選んだキャラ。続く質問の間だけ選び直せる
   function boot(past, quiet, saved) {
     if (NET) NET.trim(past.length); tk = Date.now(); const my = ++run, replay = past.slice(), never = () => new Promise(() => {}); let mute = quiet; last = null; hist = []; mains = []; point = back = null; pend = sel = null; pvId = pvU = pick = null; closeDlg(); document.querySelectorAll('.fx,.fly,.cst').forEach(x => x.remove());
