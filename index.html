@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="2ec736cedb"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="e62d406706"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -758,7 +758,7 @@ body.ptu:has(.prep) #admb{display:none}
 /* 対戦の画面の、光る・動くカード(js/field.js) */
 .lvb{position:absolute;inset:0;z-index:1;pointer-events:none}.lvb.clip{overflow:hidden;border-radius:3px}.lvb>i{position:absolute;top:0;left:50%;height:100%;aspect-ratio:536/749;transform:translateX(-50%)}
 img[style*="visibility: hidden"]~.lvb,img[style*="visibility: hidden"]~.lvp{display:none}
-.lvp{position:absolute;inset:0;pointer-events:none}.lvz,.fvc{position:relative;width:fit-content;margin:0 auto}.lvz>img{display:block}
+.lvp{position:absolute;inset:0;pointer-events:none}.lvz{position:relative;width:fit-content;margin:0 auto}.lvz>img{display:block}
 /* 盤面のカードを選ぶ窓: ボタンの左に対象のカード、盤面では選べるカードを光らせる(文字は重ねない) */
 .acts .opts button.bdb{justify-content:flex-start;padding:5px 12px 5px 8px;min-height:64px}.acts .opts button.bdb>img,.pop .opts button.bdb>img{flex:none;width:auto;height:60px;border-radius:4px}.acts .opts button.bdb>span{flex:1;min-width:0}
 .acts:has(.bdb:nth-of-type(3)) .opts button.bdb{min-height:52px;padding:3px 12px 3px 8px}.acts:has(.bdb:nth-of-type(3)) .opts button.bdb>img{height:46px}
@@ -766,6 +766,7 @@ img[style*="visibility: hidden"]~.lvb,img[style*="visibility: hidden"]~.lvp{disp
 .bdt{cursor:pointer;animation:bdtp 1.1s ease-in-out infinite}.eq.bdt{outline:3px solid #ffd45e;outline-offset:1px;border-radius:4px}
 @keyframes bdtp{0%,100%{box-shadow:0 0 0 2px #ffd45e,0 0 20px #ffd45ecc}50%{box-shadow:0 0 0 2px #ffd45e,0 0 5px #ffd45e55}}
 @media(prefers-reduced-motion:reduce){.bdt{animation:none;box-shadow:0 0 0 2px #ffd45e,0 0 14px #ffd45eaa}}
+.pkbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dlg .pkbs button{padding:6px 4px;line-height:1.35}.pkbs button small{display:block;color:#d8c49a}@media(max-width:480px){.dlg .pkh button.pri{font-size:14px;padding-left:4px;padding-right:4px;white-space:nowrap}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -2729,15 +2730,21 @@ window.BF = window.BF || {}; BF.DECKS = [
   // ---------- 使う。足りない時は理由の文字、できた時は null を返す
   const weekly = now => { const k = weekOf(now); let h = 7; for (const c of k) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; const nx = n => { h = Math.imul(h ^ h >>> 15, 2246822519) + 1 | 0; return (h >>> 0) % n; }; const L = SHOPMATS.map(n => 'mat:' + n).concat(builts().map(d => 'deck:' + d.id), STAMPS.filter(s => !s[2]).map(s => 'stamp:' + s[0]), TITLES.map(t => 'title:' + t[0]), BGMS.map(b => 'bgm:' + b[0])), out = []; while (out.length < 3) { const i = nx(L.length); if (out.every(x => x.split(':')[0] !== L[i].split(':')[0])) out.push(L[i]); } return out; };
   const got = (S, key) => { const [k, v] = key.split(':'); return k === 'mat' ? !!S.mt[v] : k === 'deck' || k === 'starter' ? !!S.dk[v] : k === 'set' ? !!(S.sets && S.sets[v]) : k === 'stamp' ? !!S.st[v] : k === 'title' ? !!S.ti[v] : k === 'bgm' ? !!S.bg[v] : k === 'card' ? own(S, +v) >= MAXOWN : false; };
-  const price = (key, now = Date.now()) => { const [k, v] = key.split(':'); return k === 'card' ? PRICE.card[rar(+v)] : Math.round(PRICE[k] * (weekly(now).includes(key) ? OFF : 1)); };
+  const price = (key, now = Date.now()) => { const [k, v] = key.split(':'); return k === 'card' ? PRICE.card[rar(+v)] : k === 'pack' ? PRICE.pack * v : Math.round(PRICE[k] * (weekly(now).includes(key) ? OFF : 1)); };
   function buy(S, key, o = {}, now = Date.now()) {
     const [k, v] = key.split(':'); if (got(S, key)) return k === 'card' ? `同じカードは${MAXOWN}枚までです` : 'もう持っています'; const t = o.ticket ? (k === 'mat' || k === 'deck' || k === 'starter') && k : null, c = t ? 0 : price(key, now);
     if (t ? !S.tk[t] : S.pt < c) return t ? '引換券がありません' : `あと${c - S.pt}pt足りません`; if (t) S.tk[t]--; else S.pt -= c;
-    if (k === 'set') { const z = SETS.find(x => x.id === v), b = setBack(S, z); for (const [i, n] of z.cards) addCard(S, i, n); (S.sets = S.sets || {})[v] = 1; if (b) { S.pt += b; S.log.unshift({ at: now, s: `${z.n}の5枚目以降をポイントに`, n: b, r: 1 }); } } if (k === 'pack') S.packs++; if (k === 'mat') S.mt[v] = 1; if (k === 'deck' || k === 'starter') addDeck(S, BF.DECKS.find(d => d.id === v)); if (k === 'stamp') S.st[v] = 1; if (k === 'title') S.ti[v] = 1; if (k === 'bgm') S.bg[v] = 1; if (k === 'card') addCard(S, +v);
+    if (k === 'set') { const z = SETS.find(x => x.id === v), b = setBack(S, z); for (const [i, n] of z.cards) addCard(S, i, n); (S.sets = S.sets || {})[v] = 1; if (b) { S.pt += b; S.log.unshift({ at: now, s: `${z.n}の5枚目以降をポイントに`, n: b, r: 1 }); } } if (k === 'pack') S.packs += +v; if (k === 'mat') S.mt[v] = 1; if (k === 'deck' || k === 'starter') addDeck(S, BF.DECKS.find(d => d.id === v)); if (k === 'stamp') S.st[v] = 1; if (k === 'title') S.ti[v] = 1; if (k === 'bgm') S.bg[v] = 1; if (k === 'card') addCard(S, +v);
     S.log.unshift({ at: now, s: o.name || '買い物', n: c ? -c : 0 }); S.log = S.log.slice(0, 200); return null;
   }
   // パックを1つ開ける。中身はここで決めて、手持ちに入れてから見せる(途中で閉じてもなくならない)
-  function open(S, X, now = Date.now(), rnd, force) { if (S.packs < 1) return null; S.packs--; S.opened++; const { R, sg } = make(S, rnd, force), ids = R.map(x => x[0]), vs = R.map(x => x[1]), dup = [], neu = R.map(([i, v]) => !ex(S, v, i)); let back = 0; for (const [i, v] of R) if (ex(S, v, i) >= MAXOWN) { dup.push(i); back += DUP[rar(i)] * (v ? VER[v].back : 1); } else if (v) exs(S, v)[i] = ex(S, v, i) + 1; else addCard(S, i); const out = newOut(); if (back) gain(S, back, out); check(S, X, null, out, now); note(S, now, back ? `パック(重なったカード${dup.length}枚をポイントに)` : 'パックのトロフィー', out.add); return { ids, vs, sg, neu, dup, back, out }; }
+  function pull(S, rnd, force) { S.packs--; S.opened++; const { R, sg } = make(S, rnd, force), ids = R.map(x => x[0]), vs = R.map(x => x[1]), dup = [], neu = R.map(([i, v]) => !ex(S, v, i)); let back = 0; for (const [i, v] of R) if (ex(S, v, i) >= MAXOWN) { dup.push(i); back += DUP[rar(i)] * (v ? VER[v].back : 1); } else if (v) exs(S, v)[i] = ex(S, v, i) + 1; else addCard(S, i); return { ids, vs, sg, neu, dup, back }; }
+  // n個まとめて開ける時も、1個ずつ順に開けるのと同じ(確率、袋の色、重なりの計算)。bags は袋ごとの色
+  function openN(S, X, n, now = Date.now(), rnd, force) {
+    if (S.packs < n) return null; const B = Array.from({ length: n }, () => pull(S, rnd, force)), all = k => B.flatMap(b => b[k]), dup = all('dup'), back = B.reduce((a, b) => a + b.back, 0), out = newOut();
+    if (back) gain(S, back, out); check(S, X, null, out, now); note(S, now, back ? `パック${n > 1 ? n + '個' : ''}(重なったカード${dup.length}枚をポイントに)` : 'パックのトロフィー', out.add); return { ids: all('ids'), vs: all('vs'), neu: all('neu'), sg: B[0].sg, bags: B.map(b => b.sg), dup, back, out };
+  }
+  const open = (S, X, now, rnd, force) => openN(S, X, 1, now, rnd, force);
   const daily = (S, now = Date.now()) => { const d = dayOf(now); if (S.free === d) return false; S.free = d; S.packs++; return true; };
   const account = S => { if (S.acct) return false; S.acct = 1; S.tk.deck++; return true; }; // アカウントを作った人は構築済みデッキを1つ選べる
 
@@ -2763,7 +2770,7 @@ window.BF = window.BF || {}; BF.DECKS = [
     try { await g.run(); } catch (e) { if (e !== END) { console.warn(e); R.ng = 1; } } look(); return { ...R, used: [...R.used], end: g };
   }
 
-  BF.pts = { SIGN, SIGNS, PT, OPEN, PRICE, DUP, MAXOWN, RATE, RANKS, SHOPMATS, STAMPS, TITLES, BGMS, SETS, setBack, VER, VALL, vpool, ex, use, GRADE, KIND, TROPHY, POOL, PACK_EVERY, rar, S1, fresh, own, has, miss, builts, starters, rankOf, starsOf, match, puzzle, spec, other, weekly, got, price, buy, open, daily, account, merge, stat, dayOf, weekOf, addDeck, gain, newOut, roll };
+  BF.pts = { SIGN, SIGNS, PT, OPEN, PRICE, DUP, MAXOWN, RATE, RANKS, SHOPMATS, STAMPS, TITLES, BGMS, SETS, setBack, VER, VALL, vpool, ex, use, GRADE, KIND, TROPHY, POOL, PACK_EVERY, rar, S1, fresh, own, has, miss, builts, starters, rankOf, starsOf, match, puzzle, spec, other, weekly, got, price, buy, open, openN, daily, account, merge, stat, dayOf, weekOf, addDeck, gain, newOut, roll };
 })();
 </script><script>// ===== 動くカード =====
 // 1枚のカードを「背景の煙」「キャラ」「文字と枠」に分けて、WebGLで毎コマ描き直す。
@@ -3106,7 +3113,7 @@ const Live = (() => {
       const kind = KIND[x.v]; if (!x.host || !x.im) continue; if (x.lite || cut || calm()) { Live.dress(x.host, x.id, kind); continue; }
       const box = document.createElement('i'); box.className = 'lvb' + (x.clip ? ' clip' : ''); box.innerHTML = '<i></i>'; const f = box.firstChild; if (x.turn) box.style.transform = getComputedStyle(x.im).transform; if (getComputedStyle(x.host).position === 'static') x.host.style.position = 'relative'; x.im.after(box);
       let e = kept.get(x.k); if (e && (e.id !== x.id || e.v !== x.v || !Live.all.has(e.m))) { e.m.stop(); kept.delete(x.k); e = null; }
-      if (e) { e.m.host = f; e.m.w = 0; f.append(e.m.cv); } else { e = { id: x.id, v: x.v, m: Live.mount(f, x.id, { kind, pad: x.pad || (x.v === 'm' ? .13 : .05) }) }; kept.set(x.k, e); if (x.burst) e.m.burst(.9); }
+      if (e) { e.m.host = f; e.m.w = 0; f.append(e.m.cv); } else { e = { id: x.id, v: x.v, m: Live.mount(f, x.id, { kind, pad: x.pad || (x.v === 'm' ? .13 : .05) }) }; kept.set(x.k, e); if (x.burst && x.v === 'h') e.m.burst(.9); }
       seen.add(x.k);
     }
     for (const [k, e] of kept) if (!seen.has(k)) { e.m.stop(); kept.delete(k); }
@@ -3194,7 +3201,9 @@ window.BF = window.BF || {}; BF.packFX = root => {
 
 </script><script>// パック開封の画面。中身は先に決まっていて(points.js の open)、ここは見せるだけ。
 // 画面の部品名やCSSがアプリとぶつからないよう、独立した枠(Shadow DOM)の中に作る。
-// BF.packOpen({ ids, neu:[新しいカードか], sg:袋のクリスタルの色, info:番号→{name,kind,el,rar}, src, foot, left:残りのパック, se:音を出すか, fast:演出なし, again, end })
+// 10個まとめて開ける時は bags に袋ごとの色を渡す。袋を並べて一度に開け、注目のカード(SSR・アニマ)だけを1枚ずつめくり、最後に全部を並べる
+// 同じカードが何枚も入ることがあるので、カードは番号ではなく、並びの何枚目か(札)で区別する
+// BF.packOpen({ ids, neu:[新しいカードか], sg:袋のクリスタルの色, bags, info:(番号,何枚目)→{name,kind,el,rar}, src, foot, left:残りのパック, se:音を出すか, fast:演出なし, again, end })
 window.BF = window.BF || {}; BF.packCSS = `:host{all:initial;position:fixed;inset:0;z-index:60;display:block;color:var(--ink);font:15px/1.6 var(--sans);color-scheme:dark;--bg:#0d0b0a;--ink:#efe6d4;--dim:#b3a58d;--line:#5a4c3b;--bg3:#241e18;--gold:#d9b56a;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box;min-width:0}
 button{font:inherit;color:var(--ink);background:#241e18e6;border:1px solid var(--line);border-radius:6px;padding:9px 16px;min-height:44px;cursor:pointer}
@@ -3216,11 +3225,11 @@ header img{width:min(38vw,230px)}#zoom p{color:var(--ink)}#zoom::backdrop{backgr
 #pack{width:var(--pw);aspect-ratio:760/1240;translate:-50% -50%;z-index:3}
 #tilt{position:absolute;inset:0;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
 #tilt img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
-#gem{position:absolute;left:42.237%;top:33.871%;width:15.658%;height:17.016%;pointer-events:none}
-#gem i{position:absolute;inset:-48% -110%;border-radius:50%;background:radial-gradient(closest-side,var(--hc),color-mix(in srgb,var(--hc) 42%,#0000) 38%,color-mix(in srgb,var(--hc) 12%,#0000) 68%,#0000);mix-blend-mode:screen;opacity:var(--ho,.5)}#gem img{filter:drop-shadow(0 0 7px var(--hc))}
-#gem[data-g=w0]{display:none}#gem[data-g=w1]{--hc:#dfe6f2}#gem[data-g=fi]{--hc:#a83a26}#gem[data-g=wa]{--hc:#2d679c}#gem[data-g=ga]{--hc:#8a6428}#gem[data-g=wi]{--hc:#43863a}#gem[data-g=li]{--hc:#a8842a}#gem[data-g=da]{--hc:#6242a6}
-#gem[data-g=w1] img{animation:gwb 1.7s infinite alternate ease-in-out}#gem[data-g=w1] i{animation:gwh 1.7s infinite alternate ease-in-out}@keyframes gwb{from{filter:brightness(1.05) drop-shadow(0 0 5px #dfe6f2)}to{filter:brightness(1.55) drop-shadow(0 0 16px #fff)}}@keyframes gwh{from{opacity:.3}to{opacity:.85}}
-#gem[data-g=rb]{--hc:#d8c9b0}#gem[data-g=rb] i{inset:-46% -125%;background:conic-gradient(#b0483a,#b08a3c,#5f9a4c,#3f7fae,#6a4fae,#b0483a);-webkit-mask:radial-gradient(closest-side,#000 10%,#0000);mask:radial-gradient(closest-side,#000 10%,#0000);--ho:.85;animation:grb 9s infinite linear}@keyframes grb{to{transform:rotate(1turn)}}#gem[data-g=rb] img{animation:gri 2.2s infinite alternate ease-in-out}@keyframes gri{from{filter:brightness(1) drop-shadow(0 0 5px #fff4dc)}to{filter:brightness(1.3) drop-shadow(0 0 13px #fff4dc)}}
+.gem{position:absolute;left:42.237%;top:33.871%;width:15.658%;height:17.016%;pointer-events:none}
+.gem i{position:absolute;inset:-48% -110%;border-radius:50%;background:radial-gradient(closest-side,var(--hc),color-mix(in srgb,var(--hc) 42%,#0000) 38%,color-mix(in srgb,var(--hc) 12%,#0000) 68%,#0000);mix-blend-mode:screen;opacity:var(--ho,.5)}.gem img{filter:drop-shadow(0 0 7px var(--hc))}
+.gem[data-g=w0]{display:none}.gem[data-g=w1]{--hc:#dfe6f2}.gem[data-g=fi]{--hc:#a83a26}.gem[data-g=wa]{--hc:#2d679c}.gem[data-g=ga]{--hc:#8a6428}.gem[data-g=wi]{--hc:#43863a}.gem[data-g=li]{--hc:#a8842a}.gem[data-g=da]{--hc:#6242a6}
+.gem[data-g=w1] img{animation:gwb 1.7s infinite alternate ease-in-out}.gem[data-g=w1] i{animation:gwh 1.7s infinite alternate ease-in-out}@keyframes gwb{from{filter:brightness(1.05) drop-shadow(0 0 5px #dfe6f2)}to{filter:brightness(1.55) drop-shadow(0 0 16px #fff)}}@keyframes gwh{from{opacity:.3}to{opacity:.85}}
+.gem[data-g=rb]{--hc:#d8c9b0}.gem[data-g=rb] i{inset:-46% -125%;background:conic-gradient(#b0483a,#b08a3c,#5f9a4c,#3f7fae,#6a4fae,#b0483a);-webkit-mask:radial-gradient(closest-side,#000 10%,#0000);mask:radial-gradient(closest-side,#000 10%,#0000);--ho:.85;animation:grb 9s infinite linear}@keyframes grb{to{transform:rotate(1turn)}}.gem[data-g=rb] img{animation:gri 2.2s infinite alternate ease-in-out}@keyframes gri{from{filter:brightness(1) drop-shadow(0 0 5px #fff4dc)}to{filter:brightness(1.3) drop-shadow(0 0 13px #fff4dc)}}
 #hint{position:absolute;left:0;top:7.1%;width:46%;height:3px;margin-top:-1px;border-radius:3px;background:linear-gradient(90deg,#fff0,#fff3d6 80%,#fff);box-shadow:0 0 12px 2px #ffe1a688;opacity:0;animation:hint 2.6s 1s infinite}
 @keyframes hint{0%{opacity:0;transform:translateX(0)}15%{opacity:.95}55%{opacity:.95}72%,100%{opacity:0;transform:translateX(118%)}}
 #stack{width:0;height:0;z-index:2}
@@ -3262,23 +3271,31 @@ dialog::backdrop{background:#000c}dialog h2{font:700 22px/1.3 var(--serif);margi
 /* PC: 下に並ぶ引いたカードを、めくるカードの大きさを変えずに入る分だけ大きく(前の1.5〜2倍) */
 @media(min-width:900px) and (min-height:561px){#tray{height:clamp(114px,calc(100dvh - 763px),148px);gap:10px;padding:4px 16px}#tray div{border-radius:6px}footer{height:96px}}
 @media(max-height:560px){#tray{height:50px}footer{height:100px;gap:0}#app{--cw:calc((100dvh - 215px)*.7156);--pw:calc((100dvh - 215px)*.6)}[data-s=result] #msg{display:none}}
-@media(prefers-reduced-motion:reduce){#hint,.SSR.up .sheen,.SSR.wait .glow,#gem *{animation:none!important}#gem[data-g=w1] img{filter:brightness(1.4) drop-shadow(0 0 14px #fff)}#gem[data-g=w1] i{opacity:.8}#hint{opacity:.7}}
+@media(prefers-reduced-motion:reduce){#hint,.SSR.up .sheen,.SSR.wait .glow,.gem *{animation:none!important}.gem[data-g=w1] img{filter:brightness(1.4) drop-shadow(0 0 14px #fff)}.gem[data-g=w1] i{opacity:.8}#hint{opacity:.7}}
 .vh .glow,.vm .glow{opacity:.6}.vh.up .glow,.vm.up .glow{box-shadow:none}.vh .ft,.vm .ft{overflow:visible;background:none;box-shadow:none}.vh .ft img,.vm .ft img{border-radius:4.6%/3.3%}.rc{position:relative;z-index:1}.rc.vm{z-index:0}.rc .im{position:relative;z-index:0;display:block;border-radius:4.6%/3.3%}.rc.vh img,.rc.vm img{box-shadow:none}.rc>:not(.im),#zt{position:relative;z-index:3}#grid.sm .rc{font-size:11.5px}#grid.sm .new{margin-left:2px}#grid.sm .vt{font-size:10px;margin:0 2px}#grid.row{flex-wrap:nowrap}#grid.row:not(.sm) .rc{font-size:clamp(13px,calc(var(--rw)*.06),18px);line-height:2.2}#grid.row:not(.sm) .vt{font-size:.88em}#grid.row .rc{flex:none}.rc>:not(.im){text-shadow:0 1px 3px #000,0 0 6px #000}.vt{font-size:13px;margin-left:8px}.rc .vt{font-size:11px;padding:.3em .45em;letter-spacing:.02em;margin:0 4px}
-[data-s=pack] footer,[data-s=open] footer{transform:translateY(var(--up,0px))}[data-s=result] footer{height:auto;min-height:96px;transform:translateY(var(--up,0px))}[data-s=result] #msg{font-size:13px;line-height:1.5}[data-s=result] #btns{flex-wrap:nowrap}[data-s=result] #btns button{padding-left:18px;padding-right:18px;font-size:15px;white-space:nowrap}`;
+[data-s=pack] footer,[data-s=open] footer{transform:translateY(var(--up,0px))}[data-s=result] footer{height:auto;min-height:96px;transform:translateY(var(--up,0px))}[data-s=result] #msg{font-size:13px;line-height:1.5}[data-s=result] #btns{flex-wrap:nowrap}[data-s=result] #btns button{padding-left:18px;padding-right:18px;font-size:15px;white-space:nowrap}
+/* 10個まとめて */
+#bags{position:absolute;inset:0 0 30px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--bg)}.bag{position:relative;width:var(--bw);aspect-ratio:760/1240;flex:none}.bag>img,.gem img{-webkit-user-drag:none}.bag>img{position:absolute;inset:0;width:100%;height:100%}.bag .gem img{position:absolute;inset:0;width:100%;height:100%}.bag .bu{inset:9% auto auto 9%;width:82%;height:auto;aspect-ratio:536/749;border-radius:4%/3%;opacity:0}.bag .sl{position:absolute;left:3%;right:3%;top:7.1%;height:3px;margin-top:-1px;border-radius:3px;background:#fff0cf;box-shadow:0 0 14px 4px #ffb45a99;opacity:0}
+.ten #tray{height:clamp(56px,11dvh,148px);align-items:center}.ten #tray div{flex:none;height:min(100%,calc((100vw - 32px - (var(--tn) - 1)*6px)/var(--tn)*1.397))}
+.ten #result{overflow-y:auto;overscroll-behavior:contain;padding:4px 0;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6b5a44 #0000}#app.ten #result{-webkit-mask:linear-gradient(#0000,#000 10px,#000 calc(100% - 22px),#0000);mask:linear-gradient(#0000,#000 10px,#000 calc(100% - 22px),#0000);padding:12px 0 20px}.ten #grid{gap:var(--gy) 14px}.ten .rc{position:relative}.ten .rc .new{position:absolute;left:-5px;top:-6px;z-index:4;margin:0!important;padding:0 7px;border:1px solid #a85a40;border-radius:11px;background:#2a120cf2;color:#ffb096;font-size:11px;line-height:20px}.ten .rc .cn{position:absolute;right:-5px;top:-6px;z-index:4;min-width:26px;padding:0 6px;border:1px solid #8a7350;border-radius:13px;background:#15110ef2;color:#ffe3a0;font:700 14px/24px var(--serif)}
+@media(max-height:560px){.ten #tray{height:50px}}`;
 BF.packOpen = o => {
   const sg = o.sg || 'w0'; // 袋のクリスタルの色(points.js の SIGNS)
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' }); host.id = 'packhost'; root.innerHTML = `<style>${Live.css}${BF.packCSS}</style><div id="app" data-s="pack"><canvas id="gl"></canvas><div id="art"></div><header><img src="${o.src('title-logo')}" alt="THE BUCCANEER FANTASY"></header>
-<main id="stage" aria-label="パック"><div id="pack"><div id="tilt"><img id="body" src="${o.src('pack')}" alt="第1弾のパック。クリスタルの色は${BF.pts.SIGNS[sg].n}" draggable="false"><div id="gem" data-g="${sg}"><i></i><img src="${o.src('packg-' + (BF.pts.SIGNS[sg].g || sg))}" alt="" draggable="false"></div><img id="strip" src="${o.src('pack')}" alt="" draggable="false"><i id="hint"></i></div></div><div id="stack"></div></main>
+<main id="stage" aria-label="パック"><div id="pack"><div id="tilt"><img id="body" src="${o.src('pack')}" alt="第1弾のパック。クリスタルの色は${BF.pts.SIGNS[sg].n}" draggable="false"><div id="gem" class="gem" data-g="${sg}"><i></i><img src="${o.src('packg-' + (BF.pts.SIGNS[sg].g || sg))}" alt="" draggable="false"></div><img id="strip" src="${o.src('pack')}" alt="" draggable="false"><i id="hint"></i></div></div><div id="stack"></div></main>
 <section id="result" hidden><div id="grid"></div></section><canvas id="fx"></canvas><div id="tray" aria-hidden="true"></div><footer><p id="msg" role="status"></p><div id="btns"></div></footer></div><dialog id="zoom"><div id="zc"></div><p id="zt"></p><button class="x">閉じる</button></dialog>`; document.body.append(host); BF.packRoot = root;
   if (o.se() && BF.sound.ready()) for (const k of ['rip', 'open', 'rise', 'flip', 'sr', 'charge', 'ssr', 'tap']) BF.sound.make('pk_' + k); // 重い計算を先に済ませる
   const FX = BF.packFX(root), SE = { play: (k, v = 1) => { if (o.se()) BF.sound.play('pk_' + k, 0, v); } };
   const $ = i => root.getElementById(i), app = $('app'), stage = $('stage'), pack = $('pack'), tilt = $('tilt'), stack = $('stack');
-  const BY = {}; for (const id of o.ids) BY[id] = { id, ...o.info(id) };
+  const BY = o.ids.map((id, i) => ({ id, ...o.info(id, i) })), all = BY.map((c, i) => i); // 札 → カード
+  const ten = !!o.bags, rk = c => (c.v === 'm' ? 0 : c.rar === 'SSR' ? 2 : c.v ? 4 : c.rar === 'SR' ? 6 : 8); if (ten) app.classList.add('ten');
+  // 10個の時に1枚ずつめくるカード。アニマが最後。SSRが1枚もない時は、ルミナを3枚まで
+  const star = () => { const L = all.filter(i => BY[i].rar === 'SSR' || BY[i].v === 'm'); return L.length ? L.sort((a, b) => (BY[a].v === 'm') - (BY[b].v === 'm') || !!BY[a].v - !!BY[b].v || a - b).slice(-12) : all.filter(i => BY[i].v).slice(0, 3); };
   const src = o.src, th = o.src;
   const SEAL = 88 / 1240; // 封の高さ(パックの高さに対する割合)
   // 光の色。属性の色は彩度を落とす
   const GOLD = [1.05, .62, .27], TINT = { R: [.62, .56, .5], SR: [.6, .72, .9] }, ELC = { 火: [1.05, .36, .2], 水: [.34, .62, .95], 土: [.95, .68, .36], 風: [.45, .82, .42], 光: [1.05, .86, .48], 闇: [.66, .46, .98] };
-  const BASE = sg === 'rb' ? [.98, .8, .56] : sg === 'w1' ? [.86, .9, 1] : BF.pts.SIGNS[sg].el ? ELC[BF.pts.SIGNS[sg].el].map((v, i) => v * .5 + [.4, .36, .32][i]) : [.75, .66, .55]; // 袋の後ろの光
+  const best = ten ? ['rb', 'fi', 'wa', 'ga', 'wi', 'li', 'da', 'w1', 'w0'].find(k => o.bags.includes(k)) : sg, BASE = best === 'rb' ? [.98, .8, .56] : best === 'w1' ? [.86, .9, 1] : BF.pts.SIGNS[best].el ? ELC[BF.pts.SIGNS[best].el].map((v, i) => v * .5 + [.4, .36, .32][i]) : [.75, .66, .55]; // 袋の後ろの光
   const tintOf = c => c.rar !== 'SSR' ? TINT[c.rar] : c.kind === 'awk' ? ELC[c.el] || GOLD : GOLD, rgb = a => a.map(v => Math.min(255, v * 240 | 0)).join(',');
 
   const imgs = {}, load = u => imgs[u] || (imgs[u] = new Promise(ok => { const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(ok, ok); i.onerror = () => { delete imgs[u]; ok(); }; i.src = u; }));
@@ -3302,14 +3319,40 @@ BF.packOpen = o => {
   $('body').style.clipPath = `polygon(${edge(0).join()},100% 100%,0 100%)`; $('strip').style.clipPath = `polygon(0 0,100% 0,${edge(.0015).reverse().join()})`;
 
   const newPack = async () => {
-    const my = ++run; rush(); hurry = false; S = app.dataset.s = 'pack'; busy = true; tear = 0; idx = -1; ids = o.ids.slice(); FX.painter(null); FX.clear();
-    ids.forEach(i => load(src(i))); const awk = ids.filter(i => BY[i].rar === 'SSR' && BY[i].kind === 'awk'); awk.forEach(i => load(src('aw' + i))); load(src('back'));
+    const my = ++run; rush(); hurry = false; S = app.dataset.s = 'pack'; busy = true; tear = 0; idx = -1; ids = ten ? star() : all.slice(); FX.painter(null); FX.clear();
+    all.forEach(i => load(src(BY[i].id))); const awk = ids.filter(i => BY[i].rar === 'SSR' && BY[i].kind === 'awk'); awk.forEach(i => load(src('aw' + BY[i].id))); load(src('back'));
     $('result').hidden = true; stack.replaceChildren(); for (const e of [pack, stack, $('body'), $('strip')]) { e.getAnimations().forEach(a => a.cancel()); e.style.visibility = ''; } $('hint').hidden = false; pack.hidden = false; stage.hidden = false; stack.style.zIndex = '';
     showArt(null); $('tray').replaceChildren(...ids.map(() => document.createElement('div')));
     FX.tint(BASE); FX.set({ glow: sg === 'w0' ? .3 : sg === 'rb' ? .75 : .55, dark: 0, slit: 0 }); FX.at(...mid());
+    if (ten) return newBags(my);
     say('封を横になぞって、パックを開けてください'); btns(['開ける', () => autoTear(), 1], ['すぐに中身を見る', now]); lift();
     anim(pack, [{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.3,1)' }); busy = false;
     if (my === run) $('body').decode?.().catch(() => { });
+  };
+
+  // ---- 場面1と2(10個): 袋を並べて、一度に開ける
+  let bagEls = [];
+  const bagFit = () => { if (!bagEls.length) return; const r = stage.getBoundingClientRect(), n = bagEls.length; let w = 0, g = 0, k = 1; for (let c = 2; c <= n; c++) { if (r.width > r.height && n % c) continue; /* 横長の画面は、段の数をそろえる(5個×2段) */ const m = Math.ceil(n / c), q = Math.min(26, r.width * .02), x = Math.min((r.width - 32 - (c - 1) * q) / c, (r.height - 42 - (m - 1) * q) / m * .6129, 460); if (x > w) { w = x; g = q; k = c; } } $('bags').style.paddingInline = Math.max(0, (r.width - k * w - (k - 1) * g) / 2 - 1) + 'px'; $('bags').style.setProperty('--bw', w - .5 + 'px'); $('bags').style.setProperty('--bg', g + 'px'); };
+  const newBags = my => {
+    pack.hidden = true; $('tray').style.setProperty('--tn', Math.max(ids.length, 1)); const w = document.createElement('div'); w.id = 'bags';
+    bagEls = o.bags.map(k => { const z = BF.pts.SIGNS[k], b = document.createElement('div'); b.className = 'bag'; b.setAttribute('role', 'img'); b.setAttribute('aria-label', `パック。クリスタルの色は${z.n}`); b.innerHTML = `<img class="bu" src="${src('back')}" alt=""><img class="bo" src="${src('pack')}" alt="" draggable="false"><div class="gem" data-g="${k}"><i></i><img src="${src('packg-' + (z.g || k))}" alt="" draggable="false"></div><img class="st" src="${src('pack')}" alt="" draggable="false"><i class="sl"></i>`; b.querySelector('.bo').style.clipPath = $('body').style.clipPath; b.querySelector('.st').style.clipPath = $('strip').style.clipPath; return b; });
+    w.append(...bagEls); stage.append(w); bagFit(); say(`${bagEls.length}パックをまとめて開けます`); btns(['開ける', openBags, 1], ['すぐに中身を見る', now]); lift();
+    bagEls.forEach((b, i) => anim(b, [{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: FX.slow ? 0 : i * 40, easing: 'cubic-bezier(.2,.7,.3,1)' })); busy = false;
+  };
+  const openBags = async () => {
+    if (busy || S !== 'pack') return; const my = run; rush(); hurry = false; S = app.dataset.s = 'open'; busy = true; say(''); btns(['スキップ', skip]); const R = bagEls.map(b => b.getBoundingClientRect()), [mx, my0] = mid(), t = i => FX.slow ? 0 : i * 55;
+    FX.set({ glow: .3, dark: .25 }); ids.forEach(i => BF.special.ready(BY[i].id, BY[i].v, src));
+    // 封が、左上の袋から順に切れて飛ぶ
+    bagEls.forEach((b, i) => { anim(b.querySelector('.sl'), [{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'none', offset: .45 }, { opacity: 0, transform: 'none' }], { duration: 520, delay: t(i) }); anim(b.querySelector('.st'), [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 0, transform: `translate(${R[i].width * .35}px,${R[i].width * -.45}px) rotate(38deg)` }], { duration: 700, delay: t(i), easing: 'ease-out' }); });
+    for (let i = 0; i < bagEls.length; i++) { const r = R[i], y = r.top + r.height * SEAL; if (i % 2 === 0) SE.play('rip', .7); FX.ash(7, r.left + r.width / 2, y, { w: r.width / 2, v: 120 }); await wait(55); if (my !== run) return; }
+    await wait(260); if (my !== run) return; SE.play('open'); navigator.vibrate?.(20);
+    // 中の束が抜け出し、袋は煙になって消える。束は真ん中に集まって、注目のカードの束になる
+    bagEls.forEach((b, i) => { const r = R[i], u = b.querySelector('.bu'); anim(u, [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${-r.height * .5}px)` }], { duration: 380, easing: 'cubic-bezier(.3,.1,.2,1)' }); }); SE.play('rise'); await wait(390); if (my !== run) return;
+    bagEls.forEach((b, i) => { const r = R[i]; for (const e of b.children) if (e.className !== 'bu') anim(e, [{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 360, easing: 'ease-in' }); FX.smoke(3, r.left + r.width / 2, r.top + r.height * .6, { w: r.width * .35, h: r.height * .25, s: r.width * .95, life: .8 }); FX.ash(7, r.left + r.width / 2, r.top + r.height * .6, { w: r.width * .4, h: r.height * .35, v: 100 }); });
+    await wait(200); if (my !== run) return; const go = ids.length > 0; if (go) deal(); const cw = go ? els[0].offsetWidth : 200;
+    const fl = bagEls.map((b, i) => { const r = R[i], u = b.querySelector('.bu'), w = r.width * .82, x = r.left + r.width * .09 + w / 2, y = r.top + r.height * .09 + w * .6987; return anim(u, [{ opacity: 1, transform: `translateY(${-r.height * .5}px)` }, { opacity: 1, offset: .8 }, { opacity: 0, transform: `translate(${mx - x}px,${my0 - y}px) scale(${cw / w})` }], { duration: 520, delay: t(i) * .4, easing: 'cubic-bezier(.5,0,.3,1)' }).done; });
+    if (go) anim(stack, [{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { duration: 620 }); await Promise.all([...fl, go ? load(src(BY[ids[0]].id)) : 0]); if (my !== run) return;
+    stack.getAnimations().forEach(a => a.cancel()); $('bags').remove(); bagEls = []; if (!go) return result(); stack.style.zIndex = 4; FX.ring(); FX.at(...mid()); S = app.dataset.s = 'reveal'; idx = 0; arrive();
   };
 
   const box = () => pack.getBoundingClientRect();
@@ -3343,14 +3386,17 @@ BF.packOpen = o => {
   const autoTear = async () => { if (busy || !(S === 'pack' || S === 'open')) return; startTear(1); busy = true; const my = run, t0 = performance.now(), v0 = tear, T = (FX.slow ? 80 : 520) * (1 - v0) + 1; await new Promise(ok => { const f = n => { if (my !== run) return ok(); const u = Math.min(1, Math.max(0, n - t0) / T); setTear(v0 + (1 - v0) * u * u * (3 - 2 * u)); u < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }); if (my === run) opened(); };
 
   // ---- 場面2: 束が抜け出し、パックは煙になって消える
-  const sp = (host, c, enter) => BF.special(host, c.id, c.v, { live: true, enter: enter && !o.fast, src }); // 光る・動くカードの見た目
+  const sp = (host, c, enter, live = true) => BF.special(host, c.id, c.v, { live, enter: enter && !o.fast, src }); // 光る・動くカードの見た目
+  const deal = () => { // めくるカードの束を作る
+    els = ids.map((k, i) => { const c = BY[k], e = document.createElement('div'); e.className = 'card ' + c.rar + (c.v ? ' v' + c.v : ''); e.style.zIndex = 10 - i; e.innerHTML = `<div class="in"><i class="glow"></i><div class="face ft"><img src="${src(c.id)}" alt="" draggable="false">${c.v ? '' : '<i class="sheen"></i>'}</div><div class="face bk"><img src="${src('back')}" alt="" draggable="false"></div></div>`; e.querySelector('img').alt = c.name; BF.special.ready(c.id, c.v, src); e.style.transform = `translate(${i * 1.6}px,${i * -1.8}px)`; return e; });
+    stack.replaceChildren(...els);
+  };
   const opened = async () => {
     const my = run; busy = true; hurry = false; const b = box(), y = b.top + b.height * SEAL; fly = { b, a: 0, x: 0, y: 0, vx: dir * 190, vy: -330 }; SE.play('open'); FX.set({ slit: 0 }); navigator.vibrate?.(20);
     FX.ash(26, b.left + b.width / 2, y, { w: b.width / 2, v: 190 }); FX.smoke(6, b.left + b.width / 2, y, { w: b.width / 2.4, s: b.width * .7 }); if (hot()) FX.embers(34, b.left + b.width / 2, y, { w: b.width / 2, v: 260, up: 170 }); say(''); btns(['スキップ', skip]);
-    els = ids.map((id, i) => { const c = BY[id], e = document.createElement('div'); e.className = 'card ' + c.rar + (c.v ? ' v' + c.v : ''); e.style.zIndex = 10 - i; e.innerHTML = `<div class="in"><i class="glow"></i><div class="face ft"><img src="${src(id)}" alt="" draggable="false">${c.v ? '' : '<i class="sheen"></i>'}</div><div class="face bk"><img src="${src('back')}" alt="" draggable="false"></div></div>`; e.querySelector('img').alt = c.name; BF.special.ready(id, c.v, src); e.style.transform = `translate(${i * 1.6}px,${i * -1.8}px)`; return e; });
-    stack.replaceChildren(...els); const cw = els[0].offsetWidth, k = b.width * .86 / cw, up = -b.height * .62;
+    deal(); const cw = els[0].offsetWidth, k = b.width * .86 / cw, up = -b.height * .62;
     anim(stack, [{ transform: `translateY(${b.height * .03}px) scale(${k})` }, { transform: `translateY(${b.height * .03}px) scale(${k})` }], { duration: 1 });
-    await Promise.all([load(src('back')), load(src(ids[0])), wait(170)]); if (my !== run) return;
+    await Promise.all([load(src('back')), load(src(BY[ids[0]].id)), wait(170)]); if (my !== run) return;
     SE.play('rise'); await anim(stack, [{ transform: `translateY(${b.height * .03}px) scale(${k})` }, { transform: `translateY(${up}px) scale(${k})` }], { duration: 430, easing: 'cubic-bezier(.3,.1,.2,1)' }).done; if (my !== run) return;
     stack.style.zIndex = 4; FX.set({ slit: 0 }); const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     anim(pack, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${b.height * .22}px) scale(.94)` }], { duration: 430, easing: 'ease-in' }); FX.smoke(12, cx, cy + b.height * .15, { w: b.width * .4, h: b.height * .3, s: b.width * .9, life: .85 }); FX.ash(30, cx, cy + b.height * .15, { w: b.width * .45, h: b.height * .4, v: 110 });
@@ -3359,8 +3405,9 @@ BF.packOpen = o => {
   };
 
   // ---- 場面3: 1枚ずつめくる
+  const nth = () => ten ? `　${idx + 1} / ${ids.length}` : '';
   const arrive = () => { // 伏せたままの一番上のカードが見えた
-    const c = BY[ids[idx]]; hurry = false; if (c.rar === 'SSR') { els[idx].classList.add('wait'); FX.tint(GOLD); FX.set({ glow: .5, dark: .45 }); say('このカードは何かが違う…'); } else { FX.tint([.7, .62, .52]); FX.set({ glow: .28, dark: 0 }); say('タップでめくる'); }
+    const c = BY[ids[idx]]; hurry = false; if (c.rar === 'SSR') { els[idx].classList.add('wait'); FX.tint(GOLD); FX.set({ glow: .5, dark: .45 }); say('このカードは何かが違う…' + nth()); } else { FX.tint([.7, .62, .52]); FX.set({ glow: .28, dark: 0 }); say('タップでめくる' + nth()); }
     busy = false;
   };
   const showArt = c => { const a = $('art'); a.getAnimations({ subtree: true }).forEach(x => x.cancel()); a.replaceChildren(); a.style.opacity = 0; if (!c) return; const i = new Image(); i.alt = ''; const w = c.kind === 'awk'; i.src = w ? src('aw' + c.id) : th(c.id); if (!w) i.className = 'b'; a.append(i); a.animate([{ opacity: 0 }, { opacity: w ? .52 : .42 }], { duration: 900, fill: 'forwards', easing: 'ease-out' }); if (!FX.slow) i.animate([{ transform: 'translate(-53%,-50%) scale(1.12)' }, { transform: 'translate(-47%,-50%) scale(1.02)' }], { duration: 9000, fill: 'forwards', easing: 'ease-out' }); };
@@ -3392,39 +3439,43 @@ BF.packOpen = o => {
   const skip = () => { if (S !== 'open' && S !== 'reveal') return; run++; rush(); FX.painter(null); result(); };
 
   // ---- 場面4: 結果
-  const fit = () => { if (S !== 'result') return; const r = $('result').getBoundingClientRect(), n = ids.length; let best = 0, gap = 14; const row = r.width >= 900 && r.width > r.height; if (row) { gap = Math.min(34, r.width * .016); best = Math.min((r.width - 80 - (n - 1) * gap) / n, (r.height - 60) * .7156, 300); $('grid').style.maxWidth = 'none'; } else for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), w = Math.min((r.width - 32 - (c - 1) * 14) / c - .5, ((r.height - rows * 28) / rows) * .7156, 230); if (w > best * .94) { best = w; $('grid').style.maxWidth = c * w + (c - 1) * 14 + 2 + 'px'; } } $('grid').style.setProperty('--rw', best + 'px'); $('grid').style.columnGap = gap + 'px'; $('grid').classList.toggle('row', row); $('grid').classList.toggle('sm', best < 115); lift(); requestAnimationFrame(lift); };
+  const fit = () => { if (S !== 'result') return; if (ten) return fitAll(); const r = $('result').getBoundingClientRect(), n = ids.length; let best = 0, gap = 14; const row = r.width >= 900 && r.width > r.height; if (row) { gap = Math.min(34, r.width * .016); best = Math.min((r.width - 80 - (n - 1) * gap) / n, (r.height - 60) * .7156, 300); $('grid').style.maxWidth = 'none'; } else for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c), w = Math.min((r.width - 32 - (c - 1) * 14) / c - .5, ((r.height - rows * 28) / rows) * .7156, 230); if (w > best * .94) { best = w; $('grid').style.maxWidth = c * w + (c - 1) * 14 + 2 + 'px'; } } $('grid').style.setProperty('--rw', best + 'px'); $('grid').style.columnGap = gap + 'px'; $('grid').classList.toggle('row', row); $('grid').classList.toggle('sm', best < 115); lift(); requestAnimationFrame(lift); };
+  // 10個の結果。全部が一度に入るなら入る大きさで、入らない時は読める大きさにして、縦に送れるようにする
+  const fitAll = () => { const g = $('grid'), r = $('result').getBoundingClientRect(), n = g.children.length, X = 14, Y = 10, T = 26, W = r.width - 40, H = r.height - 36, at = c => (W - (c - 1) * X) / c - .5; let w = 0, c = 1; for (let k = 1; k <= n; k++) { const m = Math.ceil(n / k), x = Math.min(at(k), ((H - (m - 1) * Y) / m - T) * .7156, 260); if (x > w) { w = x; c = k; } } const lo = W < 600 ? 74 : 128; if (w < lo) { c = Math.max(1, Math.floor((W + X) / (lo + X))); w = at(c); } g.style.maxWidth = c * w + (c - 1) * X + 2 + 'px'; g.style.setProperty('--rw', w + 'px'); g.style.setProperty('--gy', Y + 'px'); g.classList.toggle('sm', w < 115); $('result').tabIndex = -1; lift(); requestAnimationFrame(lift); };
   // 結果の文とボタンを、カードの下と画面の下の、ちょうど中間に置く。空きがない時は動かさない
   const lift = () => { const f = root.querySelector('footer');
     // 開ける前は、めくったカードが並ぶ列と同じ高さにボタンを置く。文が列の上にはみ出す時は、文の上端を列にそろえる
     if (S === 'pack' || S === 'open') { f.style.setProperty('--up', '0px'); const t = $('tray').getBoundingClientRect(), b = $('btns').getBoundingClientRect(), m = $('msg').getBoundingClientRect(); f.style.setProperty('--up', Math.round(Math.max(t.top + t.height / 2 - b.top - b.height / 2, t.top - m.top)) + 'px'); return; }
-    if (S !== 'result') return; const R = [...$('grid').children]; f.style.setProperty('--up', '0px'); if (!R.length) return; const low = Math.max(...R.map(e => e.offsetParent.getBoundingClientRect().top + e.offsetTop + e.offsetHeight)), m = $('msg'), a = (m.textContent && m.offsetHeight ? m : $('btns')).getBoundingClientRect().top, z = $('btns').getBoundingClientRect().bottom, up = (a - low - (app.getBoundingClientRect().bottom - z)) / 2; if (up > 6) f.style.setProperty('--up', -Math.round(up) + 'px'); };
+    if (S !== 'result') return; const R = [...$('grid').children]; f.style.setProperty('--up', '0px'); if (!R.length || $('result').scrollHeight > $('result').clientHeight + 1) return; const low = Math.max(...R.map(e => e.offsetParent.getBoundingClientRect().top + e.offsetTop + e.offsetHeight)), m = $('msg'), a = (m.textContent && m.offsetHeight ? m : $('btns')).getBoundingClientRect().top, z = $('btns').getBoundingClientRect().bottom, up = (a - low - (app.getBoundingClientRect().bottom - z)) / 2; if (up > 6) f.style.setProperty('--up', -Math.round(up) + 'px'); };
   const result = () => {
-    const my = ++run; BF.special.cut(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu;
+    const my = ++run; BF.special.cut(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu; if (ten) { ids = all.slice(); $('bags')?.remove(); bagEls = []; }
     stack.replaceChildren(); pack.hidden = true; stage.hidden = true; showArt(null); $('result').hidden = false; const h = hot(); FX.tint(h ? GOLD : [.7, .62, .52]); FX.set({ glow: h ? .5 : .3, dark: 0, slit: 0 });
-    $('grid').replaceChildren(...ids.map((id, i) => { const c = BY[id], b = document.createElement('button'); b.className = 'rc ' + c.rar + (c.v ? ' v' + c.v : ''); b.innerHTML = `<span class="im"><img src="${src(id)}" alt=""></span><span class="rar ${c.rar}">${c.rar}</span>${c.v ? vtag(c).outerHTML : ''}${fresh[i] ? '<span class="new">NEW</span>' : ''}`; b.querySelector('img').alt = c.name; b.onclick = () => zoom(id); if (c.v) sp(b.querySelector('.im'), c); return b; })); FX.at(innerWidth / 2, innerHeight * .42); fit();
-    [...$('grid').children].forEach((b, i) => anim(b, [{ opacity: 0, transform: 'translateY(18px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: FX.slow ? 0 : i * 45, easing: 'ease-out' })); SE.play('rise', .7);
-    say(o.foot); btns(...(o.left ? [[`もう1パック(残り${o.left})`, () => close(o.again), 1]] : []), ['閉じる', () => close(o.end), !o.left]); if (my === run) busy = false;
+    // 10個の時は、同じカードを1つにまとめて「×2」と出し、アニマ・SSR・ルミナ・SR・Rの順に並べる
+    const G = {}; let mv = 0; if (ten) for (const i of ids) { const k = BY[i].id + BY[i].v; (G[k] = G[k] || []).push(i); } const list = ten ? Object.values(G).sort((a, b) => rk(BY[a[0]]) - rk(BY[b[0]]) || b.some(i => fresh[i]) - a.some(i => fresh[i]) || BY[a[0]].id - BY[b[0]].id) : ids.map(i => [i]);
+    $('grid').replaceChildren(...list.map(L => { const i = L[0], c = BY[i], b = document.createElement('button'); b.className = 'rc ' + c.rar + (c.v ? ' v' + c.v : ''); b.innerHTML = `<span class="im"><img src="${src(c.id)}" alt=""></span><span class="rar ${c.rar}">${c.rar}</span>${c.v ? vtag(c).outerHTML : ''}${L.some(k => fresh[k]) ? '<span class="new">NEW</span>' : ''}${L.length > 1 ? `<span class="cn">×${L.length}</span>` : ''}`; b.querySelector('img').alt = c.name + (L.length > 1 ? ` ${L.length}枚` : ''); b.onclick = () => zoom(i); if (c.v) sp(b.querySelector('.im'), c, false, !ten || (c.v === 'm' && mv++ < 4)); /* 何枚も並ぶ時、動かすのはアニマだけ(4枚まで) */ return b; })); $('result').scrollTop = 0; FX.at(innerWidth / 2, innerHeight * .42); fit();
+    [...$('grid').children].forEach((b, i) => { const show = () => anim(b, [{ opacity: 0, transform: 'translateY(18px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: FX.slow ? 0 : i * (ten ? 14 : 45), easing: 'ease-out' }); if (!ten) return void show(); b.style.opacity = 0; const m = b.querySelector('img'), t0 = performance.now(); (m.decode ? m.decode().catch(() => { }) : Promise.resolve()).then(() => { i = Math.max(0, i - (performance.now() - t0) / 14); b.style.opacity = ''; show(); }); /* 枚数が多いので、絵の準備ができた順に出す。Safari では、絵が空のまま先に枠だけ出てしまう */ }); SE.play('rise', .7);
+    say(o.foot); const big = ten ? o.bags.length : 1; btns(...(o.left >= big ? [[`もう${big}パック(残り${o.left})`, () => close(o.again), 1]] : []), ['閉じる', () => close(o.end), o.left < big]); if (my === run) busy = false;
   };
-  const onSize = () => { fit(); lift(); if (S === 'pack' || S === 'reveal') FX.at(...mid()); }; addEventListener('resize', onSize); const ro = new ResizeObserver(() => lift()); for (const e of [$('grid'), $('msg'), $('btns'), $('result')]) ro.observe(e);
+  const onSize = () => { fit(); bagFit(); lift(); if (S === 'pack' || S === 'reveal') FX.at(...mid()); }; addEventListener('resize', onSize); const ro = new ResizeObserver(() => { bagFit(); lift(); }); for (const e of [stage, $('grid'), $('msg'), $('btns'), $('result')]) ro.observe(e);
 
   // ---- 指とマウス
   let pd = null;
   const lean = (el, e, k) => { const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5, m = v => Math.max(-.5, Math.min(.5, v)); el.style.setProperty('--ry', (m(x) * k).toFixed(1) + 'deg'); el.style.setProperty('--rx', (m(y) * -k * .7).toFixed(1) + 'deg'); };
   stage.addEventListener('pointerdown', e => { if (e.button) return; pd = { x: e.clientX, y: e.clientY, t: tear, on: false }; try { stage.setPointerCapture(e.pointerId); } catch (x) { } });
   stage.addEventListener('pointermove', e => {
-    if (pd && !busy && (S === 'pack' || S === 'open')) { const dx = e.clientX - pd.x, b = box(); if (!pd.on && Math.abs(dx) > 9) { pd.on = true; startTear(dx > 0 ? 1 : -1); pd.x = e.clientX; return; } if (pd.on) { setTear(pd.t + Math.max(0, dx * dir) / (b.width * .85)); if (tear >= 1) { pd = null; opened(); } } return; }
-    if (S === 'pack') lean(tilt, e, 26); else if (S === 'reveal' && !busy && els[idx]?.classList.contains('up')) lean(els[idx], e, 24);
+    if (pd && !ten && !busy && (S === 'pack' || S === 'open')) { const dx = e.clientX - pd.x, b = box(); if (!pd.on && Math.abs(dx) > 9) { pd.on = true; startTear(dx > 0 ? 1 : -1); pd.x = e.clientX; return; } if (pd.on) { setTear(pd.t + Math.max(0, dx * dir) / (b.width * .85)); if (tear >= 1) { pd = null; opened(); } } return; }
+    if (S === 'pack') { if (!ten) lean(tilt, e, 26); } else if (S === 'reveal' && !busy && els[idx]?.classList.contains('up')) lean(els[idx], e, 24);
   });
-  const up = e => { const p = pd; pd = null; if (!p) return; if (S === 'open' && !busy) { if (tear > .6) { busy = true; tearOn(); } else { say('そのまま最後までなぞってください'); btns(['開ける', () => autoTear(), 1]); } return; } if (e.type === 'pointerup') { if (S === 'pack') { say('封を横になぞるか、「開ける」を押してください'); } else advance(); } };
+  const up = e => { const p = pd; pd = null; if (!p) return; if (S === 'open' && !busy) { if (tear > .6) { busy = true; tearOn(); } else { say('そのまま最後までなぞってください'); btns(['開ける', () => autoTear(), 1]); } return; } if (e.type === 'pointerup') { if (S === 'pack') { if (ten) return openBags(); say('封を横になぞるか、「開ける」を押してください'); } else advance(); } };
   const tearOn = () => { busy = false; const d = dir; autoTear(); dir = d; };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   // キーは後ろの画面へ渡さない
-  const onKey = e => { e.stopPropagation(); const b = root.activeElement, z = $('zoom').open; if (e.repeat || z || (b && b.tagName === 'BUTTON' && e.key !== 'Escape')) return; if (e.key === 'Escape') { e.preventDefault(); return S === 'result' ? close(o.end) : S === 'pack' ? now() : skip(); } if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (S === 'pack') autoTear(); else if (S === 'reveal') advance(); } };
+  const onKey = e => { e.stopPropagation(); const b = root.activeElement, z = $('zoom').open; if (e.repeat || z || (b && b.tagName === 'BUTTON' && e.key !== 'Escape')) return; if (e.key === 'Escape') { e.preventDefault(); return S === 'result' ? close(o.end) : S === 'pack' ? now() : skip(); } if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); if (S === 'pack') ten ? openBags() : autoTear(); else if (S === 'reveal') advance(); } };
   addEventListener('keydown', onKey, true);
-  const zoom = id => { const c = BY[id], i = new Image(); i.src = src(id); i.alt = c.name; $('zc').replaceChildren(i); $('zc').className = ''; $('zc').removeAttribute('style');  $('zt').textContent = `${c.rar} ${c.name}`; if (c.v) $('zt').append(vtag(c)); $('zoom').showModal(); if (c.v) sp($('zc'), c, true); SE.play('tap'); };
+  const zoom = k => { const c = BY[k], i = new Image(); i.src = src(c.id); i.alt = c.name; $('zc').replaceChildren(i); $('zc').className = ''; $('zc').removeAttribute('style');  $('zt').textContent = `${c.rar} ${c.name}`; if (c.v) $('zt').append(vtag(c)); $('zoom').showModal(); if (c.v) sp($('zc'), c, true); SE.play('tap'); };
   $('zoom').addEventListener('click', () => $('zoom').close()); $('zoom').addEventListener('close', () => { BF.special.cut(); $('zc').replaceChildren(); });
   const close = f => { run++; BF.special.cut(); rush(); ro.disconnect(); removeEventListener('resize', onSize); removeEventListener('keydown', onKey, true); FX.painter(null); FX.end(); host.remove(); if (f) f(); };
-  if (o.fast) { S = 'pack'; ids = o.ids.slice(); ids.forEach(i => load(src(i))); pack.hidden = true; stage.hidden = true; result(); } else newPack();
+  if (o.fast) { S = 'pack'; ids = all.slice(); ids.forEach(i => load(src(BY[i].id))); pack.hidden = true; stage.hidden = true; result(); } else newPack();
 };
 </script><script>// ポイント・トロフィー・階級・ショップ・パック・対人戦用デッキの画面。決まりと計算は points.js。
 // ui.js から道具(K)を受け取って動く。機能の出し分けは ui.js の FEATS の pt と pvp。
@@ -3551,7 +3602,7 @@ BF.packOpen = o => {
     }
 
     // ---- ショップ
-    const label = key => { const [k, v] = key.split(':'); return k === 'mat' ? `プレイマット${v}` : k === 'set' ? P.SETS.find(x => x.id === v).n : k === 'deck' || k === 'starter' ? BF.DECKS.find(d => d.id === v).name : k === 'stamp' ? `スタンプ「${P.STAMPS.find(s => s[0] === v)[1]}」` : k === 'title' ? `称号「${P.TITLES.find(s => s[0] === v)[1]}」` : k === 'bgm' ? P.BGMS.find(b => b[0] === +v)[1] : k === 'card' ? BF.full(+v) : '第1弾パック'; };
+    const label = key => { const [k, v] = key.split(':'); return k === 'mat' ? `プレイマット${v}` : k === 'set' ? P.SETS.find(x => x.id === v).n : k === 'deck' || k === 'starter' ? BF.DECKS.find(d => d.id === v).name : k === 'stamp' ? `スタンプ「${P.STAMPS.find(s => s[0] === v)[1]}」` : k === 'title' ? `称号「${P.TITLES.find(s => s[0] === v)[1]}」` : k === 'bgm' ? P.BGMS.find(b => b[0] === +v)[1] : k === 'card' ? BF.full(+v) : v === '1' ? '第1弾パック' : `第1弾パック ${v}個`; };
     const short = key => { const [k, v] = key.split(':'); return k === 'stamp' ? P.STAMPS.find(s => s[0] === v)[1] : k === 'title' ? P.TITLES.find(s => s[0] === v)[1] : label(key).replace(/^\d\d-/, ''); };
     const pic = key => { const [k, v] = key.split(':'); return k === 'mat' ? src('mat' + v) : k === 'set' ? src('back') : k === 'pack' ? src('pack') : k === 'deck' || k === 'starter' ? src(BF.DECKS.find(d => d.id === v).leader) : k === 'card' ? src(+v) : ICN.includes(k) ? src(`ic-${k}-${v}`) : ''; }, ICN = ['title', 'stamp', 'bgm'];
     const using = key => { const s = st(), [k, v] = key.split(':'); return k === 'title' ? s.title === v : k === 'bgm' ? s.bgSel === +v : k === 'mat' ? (opt.mat | 0) === +v : null; };
@@ -3559,7 +3610,7 @@ BF.packOpen = o => {
     const item = key => `<button class="shi k-${key.split(':')[0]} ${P.got(st(), key) ? 'got' : ''} ${using(key) ? 'use' : ''}" data-buy="${key}">${pic(key) ? `<span class="shp"><img src="${pic(key)}" alt="" loading="lazy"></span>` : ''}<b>${BF.brk(short(key))}</b><span class="shb">${ptag(key)}</span></button>`;
     const KD = { mat: 'プレイマット', deck: '構築済みデッキ', stamp: 'スタンプ', title: '称号', bgm: '対戦中のBGM' };
     const wide = (key, sm) => `<button class="shw ${P.got(st(), key) ? 'got' : ''}" data-buy="${key}"><span class="swp k-${key.split(':')[0]}"><img src="${pic(key)}" alt=""></span><span class="swt"><b>${esc(short(key))}</b><small>${sm}</small></span><span class="shb">${ptag(key)}</span></button>`;
-    const PACKT = '7枚入り。ルミナカードやアニマカードが出ることもあります', setT = z => `${z.cards.length}種類・${z.cards.reduce((a, x) => a + x[1], 0)}枚の詰め合わせ。1回だけ買えます`;
+    const PACKT = '7枚入り。ルミナカードやアニマカードが出ることもあります', TEN = 10, packs = () => wide('pack:1', PACKT) + wide('pack:' + TEN, `${TEN * 7}枚分。まとめて開けられます`), setT = z => `${z.cards.length}種類・${z.cards.reduce((a, x) => a + x[1], 0)}枚の詰め合わせ。1回だけ買えます`;
     // 無料でもらえる物。もらえる物がない時も、今日のパックの欄は「受け取り済み」で残す
     const freeRow = (at, k, im, t, sm, tag, own) => `<button class="shw ${own ? 'got' : 'fr'}" ${at}><span class="swp k-${k}"><img src="${im}" alt=""></span><span class="swt"><b>${t}</b><small>${sm}</small></span><span class="shb"><span class="ptp ${own ? 'own' : 'fre'}">${tag}</span></span></button>`;
     const freeBox = () => {
@@ -3569,9 +3620,9 @@ BF.packOpen = o => {
     function shop() {
       const s = st(), stl = P.starters().filter(d => !P.has(s, d)), end = 7 - (new Date().getDay() + 6) % 7, c = sub.shop, G = (cl, L) => `<div class="shg ${cl}">${L.map(item).join('')}</div>`;
       const H = {
-        rec: () => `${freeBox()}<h3>今週のpt20%OFF<small>あと${end}日で入れ替わります</small></h3><div class="shl">${P.weekly(Date.now()).map(k => wide(k, KD[k.split(':')[0]])).join('')}</div>${stl.length ? `<h3>スターターデッキ<small>まだ持っていない物</small></h3><div class="shl">${stl.map(d => wide('starter:' + d.id, `リーダーは${full(d.leader)}`)).join('')}</div>` : ''}<h3>カードを集める</h3><div class="shl">${wide('pack:1', PACKT)}${P.SETS.map(z => wide('set:' + z.id, setT(z))).join('')}</div>`,
+        rec: () => `${freeBox()}<h3>今週のpt20%OFF<small>あと${end}日で入れ替わります</small></h3><div class="shl">${P.weekly(Date.now()).map(k => wide(k, KD[k.split(':')[0]])).join('')}</div>${stl.length ? `<h3>スターターデッキ<small>まだ持っていない物</small></h3><div class="shl">${stl.map(d => wide('starter:' + d.id, `リーダーは${full(d.leader)}`)).join('')}</div>` : ''}<h3>カードを集める</h3><div class="shl">${packs()}${P.SETS.map(z => wide('set:' + z.id, setT(z))).join('')}</div>`,
         deck: () => `<p class="pnote">買ったデッキはCPU戦で使えるようになり、入っているカードも手持ちに加わります。</p><h3>構築済みデッキ${s.tk.deck ? `<small class="tkt">${s.tk.deck}つ無料で入手できます</small>` : ''}</h3>${G('dk', P.builts().map(d => 'deck:' + d.id))}<h3>スターターデッキ<small>CPU戦では買わなくても使えます</small></h3>${G('dk', P.starters().map(d => 'starter:' + d.id))}`,
-        card: () => `<div class="shl">${wide('pack:1', PACKT)}${P.SETS.map(z => wide('set:' + z.id, setT(z))).join('')}</div><h3>ほしいカードを1枚ずつ交換する</h3><p class="pnote">R ${P.PRICE.card.R}pt、SR ${P.PRICE.card.SR}pt、SSR ${P.PRICE.card.SSR}pt。カードの一覧から選びます。</p><button class="pgw" data-go="card">カードの一覧を開く</button>`,
+        card: () => `<div class="shl">${packs()}${P.SETS.map(z => wide('set:' + z.id, setT(z))).join('')}</div><h3>ほしいカードを1枚ずつ交換する</h3><p class="pnote">R ${P.PRICE.card.R}pt、SR ${P.PRICE.card.SR}pt、SSR ${P.PRICE.card.SSR}pt。カードの一覧から選びます。</p><button class="pgw" data-go="card">カードの一覧を開く</button>`,
         mat: () => `<p class="pnote">対戦の盤面の絵です。手に入れた物を押すと、使う・使わないを切り替えられます。${s.tk.mat ? `<b class="tkt">${s.tk.mat}枚、無料で入手できます。</b>` : ''}</p>${G('mt', P.SHOPMATS.map(n => 'mat:' + n))}`,
         etc: () => `<h3>スタンプ<small>オンライン対戦で送れる一言</small></h3>${G('tx', P.STAMPS.filter(x => !x[2]).map(x => 'stamp:' + x[0]))}<h3>称号<small>名前の横に出る肩書き</small></h3>${G('tx', P.TITLES.map(x => 'title:' + x[0]))}<h3>対戦中のBGM<small>対戦中の曲を替えられます</small></h3>${G('tx', P.BGMS.map(b => 'bgm:' + b[0]))}<h3>準備中</h3><div class="shg tx"><span class="shi soon"><b>カードの裏面</b><span class="shb"><span class="ptp">100pt</span></span></span><span class="shi soon"><b>アニマカードを1枚指定</b><span class="shb"><span class="ptp">1,200pt</span></span></span></div>`
       }[c]();
@@ -3583,11 +3634,11 @@ BF.packOpen = o => {
     const deckInfo = d => { const g = {}; for (const [i, n] of d.cards) (g[C[i].kind] = g[C[i].kind] || []).push([i, n]); return `${d.desc ? `<p class="shd">${esc(d.desc).replace(/\n/g, '<br>')}</p>` : ''}<div class="dkf">${d.base.map(i => `<figure><img src="${src(i)}" alt=""><figcaption>${full(i)}${i === d.leader ? '<em>リーダー</em>' : ''}</figcaption></figure>`).join('')}</div><details class="pdt"><summary>入っているカードを見る(${d.base.length + d.cards.reduce((a, x) => a + x[1], 0)}枚)</summary>${Object.entries(KN).filter(([k]) => g[k]).map(([k, n]) => `<h4>${n}<small>${g[k].reduce((a, x) => a + x[1], 0)}枚</small></h4><ul class="dkc">${g[k].map(([i, c]) => `<li><span>${full(i)}</span><b>×${c}</b></li>`).join('')}</ul>`).join('')}</details>`; };
     async function buy(key, back = 'shop') {
       const s = st(), [k, v] = key.split(':'), c = P.price(key), tk = (k === 'mat' || k === 'deck') && s.tk[k] > 0, y = layer.querySelector('.ptw .body') ? layer.querySelector('.ptw .body').scrollTop : 0, re = () => { page(back); const b = layer.querySelector('.ptw .body'); if (b) b.scrollTop = y; };
-      const z = k === 'set' && P.SETS.find(x => x.id === v), d = (k === 'deck' || k === 'starter') && BF.DECKS.find(x => x.id === v), ph = d ? deckInfo(d) : z ? `<img class="shz set" src="${pic(key)}" alt="">${setInfo(z)}` : k === 'pack' ? `<img class="shz pack" src="${pic(key)}" alt=""><p class="shd">${PACKT}。</p>` : pic(key) ? `<img class="shz ${k}" src="${pic(key)}" alt="">` : '';
+      const z = k === 'set' && P.SETS.find(x => x.id === v), d = (k === 'deck' || k === 'starter') && BF.DECKS.find(x => x.id === v), ph = d ? deckInfo(d) : z ? `<img class="shz set" src="${pic(key)}" alt="">${setInfo(z)}` : k === 'pack' ? `<img class="shz pack" src="${pic(key)}" alt=""><p class="shd">${v === '1' ? '' : `${v}個セットです。1個`}${PACKT}。</p>` : pic(key) ? `<img class="shz ${k}" src="${pic(key)}" alt="">` : '';
       if (P.got(s, key)) { if (k === 'title') { s.title = s.title === v ? '' : v; keep(); return page(back, 1); } if (k === 'bgm') { s.bgSel = s.bgSel === +v ? 0 : +v; keep(); return page(back, 1); } if (k === 'mat') { opt.mat = (opt.mat | 0) === +v ? 0 : +v; save('opt', opt); toast(opt.mat ? `${label(key)}を使います` : 'いつもの盤面に戻しました'); return page(back, 1); } await ask(label(key), `${ph}<p class="bln">入手済みです。</p>`, [['n', '閉じる']]); return re(); }
       const o = (tk ? [['t', '無料で入手する', 'pri']] : []).concat(s.pt >= c && !tk ? [['y', `${nfm(c)}ptで買う`, 'pri']] : [], [['n', 'やめる']]);
       const r = await ask(label(key), `${ph}<p class="bln">${tk ? `無料で入手できます<span class="nb">(残り${s.tk[k]}回)</span>。ポイントは減りません。` : s.pt >= c ? `使えるポイント　<b>${nfm(s.pt)}</b> → <b>${nfm(s.pt - c)}pt</b>` : `<b>${nfm(c)}pt</b>必要です。あと<b class="sh">${nfm(c - s.pt)}pt</b>足りません。`}</p>`, o);
-      if (r === 'n') return re(); const no = P.buy(s, key, { ticket: r === 't', name: label(key) }); if (no) { toast(no); return re(); } keep(); K.push(); snd('ptsum'); if (k === 'mat' || d || z) { if (k === 'mat') { opt.mat = +v; save('opt', opt); } closeDlg(); await reveal(pic(key), label(key), z ? `${z.cards.reduce((a, x) => a + x[1], 0)}枚のカードが手持ちに加わりました` : d ? 'カードも手持ちに加わりました' : '次の対戦から、この盤面になります'); } else toast(k === 'pack' ? 'パックを1つ買いました' : `${label(key)}を手に入れました`); sweep(); re();
+      if (r === 'n') return re(); const no = P.buy(s, key, { ticket: r === 't', name: label(key) }); if (no) { toast(no); return re(); } keep(); K.push(); snd('ptsum'); if (k === 'mat' || d || z) { if (k === 'mat') { opt.mat = +v; save('opt', opt); } closeDlg(); await reveal(pic(key), label(key), z ? `${z.cards.reduce((a, x) => a + x[1], 0)}枚のカードが手持ちに加わりました` : d ? 'カードも手持ちに加わりました' : '次の対戦から、この盤面になります'); } else if (k === 'pack' && +v === TEN) { page(back); if (await ask(`パックを${TEN}個買いました`, `<img class="shz pack" src="${src('pack')}" alt=""><p class="bln">持っているパック　<b>${s.packs}個</b></p>`, [['y', `${TEN}パックまとめて開ける`, 'pri'], ['n', 'あとで開ける']]) === 'y') return openPack(undefined, TEN); } else toast(k === 'pack' ? `パックを${v === '1' ? '1つ' : v + '個'}買いました` : `${label(key)}を手に入れました`); sweep(); re();
     }
 
     // ---- パック
@@ -3596,16 +3647,16 @@ BF.packOpen = o => {
     const vtabs = (at, now) => `<div class="vtb">${VN.map(([k, l]) => { const [g, a] = cnt(k); return `<button ${at}="${k}" ${now === undefined ? '' : `aria-pressed="${k === now}"`}><b>${l}</b><span>${g}<small> / ${a}種類</small></span><span class="ptg"><i style="width:${g / a * 100}%"></i></span></button>`; }).join('')}</div>`;
     function pack() {
       const s = st(), c = P.PRICE.pack, pc = v => (v * 100).toFixed(1).replace(/\.0$/, '') + '%', got = user() && !freeP();
-      return { h: `<div class="pkh"><img src="${src('pack')}" alt=""><div><p>持っているパック<b>${s.packs}</b></p><button class="pri" id="pko" ${s.packs ? '' : 'disabled'}>パックを開ける</button><button id="pkb">1つ買う(${c}pt)</button>${freeP() ? '<button class="txt" data-go="shop:rec">今日の無料パックを受け取る</button>' : `<small>${got ? '今日の無料分は受け取り済み' : 'ログインすると、1日1つ無料でもらえます。'}</small>`}</div></div>
+      return { h: `<div class="pkh"><img src="${src('pack')}" alt=""><div><p>持っているパック<b>${s.packs}</b></p><button class="pri" id="pko" ${s.packs ? '' : 'disabled'}>パックを1つ開ける</button><button class="pri" id="pkt" ${s.packs >= TEN ? '' : 'disabled'}>${TEN}パックまとめて開ける</button><span class="pkbs"><button id="pkb">1つ買う<small>${c}pt</small></button><button id="pkc">${TEN}個買う<small>${c * TEN}pt</small></button></span>${freeP() ? '<button class="txt" data-go="shop:rec">今日の無料パックを受け取る</button>' : `<small>${got ? '今日の無料分は受け取り済み' : 'ログインすると、1日1つ無料でもらえます。'}</small>`}</div></div>
 <h3>集めた種類</h3>${vtabs('data-gv')}
 <details class="pdt"><summary>袋のクリスタルの色</summary><p class="pnote">パックを開ける時、袋のクリスタルの色で中身が少し分かります。</p><ul class="sgl">${[['w0', '白', 'アニマカードは入っていません'], ['w1', '白く光る', 'ルミナカードが1枚以上、必ず入っています。アニマカードも入っているかもしれません'], ['fi', '6属性の色', 'その属性のアニマカードが1枚以上、必ず入っています'], ['rb', '虹色', `アニマカード1枚以上と、SSR${P.SIGN.ssr}枚以上が必ず入っています`]].map(([k, l, t]) => `<li><span class="sgi">${(k === 'fi' ? ['fi', 'wa', 'ga', 'wi', 'li', 'da'] : [k]).map(x => `<img class="${x}" src="${src('packg-' + (P.SIGNS[x].g || x))}" alt="">`).join('')}</span><b>${l}</b><small>${t}</small></li>`).join('')}</ul></details>
 <details class="pdt"><summary>出る確率</summary><table class="rst"><thead><tr><th></th><th>1〜6枚目</th><th>7枚目</th><th>種類</th></tr></thead><tbody>${['SSR', 'SR', 'R'].map(r => `<tr><th scope="row" class="rar ${r}">${r}</th><td>${pc(P.RATE.normal[r])}</td><td>${pc(P.RATE.last[r])}</td><td>${P.POOL[r].length}</td></tr>`).join('')}</tbody></table><table class="rst"><thead><tr><th></th><th>1枚ごと</th><th>目安</th></tr></thead><tbody>${Object.entries(P.VER).map(([v, z]) => `<tr><th scope="row">${plate(v)}</th><td>${pc(z.rate)}</td><td>約${Math.round(1 / (1 - (1 - z.rate) ** P.RATE.size))}パックに1枚</td></tr>`).join('')}</tbody></table><p class="pnote">基本キャラと神竜の挽肉は、パックからは出ません。ルミナカードは光る加工の、アニマカードは絵が動く、特別なカードです。レア度とは別の種類で、アニマカードがあるのは、覚醒キャラと伝説だけです。ルミナカードとアニマカードは、まだ持っていない種類から先に出ます。</p></details>
-<details class="pdt"><summary>同じカードが重なったら</summary><p class="pnote">同じカードは${P.MAXOWN}枚まで持てます。5枚目からはポイントになります(R ${P.DUP.R}pt、SR ${P.DUP.SR}pt、SSR ${P.DUP.SSR}pt)。ルミナカードとアニマカードは、通常カードとは別に数えます。</p></details>`, f: b => { $('#pko').onclick = () => openPack(); $('#pkb').onclick = () => buy('pack:1', 'pack'); b.querySelectorAll('[data-gv]').forEach(x => x.onclick = () => { flt = { r: '', o: '', k: '', v: x.dataset.gv }; page('card'); }); } };
+<details class="pdt"><summary>同じカードが重なったら</summary><p class="pnote">同じカードは${P.MAXOWN}枚まで持てます。5枚目からはポイントになります(R ${P.DUP.R}pt、SR ${P.DUP.SR}pt、SSR ${P.DUP.SSR}pt)。ルミナカードとアニマカードは、通常カードとは別に数えます。</p></details>`, f: b => { $('#pko').onclick = () => openPack(); $('#pkt').onclick = () => openPack(undefined, TEN); $('#pkb').onclick = () => buy('pack:1', 'pack'); $('#pkc').onclick = () => buy('pack:' + TEN, 'pack'); b.querySelectorAll('[data-gv]').forEach(x => x.onclick = () => { flt = { r: '', o: '', k: '', v: x.dataset.gv }; page('card'); }); } };
     }
-    function openPack(force) {
-      const s = st(), r = P.open(s, X(), Date.now(), undefined, force); if (!r) return page('pack'); keep(); K.push(); closeDlg();
+    function openPack(force, n = 1) {
+      const s = st(), r = P.openN(s, X(), n, Date.now(), undefined, force); if (!r) return page('pack'); keep(); K.push(); closeDlg();
       const foot = `${r.neu.filter(Boolean).length ? `新しいカード ${r.neu.filter(Boolean).length}枚` : ''}${r.back ? `　重なったカード${r.dup.length}枚 → ${r.back}pt` : ''}${r.out.trophies.length ? `　トロフィー「${r.out.trophies[0].n}」` : ''}`.trim();
-      BF.packOpen({ ids: r.ids, neu: r.neu, sg: r.sg, info: i => { const v = r.vs[r.ids.indexOf(i)]; return { name: BF.full(i), kind: C[i].kind, el: C[i].el, rar: P.rar(i), v, vn: v ? P.VER[v].s : '' }; }, src, foot, left: s.packs, se: () => opt.se, fast: cut(), again: () => openPack(), end: async () => { if (r.out.ranks.length && !cut()) await rankUp(r.out.ranks[r.out.ranks.length - 1]); page('pack'); } });
+      BF.packOpen({ ids: r.ids, neu: r.neu, sg: r.sg, bags: n > 1 ? r.bags : null, info: (i, at) => { const v = r.vs[at]; return { name: BF.full(i), kind: C[i].kind, el: C[i].el, rar: P.rar(i), v, vn: v ? P.VER[v].s : '' }; }, src, foot, left: s.packs, se: () => opt.se, fast: cut(), again: () => openPack(undefined, n), end: async () => { if (r.out.ranks.length && !cut()) await rankUp(r.out.ranks[r.out.ranks.length - 1]); page('pack'); } });
     }
 
     // ---- カードの一覧
@@ -3663,9 +3714,9 @@ BF.packOpen = o => {
     // ---- 試作用(管理者と試作版だけ)
     function devTab() {
       const sw = (id, l, t, v) => `<button class="ptsw" data-sw="${id}" aria-pressed="${!!v}"><span><b>${l}</b><small>${t}</small></span><em>${v ? 'オン' : 'オフ'}</em></button>`;
-      return { h: `<p class="ptnt">この欄は試作の確認用で、公開後の一般の人には出ません。</p><h3>ポイントを足す</h3><div class="ptfl">${[20, 100, 500, 2000].map(n => `<button data-ad="${n}">+${n}pt</button>`).join('')}<button data-ak="1">パック+5</button><button data-ap="1">ルミナ・アニマカード入りのパックを開ける</button></div><h3>袋の色を選んで開ける</h3><div class="ptfl">${Object.entries(P.SIGNS).map(([k, z]) => `<button data-sg="${k}">${z.n}</button>`).join('')}</div><h3>切り替え</h3>${sw('ptpvp', '対人戦の時期が来た状態にする', BF.DEV ? '累計300pt以上なら、対人戦のボタンが開きます' : '全員に効く設定は、管理者メニューの「対人戦」で変えます', pvOpen())}${sw('ptdbl', '今日をポイント2倍の日にする', 'この端末だけで効きます', load('ptdbl', false))}${sw('ptvall', '対戦で、全部のカードをルミナ・アニマにする', '見た目の確認用です。次に始める対戦から、CPUのカードにも効きます', load('ptvall', !!BF.DEV))}
+      return { h: `<p class="ptnt">この欄は試作の確認用で、公開後の一般の人には出ません。</p><h3>ポイントを足す</h3><div class="ptfl">${[20, 100, 500, 2000].map(n => `<button data-ad="${n}">+${n}pt</button>`).join('')}<button data-ak="5">パック+5</button><button data-ak="10">パック+10</button><button data-ap="1">ルミナ・アニマカード入りのパックを開ける</button></div><h3>袋の色を選んで開ける</h3><div class="ptfl">${Object.entries(P.SIGNS).map(([k, z]) => `<button data-sg="${k}">${z.n}</button>`).join('')}</div><h3>切り替え</h3>${sw('ptpvp', '対人戦の時期が来た状態にする', BF.DEV ? '累計300pt以上なら、対人戦のボタンが開きます' : '全員に効く設定は、管理者メニューの「対人戦」で変えます', pvOpen())}${sw('ptdbl', '今日をポイント2倍の日にする', 'この端末だけで効きます', load('ptdbl', false))}${sw('ptvall', '対戦で、全部のカードをルミナ・アニマにする', '見た目の確認用です。次に始める対戦から、CPUのカードにも効きます', load('ptvall', !!BF.DEV))}
 <h3>演出を見る</h3><div class="ptfl"><button data-ex="1">結果画面の例</button>${P.RANKS.slice(1).map((r, i) => `<button data-er="${i + 1}">${r.n}</button>`).join('')}</div><h3>やり直す</h3><div class="ptfl"><button data-rs="1">ポイントとカードを最初に戻す</button></div>`, f: b => {
-        b.querySelectorAll('[data-ad]').forEach(x => x.onclick = async () => { const o = P.newOut(); P.gain(st(), +x.dataset.ad, o); keep(); if (o.ranks.length && !cut()) await rankUp(o.ranks[o.ranks.length - 1]); page('dev', 1); }); b.querySelectorAll('[data-sg]').forEach(x => x.onclick = () => { st().packs++; openPack(x.dataset.sg); }); b.querySelector('[data-ap]').onclick = () => { st().packs++; openPack('sp'); }; b.querySelector('[data-ak]').onclick = () => { st().packs += 5; keep(); page('dev', 1); };
+        b.querySelectorAll('[data-ad]').forEach(x => x.onclick = async () => { const o = P.newOut(); P.gain(st(), +x.dataset.ad, o); keep(); if (o.ranks.length && !cut()) await rankUp(o.ranks[o.ranks.length - 1]); page('dev', 1); }); b.querySelectorAll('[data-sg]').forEach(x => x.onclick = () => { st().packs++; openPack(x.dataset.sg); }); b.querySelector('[data-ap]').onclick = () => { st().packs++; openPack('sp'); }; b.querySelectorAll('[data-ak]').forEach(x => x.onclick = () => { st().packs += +x.dataset.ak; keep(); page('dev', 1); });
         b.querySelectorAll('[data-sw]').forEach(x => x.onclick = () => { const k = x.dataset.sw; if (k === 'ptpvp' && !BF.DEV) return toast('管理者メニューの「対人戦」で切り替えてください'); save(k, x.getAttribute('aria-pressed') !== 'true'); page('dev', 1); });
         b.querySelectorAll('[data-er]').forEach(x => x.onclick = () => rankUp(+x.dataset.er)); b.querySelector('[data-ex]').onclick = async () => { const s0 = JSON.stringify(st()), T = Object.assign(P.fresh(), { pt: 78, life: 278, rk: 1, hun: 2, win: 3 }); S = T; const o = P.match(S, { win: true, lv: 'normal', net: false, life: 3, minFoe: 0, turn: 21, leader: 1, deck: 'x', foe: 'c:x', vs: '', used: [28, 29], hour: 12, equip: 1 }, { decks: 0, rnd: () => .05 }); res = { o, from: [78, 278], streak: 4, done: false }; const p = choose('あなたの勝ちです', [['ok', '閉じる']], '演出の例です。記録には入りません。', { top: panel(), on: play }); await p; S = JSON.parse(s0); res = null; page('dev'); };
         b.querySelector('[data-rs]').onclick = async () => { if (await choose('最初に戻しますか', [['yes', '最初に戻す'], ['no', 'やめる']], 'この端末とアカウントの、ポイント・カード・トロフィー・対人戦デッキが最初の状態に戻ります。元には戻せません。') === 'yes') { const u = S.uid, r = S.rev; S = P.fresh(); S.uid = u; S.rev = r; S.reset = Date.now(); keep(); enter(); } page('dev'); };
@@ -4369,7 +4420,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     b.addEventListener('pointerdown', e => { if (e.button) return; hit = false; x = e.clientX; y = e.clientY; stop(); t = setTimeout(() => { if (!b.isConnected) return; hit = true; if (!$('.zoom')) f(); const up = () => { eat = Date.now() + 400; removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); }, 450); });
     b.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop));
   }
-  const zoomIn = (id, u) => { const d = document.createElement('div'); d.className = 'ov zoom'; d.innerHTML = `<div>${img(id)}${u ? `<p>${stats(u)}</p>` : ''}${BF.ERRATA[id] ? `<p>エラッタ: ${esc(BF.ERRATA[id])}</p>` : ''}<small class="zc1">画面を押すと閉じます</small></div>`; d.onclick = () => { BF.special.cut(); d.remove(); }; document.body.append(d); const v = fvSee(id, u); if (v) { const h = document.createElement('div'), im = d.querySelector('img'); h.className = 'lvz'; im.before(h); h.append(im); BF.special(h, id, v, { live: true, enter: !CUT(), src }); } };
+  const zoomIn = (id, u) => { const d = document.createElement('div'); d.className = 'ov zoom'; d.innerHTML = `<div>${img(id)}${u ? `<p>${stats(u)}</p>` : ''}${BF.ERRATA[id] ? `<p>エラッタ: ${esc(BF.ERRATA[id])}</p>` : ''}<small class="zc1">画面を押すと閉じます</small></div>`; d.onclick = () => d.remove(); document.body.append(d); const v = fvSee(id, u); if (v) { const h = document.createElement('div'), im = d.querySelector('img'); h.className = 'lvz'; im.before(h); h.append(im); BF.special(h, id, v, { live: true, src }); } }; // 対戦中は、アニマカードの登場の演出(写真が縮む・走る火)を出さない。絵が動き続けるのはそのまま(パック開封とカード一覧では出す)
 
   // ---------- 対戦
   // 対戦は「乱数の種 + 選んだ内容の記録」で再現できる。やり直しとキャンセルは、途中までの記録で最初から再現して戻る。
@@ -4401,7 +4452,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   // 光る・動くカードを対戦で使う。ポイントの機能が見える人だけ。fvAll は見た目の確認用の切り替え(全部の札を光る・動くにする)
   const FV = BF.field, fvAll = () => tester() && load('ptvall', !!BF.DEV), fvOn = d => ptUi() && PM ? FV.attach(d, PM.state(), fvAll()) : d;
-  const fvMap = () => G && match && ptUi() && match.decks.some(d => d.vx) ? FV.vers(G, match.decks, places()) : null, fvOf = x => { const m = x && fvMap(); return (m && m.get(x.uid)) || ''; };
+  const fvMap = () => G && match && ptUi() && match.decks.some(d => d.vx) ? FV.vers(G, match.decks, places()) : null;
   // 大きく見ているカードがどの札か。盤面のキャラ、選んだ手札、同じ番号の見えている札の順に探す
   const fvSee = (id, u) => { const m = fvMap(); if (!m || !id) return ''; if (u) { const t = u.awk || u.base; return t.id === id ? m.get(t.uid) || '' : ''; } if (sel && sel.x && sel.x.id === id) return m.get(sel.x.uid) || ''; const spec = NET && NET.spec; let v = ''; for (const [i, o] of places()) if (o.id === id && m.has(i) && (o.z === 'cell' || GZ.includes(o.z) || o.z === 'grave' || o.z === 'exile' || o.z === 'limbo' || (o.z === 'hand' && o.p === ME && !spec)) && v !== 'm') v = m.get(i); return v; };
   function fvPut() {
@@ -4413,12 +4464,6 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const b = $('#zm'), v = b && fvSee(pvId, pvU); if (v) L.push({ k: 'zm' + pvId, id: pvId, v, host: b, im: b.querySelector('img'), pad: v === 'm' ? .08 : .05 });
     FV.put(L, { cut: CUT() });
   }
-  // 特別なカードを使った時。真ん中に大きく出して、登場の演出を見せる。タップで先へ進む
-  const fvUse = async (x, r0) => {
-    const v = fvOf(x); if (v !== 'm' || CUT() || vf.calm() || document.hidden) return null; const leg = C[x.id].kind === 'legend', ms = leg ? 2150 : 1350; let at = null;
-    await flash(`<div class="cast in fvc">${img(x.id)}</div>`, opt.fast ? ms / FAST : ms, 'use', d => { const h = d.querySelector('.cast'), im = h.firstChild; at = box(im); const fly = r0 && at && h.animate([{ transform: `translate(${r0.left + r0.width / 2 - at.left - at.width / 2}px,${r0.top + r0.height / 2 - at.top - at.height / 2}px) scale(${Math.max(.15, r0.height / at.height)})` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.3,1)' }), go = () => { if (h.isConnected) BF.special(h, x.id, v, { live: true, enter: true, src }); }; fly ? fly.finished.then(go, go) : go(); }, d => { BF.special.cut(); at = box(d.querySelector('img')) || at; });
-    return at;
-  };
   function start(cd, how, md, test) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [md ? JSON.parse(JSON.stringify(md)) : P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '', adm: admOn() ? 1 : undefined, test }; fvOn(match.decks[0]); if (fvAll()) fvOn(match.decks[1]); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
   let back = null; // 直前に動かす・選んだキャラ。続く質問の間だけ選び直せる
   function boot(past, quiet, saved) {
@@ -4590,16 +4635,16 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   async function showcase(e) {
     const x = e.x, id = x.id, K = C[id].kind, c = hue(id), gone = K === 'item' || K === 'legend', T = FT(), calm = vf.calm(), hold = HOLD() && (e.p !== ME || !gone) && !(K === 'awk' && CUT()), r0 = box(app.querySelector(e.p !== ME ? `[data-hd="${OP}"]` : `.hc[data-uid="${x.uid}"]`));
     const dest = () => { if (gone) return null; if (K === 'equip') return app.querySelector(`[data-eq="${e.p}${C[id].slot}"]`); const a = cellOf(G.units().find(u => u.base === x || u.awk === x)); return a && a.querySelector('.pic'); };
-    if (K === 'awk' && !calm) { castUid = x.uid; render(); castUid = null; let t = dest(); if (t) t.style.opacity = 0; snd(SND[K]); await cutin(id, c); render(); t = dest(); const a = fvOf(x) === 'm' && t ? (t.style.opacity = 0, await fvUse(x)) : null; if (a) { t = dest(); if (t) { t.style.opacity = 0; await shrink(id, a, box(t), opt.fast ? 220 : 330); } } t = dest(); if (t) { t.style.opacity = ''; shock(t, c); } await wait(420); return settle(); }
+    if (K === 'awk' && !calm) { castUid = x.uid; render(); castUid = null; let t = dest(); if (t) t.style.opacity = 0; snd(SND[K]); await cutin(id, c); render(); t = dest(); if (t) { t.style.opacity = ''; shock(t, c); } await wait(420); return settle(); }
     // 絵の読み込みが終わる前に始めると、カードの幅が0になって光の枠が縦の線につぶれるので、先に読み込んでおく
     const pre = new Image(); pre.src = src(id); await Promise.race([pre.decode().catch(() => {}), wait(900)]);
-    if (BF.cast && ['item', 'legend', 'equip'].includes(K)) { let r1 = null; if (K === 'legend' && fvOf(x) === 'm') { castUid = x.uid; render(); castUid = null; r1 = await fvUse(x, r0); } return showUse(e, { x, id, K, gone, calm, hold, r0: r1 || r0, dest }); }
-    castUid = x.uid; render(); castUid = null; let im, at, t = dest(); if (t && !calm) t.style.opacity = 0; snd(SND[K]);
+    if (BF.cast && ['item', 'legend', 'equip'].includes(K)) return showUse(e, { x, id, K, gone, calm, hold, r0, dest });
+    holdSt = true; castUid = x.uid; render(); castUid = null; holdSt = false; let im, at, t = dest(); if (t && !calm) t.style.opacity = 0; snd(SND[K]);
     await flash(`<div class="cast in">${img(id)}</div><p>${who(e.p)}: ${esc(BF.full(id))}</p>`, K === 'awk' && CUT() ? 1100 : !HOLD() ? 420 : 520, 'use', d => {
       im = d.querySelector('img'); at = box(im); if (r0 && !calm) im.animate([{ transform: `translate(${r0.left + r0.width / 2 - at.left - at.width / 2}px,${r0.top + r0.height / 2 - at.top - at.height / 2}px) scale(${Math.max(.15, r0.height / at.height)})` }, { transform: 'none' }], { duration: T, easing: 'cubic-bezier(.2,.8,.3,1)' });
       setTimeout(() => { if (!im.isConnected) return; castFx(K, im, at, c); }, calm ? 0 : T - 40);
     }, () => { at = box(im); }, hold);
-    t = dest(); if (!t) return settle(); if (calm) return; t.style.opacity = 0; await shrink(id, at, box(t), opt.fast ? 220 : 330); t.style.opacity = ''; castAt = 0;
+    render(); t = dest(); if (!t || calm) return settle(); t.style.opacity = 0; await shrink(id, at, box(t), opt.fast ? 220 : 330); t.style.opacity = ''; castAt = 0;
     land({ z: 'hand' }, { z: 'cell', id }, { e: t })();
     await wait(K === 'awk' ? 380 : 160); return settle();
   }
@@ -4724,7 +4769,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     }
     let fl = 0; if (holdSt) last.st = was.st; else if (!quiet) for (const [uid, v] of st) {
       const o = was.st.get(uid), p = w.get(uid); if (!o || !p) continue; const d = [v[0] - o[0], v[1] - o[1]]; if (!d[0] && !d[1]) continue; const cell = app.querySelector(`.cell[data-g="${p.g}"][data-c="${p.c}"]`); if (!cell) continue;
-      const q = cell.getBoundingClientRect(), up = d[0] + d[1] >= 0, e = document.createElement('div'); e.className = 'flt'; e.style.cssText = `left:${q.left + q.width / 2}px;top:${q.top + q.height / 2}px`; e.innerHTML = [['攻撃力', d[0]], ['防御力', d[1]]].filter(x => x[1]).map(x => `<b class="${x[1] > 0 ? 'up' : 'dn'}">${x[0]} ${sg(x[1])}</b>`).join(''); document.body.append(e); const D = opt.fast ? 650 : 1100;
+      const q = cell.getBoundingClientRect(), up = d[0] + d[1] >= 0, e = document.createElement('div'); e.className = 'flt'; e.style.cssText = `left:${q.left + q.width / 2}px;top:${q.top + q.height / 2}px${calm ? ';z-index:7' : ''}`; e.innerHTML = [['攻撃力', d[0]], ['防御力', d[1]]].filter(x => x[1]).map(x => `<b class="${x[1] > 0 ? 'up' : 'dn'}">${x[0]} ${sg(x[1])}</b>`).join(''); document.body.append(e); const D = opt.fast ? 650 : 1100;
       e.animate(calm ? [{ opacity: 1 }, { opacity: 1 }] : [{ transform: 'translate(-50%,0) scale(.5)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .15 }, { transform: 'translate(-50%,-55%) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-120%) scale(1)', opacity: 0 }], { duration: D, fill: 'forwards' }); setTimeout(() => e.remove(), D);
       vf.aura(q, up ? 'gold' : '闇', up); if (!calm) cell.animate([{ boxShadow: '0 0 0 0 #fff0' }, { boxShadow: `0 0 26px 9px ${up ? '#ffd94f' : '#8d6bff'}`, filter: 'brightness(1.5)' }, { boxShadow: '0 0 0 0 #fff0' }], { duration: D * .7 }); fl = Math.max(fl, D * .5); if (fl && !e.dataset.s) { e.dataset.s = 1; snd(up ? 'buff' : 'debuff'); }
     }
