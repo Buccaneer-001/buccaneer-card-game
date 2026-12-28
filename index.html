@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="21a22acc58"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ad701b04a0"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2999,7 +2999,8 @@ BF.packOpen = o => {
       a = turn(620, 540, 1.16); await wait(560);
     } else if (c.rar === 'SR' || c.v) { SE.play('sr'); FX.tint(ti); FX.set({ glow: .85, dark: 0 }); FX.ring(); FX.embers(26, x, y, { c: rgb(ti), w, h, v: 260, up: 30, s: 6 }); FX.smoke(9, x, y, { w, h, v: 120, s: w, life: 1.2, rim: 1 }); a = turn(380, 180, 1.08); await wait(300); }
     else { SE.play('flip'); FX.tint(ti); FX.set({ glow: .34, dark: 0 }); a = turn(260, 180, 1.04); await wait(210); }
-    if (my !== run) return; await a.done; a.cancel(); e.classList.add('up'); live.clear(); say('', c); if (c.rar === 'SSR') FX.set({ glow: .7 }); else FX.set({ glow: c.rar === 'SR' ? .5 : .28 });
+    if (my !== run) return; await a.done; inn.style.transition = 'none'; e.classList.add('up'); a.cancel(); inn.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { inn.style.transition = ''; })); // 傾き用の transition を止めてから表の向きに固定する。止めないと Safari で裏からもう一度めくれる
+    live.clear(); say('', c); if (c.rar === 'SSR') FX.set({ glow: .7 }); else FX.set({ glow: c.rar === 'SR' ? .5 : .28 });
     busy = false; hurry = false;
   };
   const next = async () => {
