@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="3428f44a97"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="19b371b923"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -852,10 +852,11 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
 .dkb .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dkb .opts button{margin:0}
 @media(max-width:600px){.bvd .foot button{flex:1 1 40%;padding-inline:6px;font-size:13px}}
 @media(max-width:360px){.btb button{font-size:10.5px;letter-spacing:-.04em}.bsg button{padding:3px 6px;font-size:12px}}
-@media(min-width:761px){.hand .ctl .row #et:has(~#un){flex:1 1 0;font-size:12.5px;white-space:nowrap;padding-left:2px;padding-right:2px}.hand .ctl .row #et~#un{flex:0 0 auto;font-size:10.5px;white-space:nowrap;padding-left:3px;padding-right:3px}}
 /* ターン終了の前に、使うとターンが終わるアビリティを知らせるボタン */
 .dlg .opts .enb{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px}.dlg .opts .enb img{flex:none;width:38px;height:auto;border-radius:3px}.dlg .opts .enb span{flex:1;min-width:0}
 @media(max-height:430px){.dlg .opts .enb img{width:26px}}
+@media(min-width:761px){.hand .ctl .row #et:has(~#un){flex:1 1 0;font-size:12.5px;white-space:nowrap;padding-left:2px;padding-right:2px}.hand .ctl .row #et~#un{flex:0 0 auto;font-size:10.5px;white-space:nowrap;padding-left:3px;padding-right:3px}}
+@media(hover:none){.ov button,.pop button,.hand button{touch-action:manipulation}.hc{touch-action:pan-x}.ov button:not(:disabled):active,.pop button:not(:disabled):active{filter:brightness(1.35)}.pg .pc:not(.on,.yes,.got):hover{border-color:transparent}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -915,7 +916,7 @@ html.ls:has(.battle){overflow:hidden}
 @media(max-height:350px){.ls .battle{padding:3px 5px}.ls .side{gap:3px}.ls .side .life{flex:0 0 auto}.ls .side .life i{display:none}.ls .side .eq,.ls .side:has(.effs) .eq{flex-basis:35px}.ls .side button.cnt{min-height:24px;height:24px;font-size:12px}.ls .side h3{font-size:13px}.ls .efk .ic{width:22px;height:22px}
 .ls .ttl nav{bottom:8px}}
 /* --- 大きい窓: 見出しと下のボタンを詰め、カードを見る場所を広く取る --- */
-.ls .ov{padding:6px}.ls .dlg{max-height:calc(100dvh - 12px)}.ls .dlg:not(.mvq):not(.dmw) h2{font-size:15px;padding:8px 14px 4px}.ls .dlg .foot{padding:5px 12px 6px}.ls .dlg .foot button{min-height:34px;padding:4px 14px}
+.ls .ov{padding:6px}.ls .dlg{max-height:calc(100dvh - 12px)}.ls .dlg:not(.mvq):not(.dmw) h2{font-size:15px;padding:8px 14px 4px}.ls .dlg .foot{padding:5px 12px 6px}.ls .dlg .foot button{min-height:42px;padding:4px 18px}.ls .dlg .foot .act{min-width:92px}
 .ls .dlg .efb{padding:4px 8px;margin-bottom:5px;gap:8px}.ls .dlg .efi{width:28px}.ls .dlg .body p.hw{font-size:12.5px}.ls .dlg .body{padding-bottom:6px}.ls .dlg .pg:not(.pg5){grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 .ls .zm1{white-space:nowrap;padding:2px 8px}.ls .stp .scs{flex-direction:column;align-items:center}.ls .stp .sc{height:calc(50% - 3px);max-width:100%}
 .ls .ttl{min-height:0}@media(max-height:350px){.ls .ttl .tm small{display:none}.ls .ttl .tm{min-height:34px}}
@@ -5144,6 +5145,16 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       }
       if (stop && e.cancelable) e.preventDefault();
     }, { passive: false }); }
+  // iPhoneでは、指の動きを1回でも止める(preventDefault)と、その指の「押した」(click)も来なくなる。指が少し揺れただけの時は、離した所で押したことにする
+  { let p = null, done = 0;
+    addEventListener('touchstart', e => { done = 0; if (e.touches.length > 1) { p = null; return; } const t = e.touches[0]; p = { el: e.composedPath()[0], x: t.clientX, y: t.clientY, far: 0, cut: false }; }, { capture: true, passive: true });
+    addEventListener('touchmove', e => { if (!p) return; const t = e.touches[0]; p.far = Math.max(p.far, Math.hypot(t.clientX - p.x, t.clientY - p.y)); if (e.defaultPrevented) p.cut = true; }, { passive: true });
+    addEventListener('touchcancel', () => { p = null; }, { capture: true, passive: true });
+    addEventListener('touchend', e => {
+      const q = p; p = null; if (!q || !q.cut || q.far > 14 || !q.el.isConnected || e.touches.length) return; const b = q.el.closest && q.el.closest('button'); if (b && b.disabled) return;
+      const o = window.TURN ? TURN.on : 0, [x, y] = !o ? [q.x, q.y] : o > 0 ? [q.y, innerWidth - q.x] : [innerHeight - q.y, q.x]; q.el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y })); done = Date.now();
+    }, { passive: true });
+    addEventListener('click', e => { if (e.isTrusted && Date.now() - done < 400) { done = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true); } // 本物のclickも来た時に、2回押したことにしない
   // 窓をずらす。見出しが必ず画面に残る所までで止める
   let minAt = [0, 0]; function wmPut(w, at) {
     if (!w) return; w.style.translate = 'none'; const q = w.getBoundingClientRect(), cl = (v, a, b) => Math.max(a, Math.min(b, v)), low = document.documentElement.classList.contains('hsa') ? 34 : 0, all = !!w.closest('.ov.min') || w.matches('.pop,.efw'), top = all ? 4 : Math.min(4, q.top), bh = all ? q.height + 4 : 64;
