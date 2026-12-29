@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="5d784c9092"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="48eb936d33"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -3208,9 +3208,21 @@ window.BF = window.BF || {}; BF.packFX = root => {
   const slow = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let W = 1, H = 1, D = 1, U = {}, ok = false, ringT = -9;
   // 今の値(v)が目標(t)へなめらかに近づく
-  const V = { glow: .16, dark: 0, r: .75, g: .66, b: .55, cx: 0, cy: 0, x0: 0, x1: 0, ly: 0, slit: 0 }, T = { ...V }, SP = { glow: 3.2, dark: 4, r: 4, g: 4, b: 4, slit: 9 };
-  const F = `precision highp float;uniform vec2 R;uniform float t,glow,dark,slit,age;uniform vec3 tint;uniform vec2 c;uniform vec3 L;uniform sampler2D n;
+  const V = { glow: .16, dark: 0, r: .75, g: .66, b: .55, cx: 0, cy: 0, x0: 0, x1: 0, ly: 0, slit: 0, vb: 0, vr: 0 }, VA = [0, 0], T = { ...V }, SP = { glow: 3.2, dark: 4, r: 4, g: 4, b: 4, slit: 9, vb: 2.6, vr: 2.6 };
+  const F = `precision highp float;uniform vec4 vl;uniform vec2 R;uniform float t,glow,dark,slit,age;uniform vec3 tint;uniform vec2 c;uniform vec3 L;uniform sampler2D n;
   float N(vec2 p){return texture2D(n,p).r;}
+  // 中央から広がる色の煙。A=出てからの秒数、K=濃さ、b=0 青白 / 1 虹
+  vec3 veil(vec3 col,vec2 q,float d,float A,float K,float b){
+    float e=1.-exp(-A*1.25),f=e*1.75;vec2 z=q/(.42+f*.75);
+    float n1=N(z*.42+vec2(.13+t*.007,.31-t*.005)),n2=N(z*1.05+vec2(n1*.55-t*.012,n1*.4+t*.009)),n3=N(z*2.6+vec2(n2*.5,-t*.02));
+    float w=(n1-.5)*.75+(n2-.5)*.5,x=d+w*(.35+f*.5),ed=smoothstep(f,f-.34-f*.18,x);
+    float m=smoothstep(.34,.74,n1*.42+n2*.42+n3*.18),rim=exp(-pow((x-f+.14)*6.,2.))*exp(-A*.9);
+    float h=atan(q.y,q.x)*.1591549+d*.42+(n1-.5)*.7-t*.035;
+    vec3 rb=.5+.5*cos(6.2831853*(h+vec3(0.,.33,.67)));rb=mix(vec3(dot(rb,vec3(.3,.59,.11))),rb,.60);
+    vec3 bl=mix(vec3(.10,.24,.52),vec3(.56,.75,.95),m*m);
+    vec3 C=mix(bl*(.12+m*.86),rb*(.07+m*m*.88)+vec3(.05,.045,.06)*m,b);
+    float fall=.42+.75*exp(-d*d*2.2);
+    return mix(col,col*.25+C*fall,K*ed)+K*rim*mix(vec3(.5,.72,1.),rb+.15,b)*(.25+m*.7);}
   void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y,q=p-c;float d=length(q);
     float a=clamp(age,0.,1.),rr=a*1.5+.05,ring=exp(-pow((d-rr)*7.,2.))*(1.-a)*(1.-a)*step(age,1.);
     vec2 u=p-q/(d+.05)*ring*.16;
@@ -3219,6 +3231,7 @@ window.BF = window.BF || {}; BF.packFX = root => {
     vec3 col=vec3(.040,.032,.029)+m*vec3(.135,.108,.088);
     float an=atan(q.y,q.x),ray=N(vec2(an*.3183099+t*.004,t*.011))*.6+N(vec2(an*.9549297-t*.006,.4+t*.007))*.4;ray=smoothstep(.42,.78,ray);
     col+=tint*glow*(exp(-d*d*7.)*(.32+m*1.1)+ray*exp(-d*2.4)*.55);
+    if(vl.y>.004)col=veil(col,q,d,vl.x,vl.y,0.);if(vl.w>.004)col=veil(col,q,d,vl.z,vl.w,1.);
     col+=tint*ring*(.25+m*1.2);
     float h=p.y-L.z,mid=clamp(p.x,L.x,L.y),dx=abs(p.x-mid),bx=exp(-dx*dx*(700.-660.*clamp(h*4.5,0.,1.)))*smoothstep(-.02,.10+h*.25,min(p.x-L.x,L.y-p.x)+.02+h*.12);
     float bm=smoothstep(.3,.75,N(vec2((p.x-c.x)*(1.1-h*.9)+.2,t*.03)));
@@ -3232,7 +3245,7 @@ window.BF = window.BF || {}; BF.packFX = root => {
     const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, F)); gl.linkProgram(P);
     if (gl.getProgramParameter(P, gl.LINK_STATUS)) {
       gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); const loc = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      for (const k of ['R', 't', 'glow', 'dark', 'slit', 'age', 'tint', 'c', 'L', 'n']) U[k] = gl.getUniformLocation(P, k);
+      for (const k of ['R', 't', 'glow', 'dark', 'slit', 'age', 'tint', 'c', 'L', 'n', 'vl']) U[k] = gl.getUniformLocation(P, k);
       const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); ok = true; }; im.src = NOISE;
     }
   }
@@ -3254,7 +3267,7 @@ window.BF = window.BF || {}; BF.packFX = root => {
   const frame = (dt, now) => {
     clock += dt;
     for (const k in V) V[k] += (T[k] - V[k]) * (SP[k] ? 1 - Math.exp(-dt * SP[k]) : 1);
-    if (ok) { gl.uniform2f(U.R, $('gl').width, $('gl').height); gl.uniform1f(U.t, slow ? 20 : clock + 20); for (const k of ['glow', 'dark', 'slit']) gl.uniform1f(U[k], V[k]); gl.uniform1f(U.age, (clock - ringT) / 1.1); gl.uniform3f(U.tint, V.r, V.g, V.b); gl.uniform2f(U.c, V.cx, V.cy); gl.uniform3f(U.L, V.x0, V.x1, V.ly); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (ok) { gl.uniform2f(U.R, $('gl').width, $('gl').height); gl.uniform1f(U.t, slow ? 20 : clock + 20); for (const k of ['glow', 'dark', 'slit']) gl.uniform1f(U[k], V[k]); gl.uniform1f(U.age, (clock - ringT) / 1.1); gl.uniform3f(U.tint, V.r, V.g, V.b); gl.uniform4f(U.vl, slow ? 9 : clock - VA[0], V.vb, slow ? 9 : clock - VA[1], V.vr); gl.uniform2f(U.c, V.cx, V.cy); gl.uniform3f(U.L, V.x0, V.x1, V.ly); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
     for (let i = P.length; i--;) {
       const p = P[i]; if (p.wait > 0) { p.wait -= dt; continue; } p.a += dt; const u = p.a / p.l; if (u >= 1) { P.splice(i, 1); continue; }
@@ -3273,6 +3286,8 @@ window.BF = window.BF || {}; BF.packFX = root => {
     set: (o, now) => { Object.assign(T, o); if (now) Object.assign(V, o); }, tint: a => Object.assign(T, { r: a[0], g: a[1], b: a[2] }),
     at: (x, y) => { const o = { cx: (x - W / 2) / H, cy: (H / 2 - y) / H }; Object.assign(T, o); Object.assign(V, o); },
     line: (x0, x1, y) => { const o = { x0: (x0 - W / 2) / H, x1: (x1 - W / 2) / H, ly: (H / 2 - y) / H }; Object.assign(T, o); Object.assign(V, o); },
+    // 色の煙を中央から広げる: 'b' 青白 / 'r' 虹。何も渡さなければ、今の煙を消す。青白の上に虹を重ねると、色が塗り替わる
+    veil: k => { if (!k) { T.vb = T.vr = 0; return; } const i = k === 'r' ? 1 : 0, n = i ? 'vr' : 'vb'; VA[i] = clock; T[n] = V[n] = 1; if (!i) T.vr = V.vr = 0; },
     ring: () => { if (!slow) ringT = clock; }, embers, ash, smoke, gather, flash, painter: f => { draw = f; }, slow, clear: () => { P.length = 0; },
     end: () => { dead = true; removeEventListener('resize', size); const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
   };
@@ -3331,7 +3346,7 @@ header img{width:min(38vw,230px)}#zoom p{color:var(--ink)}#zoom::backdrop{backgr
 #tray div{height:100%;aspect-ratio:536/749;border:1px solid #6b5a4466;border-radius:4px;background:#0006 center/100% 100%}
 #tray .SR{border-color:#a9bdd6}#tray .SSR{border-color:#ffd58a;box-shadow:0 0 10px #d9812f}
 footer{grid-row:4;position:relative;z-index:7;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 16px max(8px,env(safe-area-inset-bottom));height:136px;justify-content:flex-end}
-#msg{margin:0;min-height:1.6em;text-align:center;text-shadow:0 1px 4px #000}
+#msg{margin:0;min-height:1.6em;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 14px #000c}
 #msg b{font:700 19px/1.4 var(--serif);margin-left:8px}
 #btns{display:flex;gap:10px;min-height:46px;flex-wrap:wrap;justify-content:center}
 #result{grid-row:2/4;position:relative;z-index:5;display:grid;place-items:center;overflow:hidden}
@@ -3398,7 +3413,7 @@ BF.packOpen = o => {
   $('body').style.clipPath = `polygon(${edge(0).join()},100% 100%,0 100%)`; $('strip').style.clipPath = `polygon(0 0,100% 0,${edge(.0015).reverse().join()})`;
 
   const newPack = async () => {
-    const my = ++run; rush(); hurry = false; S = app.dataset.s = 'pack'; busy = true; tear = 0; idx = -1; ids = ten ? star() : all.slice(); FX.painter(null); FX.clear();
+    const my = ++run; rush(); hurry = false; S = app.dataset.s = 'pack'; busy = true; tear = 0; idx = -1; ids = ten ? star() : all.slice(); veils = ids.map(i => veilOf(BY[i])); FX.veil(); FX.painter(null); FX.clear();
     all.forEach(i => load(src(BY[i].id))); const awk = ids.filter(i => BY[i].rar === 'SSR' && BY[i].kind === 'awk'); awk.forEach(i => load(src('aw' + BY[i].id))); load(src('back'));
     $('result').hidden = true; stack.replaceChildren(); for (const e of [pack, stack, $('body'), $('strip')]) { e.getAnimations().forEach(a => a.cancel()); e.style.visibility = ''; } $('hint').hidden = false; pack.hidden = false; stage.hidden = false; stack.style.zIndex = '';
     showArt(null); $('tray').replaceChildren(...ids.map(() => document.createElement('div')));
@@ -3485,19 +3500,33 @@ BF.packOpen = o => {
 
   // ---- 場面3: 1枚ずつめくる
   const nth = () => ten ? `　${idx + 1} / ${ids.length}` : '';
-  const arrive = () => { // 伏せたままの一番上のカードが見えた
-    const c = BY[ids[idx]]; hurry = false; if (c.rar === 'SSR') { els[idx].classList.add('wait'); FX.tint(GOLD); FX.set({ glow: .5, dark: .45 }); say('このカードは何かが違う…' + nth()); } else { FX.tint([.7, .62, .52]); FX.set({ glow: .28, dark: 0 }); say('タップでめくる' + nth()); }
+  // 背面のカードから広がる煙。確率はここだけで決まる。通常のカードでは出ない
+  // アニマは2つを別々に抽選する。両方当たったら、青白い煙が虹色に塗り替わる
+  const VEIL = { foil: { b: .65, r: 0 }, live: { b: .40, r: .70 } };
+  const veilOf = (c, rnd = Math.random) => { const p = c.v === 'm' ? VEIL.live : c.v ? VEIL.foil : null; return p ? (rnd() < p.b ? 'b' : '') + (rnd() < p.r ? 'r' : '') : ''; };
+  let veils = []; // このパックの7枚分。パックを用意した時に決める
+  const arrive = async () => { // 伏せたままの一番上のカードが見えた
+    const my = run, c = BY[ids[idx]], k = veils[idx] || ''; hurry = false; if (c.rar === 'SSR') { els[idx].classList.add('wait'); FX.tint(GOLD); FX.set({ glow: .5, dark: .45 }); say('このカードは何かが違う…' + nth()); } else { FX.tint([.7, .62, .52]); FX.set({ glow: .28, dark: 0 }); say('タップでめくる' + nth()); }
+    if (k) { // 広がりきる前のタップは早送りになり、めくるのは次のタップから
+      const [x, y] = mid(), w = els[idx].offsetWidth / 2, h = els[idx].offsetHeight / 2; busy = true; await wait(260); if (my !== run) return;
+      for (const v of k) {
+        if (v === 'r' && k.length > 1) { hurry = false; await wait(1150); if (my !== run) return; }
+        const r = v === 'r'; FX.veil(v); FX.tint(r ? [.95, .9, 1] : [.62, .8, 1.05]); FX.set({ glow: r ? .42 : .34, dark: 0 }); SE.play(r ? 'charge' : 'rise', r ? .8 : .9); navigator.vibrate?.(r ? [20, 40, 40] : 20);
+        for (const q of r ? ['255,120,110', '255,214,120', '130,230,150', '120,190,255', '200,140,255'] : ['190,220,255', '235,245,255']) FX.embers(r ? 9 : 13, x, y, { c: q, w, h, v: r ? 420 : 300, up: 20, life: r ? 1.9 : 1.6, s: r ? 6 : 5 });
+      }
+      hurry = false; await wait(700); if (my !== run) return; hurry = false;
+    }
     busy = false;
   };
   const showArt = c => { const a = $('art'); a.getAnimations({ subtree: true }).forEach(x => x.cancel()); a.replaceChildren(); a.style.opacity = 0; if (!c) return; const i = new Image(); i.alt = ''; const w = c.kind === 'awk'; i.src = w ? src('aw' + c.id) : th(c.id); if (!w) i.className = 'b'; a.append(i); a.animate([{ opacity: 0 }, { opacity: w ? .52 : .42 }], { duration: 900, fill: 'forwards', easing: 'ease-out' }); if (!FX.slow) i.animate([{ transform: 'translate(-53%,-50%) scale(1.12)' }, { transform: 'translate(-47%,-50%) scale(1.02)' }], { duration: 9000, fill: 'forwards', easing: 'ease-out' }); };
   const flip = async () => {
-    const my = run, e = els[idx], c = BY[ids[idx]], [x, y] = mid(), w = e.offsetWidth / 2, h = e.offsetHeight / 2, ti = tintOf(c), inn = e.querySelector('.in'); busy = true; hurry = false; await load(src(c.id)); if (my !== run) return;
+    const my = run, e = els[idx], c = BY[ids[idx]], [x, y] = mid(), w = e.offsetWidth / 2, h = e.offsetHeight / 2, ti = tintOf(c), inn = e.querySelector('.in'); busy = true; hurry = false; await load(src(c.id)); if (my !== run) return; if (c.rar !== 'SSR') FX.veil();
     const turn = (ms, spin, z) => anim(inn, [{ transform: 'rotateY(180deg) scale(1)' }, { transform: `rotateY(${180 - spin * .55}deg) scale(${z})`, offset: .5 }, { transform: `rotateY(${180 - spin}deg) scale(1)` }], { duration: ms, easing: 'cubic-bezier(.3,.2,.2,1)' });
     let a;
     if (c.rar === 'SSR') {
       e.classList.remove('wait'); say(''); SE.play('charge'); FX.tint(GOLD); FX.set({ glow: .9, dark: 1 }); FX.gather(90, x, y, rgb(GOLD)); const g = e.querySelector('.glow'); anim(g, [{ opacity: .3 }, { opacity: 1 }], { duration: 850 });
       anim(e, Array.from({ length: 15 }, (_, i) => ({ transform: `translate(${(i % 2 ? 1 : -1) * i * .32}px,${(i % 3 - 1) * i * .22}px) scale(${1 - i * .004})` })), { duration: 850 }); await wait(860); if (my !== run) return;
-      SE.play('ssr'); navigator.vibrate?.([30, 40, 90]); FX.flash(rgb(ti), .95, .5); FX.ring(); FX.tint(ti); FX.set({ glow: 1.25, dark: .1 }); FX.embers(110, x, y, { c: rgb(ti), w, h, v: 620, up: 40, life: 1.7, s: 9 }); FX.smoke(16, x, y, { w, h, v: 230, s: w * 1.5, life: 1.8, rim: 1 }); showArt(c);
+      FX.veil(); SE.play('ssr'); navigator.vibrate?.([30, 40, 90]); FX.flash(rgb(ti), .95, .5); FX.ring(); FX.tint(ti); FX.set({ glow: 1.25, dark: .1 }); FX.embers(110, x, y, { c: rgb(ti), w, h, v: 620, up: 40, life: 1.7, s: 9 }); FX.smoke(16, x, y, { w, h, v: 230, s: w * 1.5, life: 1.8, rim: 1 }); showArt(c);
       a = turn(620, 540, 1.16); await wait(560);
     } else if (c.rar === 'SR' || c.v) { SE.play('sr'); FX.tint(ti); FX.set({ glow: .85, dark: 0 }); FX.ring(); FX.embers(26, x, y, { c: rgb(ti), w, h, v: 260, up: 30, s: 6 }); FX.smoke(9, x, y, { w, h, v: 120, s: w, life: 1.2, rim: 1 }); a = turn(380, 180, 1.08); await wait(300); }
     else { SE.play('flip'); FX.tint(ti); FX.set({ glow: .34, dark: 0 }); a = turn(260, 180, 1.04); await wait(210); }
@@ -3511,7 +3540,7 @@ BF.packOpen = o => {
     m.done.then(() => { e.remove(); if (my !== run) return; s.className = c.rar; s.style.backgroundImage = `url(${th(c.id)})`; });
     if (idx === ids.length - 1) { await m.done; if (my === run) result(); return; }
     idx++; for (let i = idx; i < els.length; i++) els[i].style.transform = `translate(${(i - idx) * 1.6}px,${(i - idx) * -1.8}px)`;
-    await wait(90); if (my !== run) return; if (BY[ids[idx]].rar === 'SSR') { SE.play('flip', .5); await m.done; arrive(); } else flip();
+    await wait(90); if (my !== run) return; if (BY[ids[idx]].rar === 'SSR' || veils[idx]) { SE.play('flip', .5); await m.done; if (my === run) arrive(); } else flip();
   };
   const advance = () => { if (S !== 'reveal') return; if (busy) return rush(); if (BF.special.cut()) return; /* 登場の演出の途中のタップは、演出を終わらせるだけにする。次のカードへ進むのは次のタップから */ els[idx].classList.contains('up') ? next() : flip(); };
   const now = () => { if (S !== 'pack') return; run++; rush(); $('hint').hidden = true; result(); };
@@ -3527,7 +3556,7 @@ BF.packOpen = o => {
     if (S === 'pack' || S === 'open') { f.style.setProperty('--up', '0px'); const t = $('tray').getBoundingClientRect(), b = $('btns').getBoundingClientRect(), m = $('msg').getBoundingClientRect(); f.style.setProperty('--up', Math.round(Math.max(t.top + t.height / 2 - b.top - b.height / 2, t.top - m.top)) + 'px'); return; }
     if (S !== 'result') return; const R = [...$('grid').children]; f.style.setProperty('--up', '0px'); if (!R.length || $('result').scrollHeight > $('result').clientHeight + 1) return; const low = Math.max(...R.map(e => e.offsetParent.getBoundingClientRect().top + e.offsetTop + e.offsetHeight)), m = $('msg'), a = (m.textContent && m.offsetHeight ? m : $('btns')).getBoundingClientRect().top, z = $('btns').getBoundingClientRect().bottom, up = (a - low - (app.getBoundingClientRect().bottom - z)) / 2; if (up > 6) f.style.setProperty('--up', -Math.round(up) + 'px'); };
   const result = () => {
-    const my = ++run; BF.special.cut(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu; if (ten) { ids = all.slice(); $('bags')?.remove(); bagEls = []; }
+    const my = ++run; BF.special.cut(); FX.veil(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu; if (ten) { ids = all.slice(); $('bags')?.remove(); bagEls = []; }
     stack.replaceChildren(); pack.hidden = true; stage.hidden = true; showArt(null); $('result').hidden = false; const h = hot(); FX.tint(h ? GOLD : [.7, .62, .52]); FX.set({ glow: h ? .5 : .3, dark: 0, slit: 0 });
     // 10個の時は、同じカードを1つにまとめて「×2」と出し、アニマ・SSR・ルミナ・SR・Rの順に並べる
     const G = {}; let mv = 0; if (ten) for (const i of ids) { const k = BY[i].id + BY[i].v; (G[k] = G[k] || []).push(i); } const list = ten ? Object.values(G).sort((a, b) => rk(BY[a[0]]) - rk(BY[b[0]]) || b.some(i => fresh[i]) - a.some(i => fresh[i]) || BY[a[0]].id - BY[b[0]].id) : ids.map(i => [i]);
