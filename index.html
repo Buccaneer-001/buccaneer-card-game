@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="92136becc9"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="49e383a56a"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -3210,7 +3210,7 @@ window.BF = window.BF || {}; BF.packFX = root => {
   let W = 1, H = 1, D = 1, U = {}, ok = false, ringT = -9;
   // 今の値(v)が目標(t)へなめらかに近づく
   const V = { glow: .16, dark: 0, r: .75, g: .66, b: .55, cx: 0, cy: 0, x0: 0, x1: 0, ly: 0, slit: 0, vb: 0, vr: 0 }, VA = [0, 0], T = { ...V }, SP = { glow: 3.2, dark: 4, r: 4, g: 4, b: 4, slit: 9, vb: 2.6, vr: 2.6 };
-  const F = `precision highp float;uniform vec4 vl;uniform vec2 R;uniform float t,glow,dark,slit,age;uniform vec3 tint;uniform vec2 c;uniform vec3 L;uniform sampler2D n;
+  const F = `precision highp float;uniform vec4 vl;uniform vec2 R,pr;uniform float t,glow,dark,slit,age;uniform vec3 tint;uniform vec2 c;uniform vec3 L;uniform sampler2D n;
   float N(vec2 p){return texture2D(n,p).r;}
   // 中央から広がる色の煙。A=出てからの秒数、K=濃さ、b=0 青白 / 1 虹
   vec3 veil(vec3 col,vec2 q,float d,float A,float K,float b){
@@ -3236,7 +3236,9 @@ window.BF = window.BF || {}; BF.packFX = root => {
     col+=tint*ring*(.25+m*1.2);
     float h=p.y-L.z,mid=clamp(p.x,L.x,L.y),dx=abs(p.x-mid),bx=exp(-dx*dx*(700.-660.*clamp(h*4.5,0.,1.)))*smoothstep(-.02,.10+h*.25,min(p.x-L.x,L.y-p.x)+.02+h*.12);
     float bm=smoothstep(.3,.75,N(vec2((p.x-c.x)*(1.1-h*.9)+.2,t*.03)));
-    col+=tint*slit*smoothstep(-.035,.02,h)*bx*exp(-h*8.)*(.12+bm*1.15)*(.35+m);
+    // 虹の光: 袋の幅いっぱいで色がひと回りし、上へ行くほどゆらぐ。背景の色(tint)には触らない
+    vec3 lt=tint;if(pr.y>0.){float hu=(p.x-pr.x)*pr.y*.86+(N(vec2(p.x*.9+t*.02,h*.8-t*.05))-.5)*.55+h*.25;lt=.5+.5*cos(6.2831853*(hu+vec3(0.,.67,.33)));lt=mix(vec3(dot(lt,vec3(.3,.59,.11))),lt,.8)*1.25+.08;}
+    col+=lt*slit*smoothstep(-.035,.02,h)*bx*exp(-h*8.)*(.12+bm*1.15)*(.35+m);
     col*=1.-dark*.86*smoothstep(.05,.75,d);
     col*=1.-.55*smoothstep(.35,1.05,length(p*vec2(R.y/R.x*.95,1.)));
     col=col/(1.+col*.55)*1.25;col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)/160.;
@@ -3246,7 +3248,7 @@ window.BF = window.BF || {}; BF.packFX = root => {
     const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, F)); gl.linkProgram(P);
     if (gl.getProgramParameter(P, gl.LINK_STATUS)) {
       gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); const loc = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      for (const k of ['R', 't', 'glow', 'dark', 'slit', 'age', 'tint', 'c', 'L', 'n', 'vl']) U[k] = gl.getUniformLocation(P, k);
+      for (const k of ['R', 't', 'glow', 'dark', 'slit', 'age', 'tint', 'c', 'L', 'n', 'vl', 'pr']) U[k] = gl.getUniformLocation(P, k);
       const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); ok = true; }; im.src = NOISE;
     }
   }
@@ -3263,12 +3265,13 @@ window.BF = window.BF || {}; BF.packFX = root => {
   const smoke = (n, x, y, { w = 0, h = 0, v = 70, s = 170, life = 1.5, rim = 0 } = {}) => { if (slow) n = n / 3 | 0; for (let i = 0; i < n; i++) if (rim) { const a = rn(0, 6.3), c = Math.cos(a), q = Math.sin(a); add({ k: 2, x: x + c * w * 1.25, y: y + q * h * 1.15, vx: c * v, vy: q * v - 14, dr: 1.1, vr: rn(-.5, .5), l: life * rn(.7, 1.3), s: s * rn(.6, 1.3) }); } else add({ k: 2, x: x + rn(-w, w), y: y + rn(-h, h), vx: rn(-v, v), vy: rn(-v, v * .5) - 14, dr: 1.1, vr: rn(-.5, .5), l: life * rn(.7, 1.3), s: s * rn(.6, 1.3) }); };
   const gather = (n, x, y, c) => { if (slow) return; const R = Math.min(W, H) * .62; for (let i = 0; i < n; i++) { const a = rn(0, 6.3), r = R * rn(.55, 1.15); add({ k: 3, c, x0: x, y0: y, an: a, r, x: 0, y: 0, l: rn(.55, 1), s: rn(3, 8), wait: rn(0, .35) }); } };
   const flash = (c, v = .8, l = .35) => { if (!slow) add({ k: 4, c, v, l }); };
+  let prism = [0, 0]; // 虹の光: 袋の左端と、幅の逆数(0なら使わない)
   let draw = null; // 封の切れ端など、呼び出し側が毎コマ描くもの
   let last = 0, clock = 0;
   const frame = (dt, now) => {
     clock += dt;
     for (const k in V) V[k] += (T[k] - V[k]) * (SP[k] ? 1 - Math.exp(-dt * SP[k]) : 1);
-    if (ok) { gl.uniform2f(U.R, $('gl').width, $('gl').height); gl.uniform1f(U.t, slow ? 20 : clock + 20); for (const k of ['glow', 'dark', 'slit']) gl.uniform1f(U[k], V[k]); gl.uniform1f(U.age, (clock - ringT) / 1.1); gl.uniform3f(U.tint, V.r, V.g, V.b); gl.uniform4f(U.vl, slow ? 9 : clock - VA[0], V.vb, slow ? 9 : clock - VA[1], V.vr); gl.uniform2f(U.c, V.cx, V.cy); gl.uniform3f(U.L, V.x0, V.x1, V.ly); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (ok) { gl.uniform2f(U.R, $('gl').width, $('gl').height); gl.uniform1f(U.t, slow ? 20 : clock + 20); for (const k of ['glow', 'dark', 'slit']) gl.uniform1f(U[k], V[k]); gl.uniform1f(U.age, (clock - ringT) / 1.1); gl.uniform3f(U.tint, V.r, V.g, V.b); gl.uniform4f(U.vl, slow ? 9 : clock - VA[0], V.vb, slow ? 9 : clock - VA[1], V.vr); gl.uniform2f(U.c, V.cx, V.cy); gl.uniform2f(U.pr, prism[0], prism[1]); gl.uniform3f(U.L, V.x0, V.x1, V.ly); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
     for (let i = P.length; i--;) {
       const p = P[i]; if (p.wait > 0) { p.wait -= dt; continue; } p.a += dt; const u = p.a / p.l; if (u >= 1) { P.splice(i, 1); continue; }
@@ -3287,6 +3290,7 @@ window.BF = window.BF || {}; BF.packFX = root => {
     set: (o, now) => { Object.assign(T, o); if (now) Object.assign(V, o); }, tint: a => Object.assign(T, { r: a[0], g: a[1], b: a[2] }),
     at: (x, y) => { const o = { cx: (x - W / 2) / H, cy: (H / 2 - y) / H }; Object.assign(T, o); Object.assign(V, o); },
     line: (x0, x1, y) => { const o = { x0: (x0 - W / 2) / H, x1: (x1 - W / 2) / H, ly: (H / 2 - y) / H }; Object.assign(T, o); Object.assign(V, o); },
+    prism: (x0, x1) => { prism = x1 > x0 ? [(x0 - W / 2) / H, H / (x1 - x0)] : [0, 0]; }, // 切り口の光を虹色に。何も渡さなければ元の色
     // 色の煙を中央から広げる: 'b' 青白 / 'r' 虹。何も渡さなければ、今の煙を消す。青白の上に虹を重ねると、色が塗り替わる
     veil: k => { if (!k) { T.vb = T.vr = 0; return; } const i = k === 'r' ? 1 : 0, n = i ? 'vr' : 'vb'; VA[i] = clock; T[n] = V[n] = 1; if (!i) T.vr = V.vr = 0; },
     ring: () => { if (!slow) ringT = clock; }, embers, ash, smoke, gather, flash, painter: f => { draw = f; }, slow, clear: () => { P.length = 0; },
@@ -3382,7 +3386,7 @@ dialog::backdrop{background:#000c}dialog h2{font:700 22px/1.3 var(--serif);margi
 @keyframes cts{to{transform:translateX(6163px)}}@keyframes cto{0%,80%{opacity:1}96%,100%{opacity:0}}@keyframes ctq{0%,100%{opacity:0}15%,80%{opacity:1}}
 .ct.out{opacity:0;transition:opacity .12s}@media(prefers-reduced-motion:reduce){.ct{animation:ctq 1.6s both}.ct *{animation:none!important}}
 /* 10個まとめて */
-#bags{position:absolute;inset:0 0 30px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--bg)}.bag{position:relative;width:var(--bw);aspect-ratio:760/1240;flex:none}.bag>img,.gem img{-webkit-user-drag:none}.bag>img{position:absolute;inset:0;width:100%;height:100%}.bag .gem img{position:absolute;inset:0;width:100%;height:100%}.bag .bu{inset:9% auto auto 9%;width:82%;height:auto;aspect-ratio:536/749;border-radius:4%/3%;opacity:0}.bag .sl{position:absolute;left:3%;right:3%;top:7.1%;height:3px;margin-top:-1px;border-radius:3px;background:#fff0cf;box-shadow:0 0 14px 4px #ffb45a99;opacity:0}
+#bags{position:absolute;inset:0 0 30px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--bg)}.bag{position:relative;width:var(--bw);aspect-ratio:760/1240;flex:none}.bag>img,.gem img{-webkit-user-drag:none}.bag>img{position:absolute;inset:0;width:100%;height:100%}.bag .gem img{position:absolute;inset:0;width:100%;height:100%}.bag .bu{inset:9% auto auto 9%;width:82%;height:auto;aspect-ratio:536/749;border-radius:4%/3%;opacity:0}.bag .sl{position:absolute;left:3%;right:3%;top:7.1%;height:3px;margin-top:-1px;border-radius:3px;background:#fff0cf;box-shadow:0 0 14px 4px #ffb45a99;opacity:0}.bag.pr .sl{--rb:#ec7870,#e8b060,#c4d678,#70ceaa,#74a8ec,#bc84e2;background:linear-gradient(90deg,var(--rb));box-shadow:none}.bag.pr .sl::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--bw)*.42);background:linear-gradient(90deg,var(--rb));-webkit-mask:linear-gradient(0deg,#000c,#0004 40%,#0000);mask:linear-gradient(0deg,#000c,#0004 40%,#0000);filter:blur(5px)}.bag.pr .sl::after{content:'';position:absolute;inset:0;border-radius:3px;background:#fbf8ff;opacity:.8}
 .ten #tray{height:clamp(56px,11dvh,148px);align-items:center}.ten #tray div{flex:none;height:min(100%,calc((100vw - 32px - (var(--tn) - 1)*6px)/var(--tn)*1.397))}
 .ten #result{overflow-y:auto;overscroll-behavior:contain;padding:4px 0;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6b5a44 #0000}#app.ten #result{-webkit-mask:linear-gradient(#0000,#000 10px,#000 calc(100% - 22px),#0000);mask:linear-gradient(#0000,#000 10px,#000 calc(100% - 22px),#0000);padding:12px 0 20px}.ten #grid{gap:var(--gy) 14px}.ten .rc{position:relative}.ten .rc .new{position:absolute;left:-5px;top:-6px;z-index:4;margin:0!important;padding:0 7px;border:1px solid #a85a40;border-radius:11px;background:#2a120cf2;color:#ffb096;font-size:11px;line-height:20px}.ten .rc .cn{position:absolute;right:-5px;top:-6px;z-index:4;min-width:26px;padding:0 6px;border:1px solid #8a7350;border-radius:13px;background:#15110ef2;color:#ffe3a0;font:700 14px/24px var(--serif)}
 @media(max-height:560px){.ten #tray{height:50px}}`;
@@ -3427,7 +3431,7 @@ BF.packOpen = o => {
   $('body').style.clipPath = `polygon(${edge(0).join()},100% 100%,0 100%)`; $('strip').style.clipPath = `polygon(0 0,100% 0,${edge(.0015).reverse().join()})`;
 
   const newPack = async () => {
-    const my = ++run; rush(); hurry = false; S = app.dataset.s = 'pack'; busy = true; tear = 0; idx = -1; ids = ten ? star() : all.slice(); veils = ids.map(i => veilOf(BY[i])); FX.veil(); FX.painter(null); FX.clear();
+    const my = ++run; rush(); hurry = false; S = app.dataset.s = 'pack'; busy = true; tear = 0; idx = -1; ids = ten ? star() : all.slice(); veils = ids.map(i => veilOf(BY[i])); prisms = prismOf(); FX.veil(); FX.prism(); FX.painter(null); FX.clear();
     all.forEach(i => load(src(BY[i].id))); const awk = ids.filter(i => BY[i].rar === 'SSR' && BY[i].kind === 'awk'); awk.forEach(i => load(src('aw' + BY[i].id))); load(src('back'));
     $('result').hidden = true; stack.replaceChildren(); for (const e of [pack, stack, $('body'), $('strip')]) { e.getAnimations().forEach(a => a.cancel()); e.style.visibility = ''; } $('hint').hidden = false; pack.hidden = false; stage.hidden = false; stack.style.zIndex = '';
     showArt(null); $('tray').replaceChildren(...ids.map(() => document.createElement('div')));
@@ -3451,8 +3455,8 @@ BF.packOpen = o => {
     if (busy || S !== 'pack') return; const my = run; rush(); hurry = false; S = app.dataset.s = 'open'; busy = true; say(''); btns(['スキップ', skip]); const R = bagEls.map(b => b.getBoundingClientRect()), [mx, my0] = mid(), t = i => FX.slow ? 0 : i * 55;
     FX.set({ glow: .3, dark: .25 }); ids.forEach(i => BF.special.ready(BY[i].id, BY[i].v, src));
     // 封が、左上の袋から順に切れて飛ぶ
-    bagEls.forEach((b, i) => { anim(b.querySelector('.sl'), [{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'none', offset: .45 }, { opacity: 0, transform: 'none' }], { duration: 520, delay: t(i) }); anim(b.querySelector('.st'), [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 0, transform: `translate(${R[i].width * .35}px,${R[i].width * -.45}px) rotate(38deg)` }], { duration: 700, delay: t(i), easing: 'ease-out' }); });
-    for (let i = 0; i < bagEls.length; i++) { const r = R[i], y = r.top + r.height * SEAL; if (i % 2 === 0) SE.play('rip', .7); FX.ash(7, r.left + r.width / 2, y, { w: r.width / 2, v: 120 }); await wait(55); if (my !== run) return; }
+    bagEls.forEach((b, i) => { if (prisms[i]) b.classList.add('pr'); anim(b.querySelector('.sl'), [{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'none', offset: .45 }, { opacity: 0, transform: 'none' }], { duration: prisms[i] ? 1000 : 520, delay: t(i) }); anim(b.querySelector('.st'), [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 0, transform: `translate(${R[i].width * .35}px,${R[i].width * -.45}px) rotate(38deg)` }], { duration: 700, delay: t(i), easing: 'ease-out' }); });
+    for (let i = 0; i < bagEls.length; i++) { const r = R[i], y = r.top + r.height * SEAL; if (i % 2 === 0) SE.play('rip', .7); FX.ash(7, r.left + r.width / 2, y, { w: r.width / 2, v: 120 }); if (prisms[i]) RB.forEach((c, j) => FX.embers(4, r.left + r.width * (j + .5) / 6, y, { c, w: r.width / 12, v: 120, up: 130, s: 5 })); await wait(55); if (my !== run) return; }
     await wait(260); if (my !== run) return; SE.play('open'); navigator.vibrate?.(20);
     // 中の束が抜け出し、袋は煙になって消える。束は真ん中に集まって、注目のカードの束になる
     bagEls.forEach((b, i) => { const r = R[i], u = b.querySelector('.bu'); anim(u, [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translateY(${-r.height * .5}px)` }], { duration: 380, easing: 'cubic-bezier(.3,.1,.2,1)' }); }); SE.play('rise'); await wait(390); if (my !== run) return;
@@ -3464,6 +3468,10 @@ BF.packOpen = o => {
   };
 
   const box = () => pack.getBoundingClientRect();
+  // アニマ入りの袋は、この確率で、切り口からもれる光が虹色になる(袋ごとに決める)
+  const PRISM = .5, RB = ['236,120,112', '232,176,96', '196,214,120', '112,206,170', '116,168,236', '188,132,226'];
+  let prisms = []; const prismOf = (rnd = Math.random) => { const n = ten ? o.bags.length : 1, k = all.length / n; return Array.from({ length: n }, (_, j) => all.slice(j * k, j * k + k).some(i => BY[i].v === 'm') && rnd() < PRISM); };
+  const rbAt = u => RB[Math.max(0, Math.min(5, u * 6 | 0))]; // 袋の左(0)から右(1)までの色
   const hot = () => ids.some(i => BY[i].rar === 'SSR');
   // 切れた封を、細い短冊に分けて反り返らせながら描く
   let off = null, fly = null;
@@ -3480,15 +3488,15 @@ BF.packOpen = o => {
     g.restore();
     if (!fly && tear > 0) { // 切り口からもれる光
       const x0 = dir > 0 ? 0 : 1 - tear, x1 = dir > 0 ? tear : 1; g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i <= 24; i++) { const u = x0 + (x1 - x0) * i / 24; g[i ? 'lineTo' : 'moveTo'](b.left + u * b.width, b.top + jag(u) * b.height); }
-      const h = hot() && tear > .5; for (const [w, s] of [[13, h ? 'rgba(255,140,50,.20)' : 'rgba(200,190,175,.13)'], [5, h ? 'rgba(255,180,90,.5)' : 'rgba(225,215,200,.32)'], [1.6, h ? '#fff0cf' : '#f4eee2']]) { g.lineWidth = w; g.strokeStyle = s; g.stroke(); } g.restore();
+      const h = hot() && tear > .5, pg = a => { const G = g.createLinearGradient(b.left, 0, b.left + b.width, 0); RB.forEach((c, i) => G.addColorStop(i / 5, `rgba(${c},${a})`)); return G; }; for (const [w, s] of prisms[0] ? [[15, pg(.3)], [6, pg(.75)], [1.6, '#fbf8ff']] : [[13, h ? 'rgba(255,140,50,.20)' : 'rgba(200,190,175,.13)'], [5, h ? 'rgba(255,180,90,.5)' : 'rgba(225,215,200,.32)'], [1.6, h ? '#fff0cf' : '#f4eee2']]) { g.lineWidth = w; g.strokeStyle = s; g.stroke(); } g.restore();
     }
   };
   let ripAt = 0;
   const setTear = v => {
     v = Math.max(tear, Math.min(1, v)); if (v === tear) return; tear = v; const b = box(), y = b.top + b.height * SEAL, x = b.left + b.width * (dir > 0 ? tear : 1 - tear);
     if (tear > ripAt) { ripAt = tear + .11; SE.play('rip', .8); navigator.vibrate?.(8); }
-    const h = hot() && tear > .5; FX.tint(h ? GOLD : [.8, .75, .68]); FX.set({ slit: (h ? 1.3 : .75) * Math.min(1, .3 + tear), glow: .18 }); FX.line(dir > 0 ? b.left : x, dir > 0 ? x : b.right, y);
-    FX.ash(3, x, y, { v: 90 }); if (h) FX.embers(3, x, y, { v: 150, up: 90, s: 5 });
+    const h = hot() && tear > .5; FX.tint(h ? GOLD : [.8, .75, .68]); if (prisms[0]) FX.prism(b.left, b.right); FX.set({ slit: (prisms[0] ? 1.7 : h ? 1.3 : .75) * Math.min(1, .3 + tear), glow: .18 }); FX.line(dir > 0 ? b.left : x, dir > 0 ? x : b.right, y);
+    FX.ash(3, x, y, { v: 90 }); if (prisms[0]) FX.embers(3, x, y, { c: rbAt((x - b.left) / b.width), v: 150, up: 90, s: 5 }); else if (h) FX.embers(3, x, y, { v: 150, up: 90, s: 5 });
   };
   const startTear = d => { if (S !== 'pack') return; S = app.dataset.s = 'open'; if (!tear) dir = d; ripAt = 0; tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg'); pack.getAnimations().forEach(a => a.finish()); $('hint').hidden = true; $('strip').style.visibility = 'hidden'; fly = null; FX.painter(paint); btns(); };
   const autoTear = async () => { if (busy || !(S === 'pack' || S === 'open')) return; startTear(1); busy = true; const my = run, t0 = performance.now(), v0 = tear, T = (FX.slow ? 80 : 520) * (1 - v0) + 1; await new Promise(ok => { const f = n => { if (my !== run) return ok(); const u = Math.min(1, Math.max(0, n - t0) / T); setTear(v0 + (1 - v0) * u * u * (3 - 2 * u)); u < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }); if (my === run) opened(); };
@@ -3500,8 +3508,8 @@ BF.packOpen = o => {
     stack.replaceChildren(...els);
   };
   const opened = async () => {
-    const my = run; busy = true; hurry = false; const b = box(), y = b.top + b.height * SEAL; fly = { b, a: 0, x: 0, y: 0, vx: dir * 190, vy: -330 }; SE.play('open'); FX.set({ slit: 0 }); navigator.vibrate?.(20);
-    FX.ash(26, b.left + b.width / 2, y, { w: b.width / 2, v: 190 }); FX.smoke(6, b.left + b.width / 2, y, { w: b.width / 2.4, s: b.width * .7 }); if (hot()) FX.embers(34, b.left + b.width / 2, y, { w: b.width / 2, v: 260, up: 170 }); say(''); btns(['スキップ', skip]);
+    const my = run; busy = true; hurry = false; const b = box(), y = b.top + b.height * SEAL; fly = { b, a: 0, x: 0, y: 0, vx: dir * 190, vy: -330 }; SE.play('open'); if (!prisms[0]) FX.set({ slit: 0 }); /* 虹の光は、カードが抜け出すまで残す */ navigator.vibrate?.(20);
+    FX.ash(26, b.left + b.width / 2, y, { w: b.width / 2, v: 190 }); FX.smoke(6, b.left + b.width / 2, y, { w: b.width / 2.4, s: b.width * .7 }); if (prisms[0]) RB.forEach((c, i) => FX.embers(7, b.left + b.width * (i + .5) / 6, y, { c, w: b.width / 12, v: 260, up: 170 })); else if (hot()) FX.embers(34, b.left + b.width / 2, y, { w: b.width / 2, v: 260, up: 170 }); say(''); btns(['スキップ', skip]);
     deal(); const cw = els[0].offsetWidth, k = b.width * .86 / cw, up = -b.height * .62;
     anim(stack, [{ transform: `translateY(${b.height * .03}px) scale(${k})` }, { transform: `translateY(${b.height * .03}px) scale(${k})` }], { duration: 1 });
     await Promise.all([load(src('back')), load(src(BY[ids[0]].id)), wait(170)]); if (my !== run) return;
@@ -3578,7 +3586,7 @@ BF.packOpen = o => {
     if (S !== 'result') return; const R = [...$('grid').children]; f.style.setProperty('--up', '0px'); if (!R.length || $('result').scrollHeight > $('result').clientHeight + 1) return; const low = Math.max(...R.map(e => e.offsetParent.getBoundingClientRect().top + e.offsetTop + e.offsetHeight)), m = $('msg'), a = (m.textContent && m.offsetHeight ? m : $('btns')).getBoundingClientRect().top, z = $('btns').getBoundingClientRect().bottom, up = (a - low - (app.getBoundingClientRect().bottom - z)) / 2; if (up > 6) f.style.setProperty('--up', -Math.round(up) + 'px'); };
   const result = () => {
     const my = ++run; ctOff(); BF.special.cut(); FX.veil(); hurry = false; S = app.dataset.s = 'result'; fresh = o.neu; if (ten) { ids = all.slice(); $('bags')?.remove(); bagEls = []; }
-    stack.replaceChildren(); pack.hidden = true; stage.hidden = true; showArt(null); $('result').hidden = false; const h = hot(); FX.tint(h ? GOLD : [.7, .62, .52]); FX.set({ glow: h ? .5 : .3, dark: 0, slit: 0 });
+    stack.replaceChildren(); pack.hidden = true; stage.hidden = true; showArt(null); $('result').hidden = false; FX.prism(); const h = hot(); FX.tint(h ? GOLD : [.7, .62, .52]); FX.set({ glow: h ? .5 : .3, dark: 0, slit: 0 });
     // 10個の時は、同じカードを1つにまとめて「×2」と出し、アニマ・SSR・ルミナ・SR・Rの順に並べる
     const G = {}; let mv = 0; if (ten) for (const i of ids) { const k = BY[i].id + BY[i].v; (G[k] = G[k] || []).push(i); } const list = ten ? Object.values(G).sort((a, b) => rk(BY[a[0]]) - rk(BY[b[0]]) || b.some(i => fresh[i]) - a.some(i => fresh[i]) || BY[a[0]].id - BY[b[0]].id) : ids.map(i => [i]);
     $('grid').replaceChildren(...list.map(L => { const i = L[0], c = BY[i], b = document.createElement('button'); b.className = 'rc ' + c.rar + (c.v ? ' v' + c.v : ''); b.innerHTML = `<span class="im"><img src="${src(c.id)}" alt=""></span><span class="rar ${c.rar}">${c.rar}</span>${c.v ? vtag(c).outerHTML : ''}${L.some(k => fresh[k]) ? '<span class="new">NEW</span>' : ''}${L.length > 1 ? `<span class="cn">×${L.length}</span>` : ''}`; b.querySelector('img').alt = c.name + (L.length > 1 ? ` ${L.length}枚` : ''); b.onclick = () => zoom(i); if (c.v) sp(b.querySelector('.im'), c, false, !ten || (c.v === 'm' && mv++ < 4)); /* 何枚も並ぶ時、動かすのはアニマだけ(4枚まで) */ return b; })); $('result').scrollTop = 0; FX.at(innerWidth / 2, innerHeight * .42); fit();
