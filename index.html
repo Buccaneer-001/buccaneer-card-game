@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="1602ff6504"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="a9e4eca849"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -978,6 +978,24 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pop.phw .acts .opts button.bas:disabled>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
 .ls .pop.phw .acts .opts button:has(>.abi) .why{font-size:11px}
 .ls .pop.phw .nb{white-space:nowrap}
+.ls .pop.phw :is(#xx,.pzs [data-pz]){width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}
+.ls .pop.phw :is(#xx,.pzs [data-pz]):after{font:700 22px/1 var(--sans)}
+.ls .pop.phw #xx:after{content:"×"}.ls .pop.phw [data-pz=min]:after{content:"−"}.ls .pop.phw [data-pz=max]:after{content:"+"}
+.ls .pop.phw .pzs{height:32px}
+.ls .pop.phw:has(#xx) .pzs{margin-right:0}.ls .pop.phw #xx{right:88px}
+.ls .pop.phw.pmin [data-pz=min],.ls .pop.phw.pmax [data-pz=min]{order:1}
+.ls .pop.phw.pmin [data-pz=min]:after{content:"+"}.ls .pop.phw.pmin [data-pz=max]:after{content:"−"}
+.ls .pop.phw.pmax [data-pz=min]:after{content:"+"}.ls .pop.phw.pmax [data-pz=max]:after{content:"−"}
+.ls .pop.phw.pmin [data-pz=max],.ls .pop.phw.pmax [data-pz=min]{opacity:.35;pointer-events:none}
+.ls .pop.phw.pmin:has(#xx) .pzs{right:8px}.ls .pop.phw.pmin .acts h4{margin-right:84px!important}.ls .pop.phw.pmin:has(#xx) .acts h4{margin-right:124px!important}
+.ls .pop.phw:has(>.pzm):not(.pmin){min-height:calc(var(--pw)*1.3974 + 58px)}
+.ls .pop.phw:not(.pmin)>.pzm{top:46px}
+.ls .pop.phw:has(>.pzm):not(.pmin)>.pzs{position:absolute;left:8px;right:auto;top:8px;width:var(--pw);margin:0;gap:5px;justify-content:flex-end}
+.ls .pop.phw:has(>.pzm):not(.pmin)>.pzs [data-pz]{flex:none;width:calc((var(--pw) - 10px)/3)}
+.ls .pop.phw:has(>.pzm):not(.pmin) #xx{top:8px;right:auto;left:8px;width:calc((var(--pw) - 10px)/3)}
+.ls .pop.phw:has(>.pzm):not(.pmin) .acts h4{height:32px;min-height:0;margin:0 0 6px;display:grid;place-items:center;font-size:14.5px;line-height:16px;overflow:hidden}
+.ls .pop.phw:has(>.pzm):not(.pmin)>.pzs [data-pz]:not(#xx){flex:none;width:calc((var(--pw) - 10px)/3)}
+.ls .pop.phw #xx:after{transform:translateY(-1px)}
 `;
   const lt = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a), w = 740, h = 400; return { 'min-width': w >= n, 'max-width': w <= n, 'min-height': h >= n, 'max-height': h <= n, 'min-aspect-ratio': w / h >= n, 'max-aspect-ratio': w / h <= n }[k]; };
   const lmedia = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const s = p.trim(); if (/^\(orientation:/.test(s)) { if (!s.includes('landscape')) no = true; return false; } const m = s.match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!lt(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
@@ -5861,6 +5879,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     on('#sur', async () => { if (!NET || G.winner !== null) return; const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('降参しますか', [['yes', '降参する'], ['no', '続ける']], 'あなたの負けになり、対戦が終わります。', { at: '#sur' }) !== 'yes' || !NET || G.winner !== null) return layer.append(...keep); closeDlg(); CL.room.set(NET.code, { quit: ME, sur: ME }).catch(() => {}); run++; G.log.push({ p: ME, s: 'あなたは降参しました' }); G.winner = OP; G.why = '降参しました'; record(); forget(); music(); over(); });
     on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], NET && NET.spec ? '観戦をやめてホームに戻ります。' : NET ? '対人戦を途中でやめると、あなたの負けになります。' : '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') { if (NET && !NET.spec && G.winner === null) { CL.room.set(NET.code, { quit: ME }).catch(() => {}); G.winner = OP; G.why = '対戦を途中でやめました'; record(); } leave(); } else layer.append(...keep); });
   }
+  { let o = null; const N = '.pop,.efw,.ov,.dlg,.hc,.cell:is(.u,.rng,.pick,.can),button:not(.cell),[data-eq],[data-gr],[data-mz],a,input,select,label'; addEventListener('pointerdown', e => { o = FT0.land && e.isPrimary && $('.pop #xx') && e.target.closest && e.target.closest('.battle') && !e.target.closest(N) ? [e.clientX, e.clientY, Date.now()] : null; }, true); addEventListener('pointercancel', () => { o = null; }, true); addEventListener('pointerup', e => { const p = o; o = null; if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 10 && Date.now() - p[2] < 600 && $('.pop #xx')) $('.pop #xx').click(); }, true); }
   const scr = () => pcv() + '' + wide() + !!FT0.land; let wasPc = scr(); addEventListener('resize', () => { handFit(); if (G && $('.pop')) popAt(pend && pend.r); if (nearBy) nearBy(); if (G && wasPc !== scr()) { wasPc = scr(); render(); } if (G) { document.querySelectorAll('.arrow').forEach(x => x.remove()); arrow(); } });
   const showPile = (p, t) => { const keep = [...layer.childNodes]; layer.innerHTML = ''; pickCards({ t: 'info', view: 1, title: `${t}(${p.length}枚)`, cards: p.slice().reverse() }).then(() => layer.append(...keep)); if (!p.length) $('#layer .pg').innerHTML = 'カードはありません。'; $('#ok').textContent = '閉じる'; const m = $('#mn'); if (m) m.remove(); };
   // 伝説の結晶を選んでいる間は、置けるマスを光らせ、マスを押すとそのまま使って置く
