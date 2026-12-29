@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="c5196b28a6"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="32ceccca16"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -926,6 +926,14 @@ html.ls:has(.battle){overflow:hidden}
 .ls :is(#rpb,#spb){left:auto;right:6px;top:4px;max-width:236px;gap:4px;padding:4px 6px}.ls :is(#rpb,#spb) b{display:none}.ls :is(#rpb,#spb) button{min-height:28px;padding:0 7px;font-size:11.5px}.ls :is(#rpb,#spb) span{min-width:0;font-size:11px}
 @media(max-width:700px){.ls :is(#rpb,#spb){max-width:210px;gap:3px;padding:4px}.ls :is(#rpb,#spb) button{padding:0 5px;font-size:11px}}
 @media(max-width:700px){.ls .ttl .tm{letter-spacing:0;font-size:13px;white-space:nowrap}}
+/* --- 最初の配置: 配置効果の文は、カードに重ねずに右へ並べる --- */
+.ls .setup .sc{display:block;width:auto;aspect-ratio:auto;flex:0 1 auto;max-width:calc(50% - 4px)}.ls .setup .scs{gap:8px}.ls .stp .setup .sc{max-width:100%}
+.ls .setup .sc .pc1{display:flex;align-items:stretch;width:auto;max-width:100%;background:#241c0c}.ls .setup .sc .pc1 img{flex:none;width:auto;height:100%;aspect-ratio:536/749}
+.ls .setup .sc .ini{position:static;flex:0 1 100px;width:100px;min-width:0;max-height:none;overflow:hidden auto;border:0;border-radius:0;padding:4px 5px;font-size:10.5px;line-height:1.3;text-align:left}.ls .setup .sc .ini i{display:none}
+.ls .setup .sc .zm1{left:26px;right:auto;transform:none}
+.ls .setup .sc .ini :is(strong,span){font-size:10.5px;line-height:1.3}
+/* 2体とも文がある時は、カードを小さくして文の幅を取る */
+.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) img{width:66px;height:auto;align-self:center}.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) .zm1{left:12px;top:calc(50% - 44px)}
 `;
   const lt = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a), w = 740, h = 400; return { 'min-width': w >= n, 'max-width': w <= n, 'min-height': h >= n, 'max-height': h <= n, 'min-aspect-ratio': w / h >= n, 'max-aspect-ratio': w / h <= n }[k]; };
   const lmedia = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const s = p.trim(); if (/^\(orientation:/.test(s)) { if (!s.includes('landscape')) no = true; return false; } const m = s.match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!lt(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
