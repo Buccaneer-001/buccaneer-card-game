@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>THE BUCCANEER FANTASY 対戦</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#14110e;color:#efe6d4;font:16px/1.8 "Hiragino Sans","Noto Sans JP",sans-serif;padding:20px}a{color:#d9b45b}</style></head>
+<body><h1 style="font-size:20px">アプリの住所が変わりました</h1><p>新しい住所へ移動しています。<br>この端末のデッキと対戦の記録も、いっしょに移します。</p><p><a id="go" href="#">移動しない時は、ここを押してください</a></p>
+<script>
+(async () => {
+  const NEW = 'https://game.buccaneer-fantasy.com/';
+  const MAX = 60000, KEYS = ['decks', 'opt', 'nick', 'pt', 'ptmode', 'puz', 'recs', 'reps']; // 後ろの物ほど、長すぎる時に先にあきらめる
+  const pack = async o => { const s = new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip')), a = new Uint8Array(await new Response(s).arrayBuffer()); let b = ''; for (let i = 0; i < a.length; i += 8192) b += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  let u = NEW + location.hash; // チケットの二次元コード(#s=…)はそのまま渡す
+  try {
+    const o = {}; for (const k of KEYS) { const v = localStorage.getItem('bf.' + k); if (v) o[k] = v; }
+    let m = ''; const L = Object.keys(o); while (L.length) { m = await pack(Object.fromEntries(L.map(k => [k, o[k]]))); if (m.length <= MAX) break; L.pop(); m = ''; }
+    if (m) u = NEW + '#mv=' + m + (location.hash ? '&' + location.hash.slice(1) : '');
+  } catch (e) { console.warn(e); }
+  document.getElementById('go').href = u; location.replace(u);
+})();
+</script></body></html>
