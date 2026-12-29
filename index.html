@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="49e383a56a"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="af19517a63"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -834,6 +834,24 @@ body:has(.prep .mdb) #admb{display:none}
 @media(max-width:760px){.ucw{max-width:46%}.mrw.ft{min-height:50px}.stp .mrw{display:none}}
 @media(min-width:761px){.mrw{flex-direction:column;align-items:stretch;gap:5px}.mrw .msg{flex:none}.ucd{width:100%}.ucd img{width:43px;height:60px}.ucd small{font-size:12px}.ucd b{font-size:13.5px}}
 .pg .pc.got{border-color:#ffd23d;box-shadow:0 0 0 2px #ffd23d,0 0 18px #ffc82ecc;background:#ffd23d;align-self:start}.pc .gtx{display:block;padding:3px 0 2px;font-size:12.5px;font-weight:700;line-height:1.3;color:#211a05}.pg:has(.got){padding:5px 5px 8px}.clash.gts img{box-shadow:0 0 0 4px #ffd23d,0 0 22px #ffc82ecc}
+/* デッキ構築(js/deckb.js) */
+html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:grid;height:100vh;height:100dvh;grid-template:auto auto minmax(0,42fr) minmax(0,58fr)/minmax(0,1fr);background:var(--bg);overflow:hidden;padding-top:env(safe-area-inset-top)}.bhe{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #57452a}.bhe button{flex:none;margin:0;min-height:40px;padding:4px 12px;font-size:14px;white-space:nowrap}.bhe .txt{padding:4px 6px}.bld .bnm{flex:1 1 0;min-width:0;margin:0;min-height:40px;font:700 16px/1.3 var(--serif)}b.bnm{display:flex;align-items:center;color:#ffe3a0;overflow:hidden}
+.bst{display:flex;align-items:center;gap:6px;padding:4px 10px;min-height:42px;min-width:0}.bst .dkn{flex:1;flex-wrap:nowrap;gap:0 10px;font-size:13px}.bst .dkn b{font-size:18px}.bst .dkn small{margin-left:4px}.bst button{flex:none;margin:0;min-height:34px;padding:3px 10px;font-size:12.5px;white-space:nowrap}#bwy.ng{color:#ffb978;border-color:#8a5230;background:#3b2417}#bwy.mn{color:#f3d9ae;border-color:#8a6a34}#bwy.ok{color:#bfe0b8;border-color:#47694f;background:#1d2c22;opacity:1}
+.bdk,.blg{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 10px 14px}.bdk{background:#0f0b08}.bls{display:flex;flex-direction:column;min-height:0;border-top:2px solid #a97f3a}.blg{flex:1;min-height:0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.bct{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:7px 10px 4px;background:#1a130c;border-bottom:1px solid #57452a}
+.bc1{display:flex;gap:6px}.bc1 input{flex:1 1 0;min-width:0;min-height:36px;padding:4px 10px;font:400 16px/1.3 var(--sans);color:var(--ink);background:#0f0b08;border:1px solid #57452a;border-radius:6px;-webkit-appearance:none;appearance:none}.bsg{flex:none;margin:0;border:1px solid #57452a;border-radius:6px;overflow:hidden;display:flex}.bsg button{margin:0;border:0;border-radius:0;min-height:34px;padding:3px 9px;font:400 13px/1.3 var(--sans);background:#17110b;color:#cdbb98}.bsg button+button{border-left:1px solid #57452a}
+.btb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.bel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.5fr) minmax(0,1.9fr);gap:4px}.btb button,.bel button{margin:0;min-height:34px;padding:2px 0;font:400 12.5px/1.2 var(--sans);letter-spacing:0;white-space:nowrap;background:#17110b;border:1px solid #57452a;border-radius:5px;color:#cdbb98}.bct [aria-pressed=true]{background:linear-gradient(#fff0b8,#c9973f);color:#2a1803;border-color:#e0b860;font-weight:700}.bco{display:flex;justify-content:space-between;align-items:center;margin:0;min-height:22px;font-size:12.5px;color:#cdbb98}.bco .lnk[hidden]{display:none}.bco .lnk{margin:0;font-size:12.5px;padding:2px 4px;min-height:22px}
+.bsh{position:sticky;top:-2px;z-index:3;margin:8px -10px 0;padding:4px 12px;font-size:15px;line-height:1.4;color:#2a1803;background:linear-gradient(90deg,#f0d489,#c9973f 60%,#8a6a34)}.bkh{display:flex;align-items:baseline;gap:8px;margin:9px 0 5px;font:700 13.5px/1.4 var(--serif);color:#ffe3a0}.bkh:after{content:"";flex:1;height:1px;background:#57452a;align-self:center}.bkh small{font:400 12px/1.4 var(--sans);color:#bfae8c}
+.bgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}.bgr.bsl{grid-template-columns:repeat(5,minmax(0,1fr));max-width:390px}button.bc{position:relative;display:block;margin:0;padding:0;min-height:0;min-width:0;border:0;border-radius:4px;background:#241b12;aspect-ratio:536/749;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;letter-spacing:0}.bc img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.bc.ld{box-shadow:0 0 0 2px #ffd23d}.bc.on{box-shadow:0 0 0 2px #ffd23d,0 0 10px #ffc82e}.blg .bc.in{box-shadow:0 0 0 2px #e0b860}.bc.fl img{filter:brightness(.5)}.bc:disabled{opacity:.4}
+.bn{position:absolute;right:0;bottom:0;min-width:25px;padding:1px 5px;font:700 13px/1.45 var(--sans);text-align:center;color:#2a1803;background:#ffd23d;border-radius:5px 0 0 0}.bld-l{position:absolute;left:0;right:0;bottom:0;font:700 10.5px/1.6 var(--sans);text-align:center;color:#2a1803;background:#ffd23dee}.bc.lk img{filter:brightness(.42) saturate(.5)}.bc .entl{font-size:11px;bottom:34%}button.bc.em{border:1px dashed #a97f3a;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d8c49a}.em b{font-size:22px;line-height:1.1}.em small{font-size:9.5px;white-space:nowrap}.btv{position:absolute;left:0;top:0;display:grid;gap:1px}.btv em{padding:0 4px;font:700 11px/1.5 var(--sans);color:#1d1a16;background:#dfe5ea}.btv em.m{background:#f0cf74}.bem{margin:14px 0;text-align:center;font-size:13px;line-height:1.8;color:#bfae8c}
+@keyframes bhit{40%{transform:scale(.93);filter:brightness(1.5)}}.bc.hit{animation:bhit .22s}@media(prefers-reduced-motion:reduce){.bc.hit{animation:none}}
+@media(min-aspect-ratio:1/1){.bld{grid-template:auto auto minmax(0,1fr)/minmax(0,46fr) minmax(0,54fr)}.bhe,.bst{grid-column:1/-1}.bls{border-top:0;border-left:2px solid #a97f3a}.bld{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
+@media(max-height:480px){.bhe{padding:3px 8px}.bhe button,.bld .bnm{min-height:34px}.bst{min-height:32px;padding:1px 10px}.bst button{min-height:28px}.bct{gap:3px;padding:4px 8px 2px}.btb button,.bel button,.bsg button{min-height:28px}.bc1 input{min-height:30px}}
+@media(min-width:1000px){.bgr{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px}.bgr.bsl{max-width:none;grid-template-columns:repeat(5,minmax(0,96px))}.bdk,.blg{padding-left:16px;padding-right:16px}.bsh{margin-left:-16px;margin-right:-16px;padding-left:18px}.bn{font-size:15px;min-width:30px}.bst .dkn{font-size:15px}.bst button{font-size:13.5px}.bkh{font-size:15px}.bct{padding:9px 16px 5px;gap:6px}.btb button,.bel button{font-size:14px}.bhe{padding:8px 16px;gap:10px}.bst{padding:4px 18px}.bc:not(:disabled):hover{box-shadow:0 0 0 2px #fff0b8}}
+.ov.bz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 6px max(10px,env(safe-area-inset-bottom));background:#000e}.ov.bz>div{max-width:100%}.bzb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:0;width:100%}.bzc{min-width:0;text-align:center}.ov.bz .bzi img{height:auto;width:auto;max-width:min(78vw,500px);max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);border-radius:10px;display:block;margin:0 auto}.bzc p{max-width:440px;margin:6px auto 0;max-height:70px;overflow:auto;font-size:12.5px;line-height:1.5;text-align:left}.bzn{flex:none;margin:0;width:38px;min-height:64px;padding:0;font-size:28px;background:#1a130ccc}.bzn:disabled{opacity:.25}.bzf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}.bzf button{margin:0;min-height:44px;padding:6px 14px;font-size:14px}.bzf small{color:#bfae8c}.bzm{display:flex;align-items:center;gap:4px}.bzm button{width:50px;padding:0;font-size:22px}.bzm b{min-width:52px;text-align:center;font-size:18px;color:#ffe3a0}.btb-h.on{background:linear-gradient(#f4f6f8,#a9b2ba);color:#1d1a16}.btb-m.on{background:linear-gradient(#ffeeb0,#c9973f);color:#1d1a16}
+.dlg.bvd{width:min(860px,100%)}.bvd .bgr{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}@media(min-width:700px){.bvd .bgr{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}.bvd .bhd .bgr{grid-template-columns:repeat(auto-fill,minmax(68px,84px))}.bvd .bhd .bhl{grid-template-columns:repeat(5,minmax(0,62px))}.bvd .bsh{position:static;margin:12px 0 0;border-radius:3px}.bsi{text-align:center}.bsi img{max-width:100%;max-height:56vh;border:1px solid #57452a}.dlg .bsn{color:#ffb978;text-align:center}.bwl{text-align:left}.bwl ul{margin:0;padding-left:1.3em;line-height:1.8}.bvd .foot button{margin:0}
+.dkb .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dkb .opts button{margin:0}
+@media(max-width:600px){.bvd .foot button{flex:1 1 40%;padding-inline:6px;font-size:13px}}
+@media(max-width:360px){.btb button{font-size:10.5px;letter-spacing:-.04em}.bsg button{padding:3px 6px;font-size:12px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -843,7 +861,7 @@ body:has(.prep .mdb) #admb{display:none}
   const media = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const m = p.trim().match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!test(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
   const K = { px: 1, vw: W / 100, vh: H / 100, dvh: H / 100, svh: H / 100 };
   const conv = t => t.split(/(@media[^{]*\{)/).map((x, i) => i % 2 ? x.replace(/@media([^{]*)\{/, media) : x.replace(/url\("[^"]*"\)|url\([^)]*\)|"[^"]*"|\/\*[\s\S]*?\*\/|(?<![\w#-])([+-]?(?:\d+\.?\d*|\.\d+))(px|vw|vh|dvh|svh)\b/g, (m, n, k) => k ? (+n ? `calc(${+(n * K[k]).toFixed(3)}*var(--u))` : '0px') : m)).join('');
-  const own = `html.fit{overflow-x:hidden}html.fit #app{width:calc(${W}*var(--u));max-width:100%;margin:0 auto}html.fit #app:has(>.battle),html.fit #app:has(>.ttl){max-width:none;margin:var(--oy) 0 0 var(--ox);height:calc(${H}*var(--u));position:relative}html.fit:has(.battle),html.fit:has(.ttl){overflow:hidden}`;
+  const own = `html.fit{overflow-x:hidden}html.fit #app{width:calc(${W}*var(--u));max-width:100%;margin:0 auto}html.fit #app:has(>.battle),html.fit #app:has(>.ttl),html.fit #app:has(>.bld){max-width:none;margin:var(--oy) 0 0 var(--ox);height:calc(${H}*var(--u));position:relative}html.fit:has(.battle),html.fit:has(.ttl),html.fit:has(.bld){overflow:hidden}`;
   let css = null;
   const fit = () => {
     const w = innerWidth, h = innerHeight, on = w > 0 && h > 0 && (fine.matches ? w > 760 || (w > 480 && w > h * 1.2) : w > 760 && h >= 600 && w > h), u = on ? Math.min(w / W, h / H) : 1; F.u = u;
@@ -4093,6 +4111,161 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   };
   window.BF.cloud = { gf, getSet2, putSet2, adm: () => role === 'admin', role: () => role, flags, setFlag, on, boot, hooks, push, google, mail, signup, reset, out, why, room, user: () => user };
 })();
+</script><script>// デッキ構築。デッキサイト(ABYSS CODEX)の機能を、アプリの中に作り直したもの。画面の部品は ui.js から K で受け取る。
+// カードは どこでも 第1弾 → 第2弾 の順に分け、その中を種類別に並べる。第2弾は、見てよい人(ui.js の s2of)にだけ出す
+(function () {
+  const BF = window.BF = window.BF || {};
+  const KO = ['base', 'awk', 'equip', 'item', 'legend'], SL = ['weapon', 'armor', 'artifact'], ELS = ['火', '水', '土', '風', '光', '闇', '無', '全'], ELN = { 無: '無色', 全: '全属性' };
+  const SETN = ['第1弾', '第2弾'], setOf = id => id > 200 ? 1 : 0;
+  // 検索用に、ひらがな・カタカナと全角・半角の違いをなくす
+  const norm = s => String(s).normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 96)).replace(/\s/g, '');
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  BF.deckb = K => {
+    const { $, esc, dlg, choose, closeDlg, toast, src, layer, app, hold, cpy, same, num } = K, C = BF.C, KIND = BF.KIND, full = BF.full;
+    const pic = (id, lazy) => `<img src="${src(id)}" alt="${esc(full(id))}" draggable="false" decoding="async"${lazy ? ' loading="lazy"' : ''}>`;
+    const elOf = id => C[id].el || '全', kindI = id => { const i = KO.indexOf(C[id].kind); return i < 0 ? KO.length : i; }, slotI = id => Math.max(0, SL.indexOf(C[id].slot));
+    const order = (a, b) => setOf(a) - setOf(b) || kindI(a) - kindI(b) || slotI(a) - slotI(b) || a - b;
+    // ids を [{ s: 弾, kinds: [{ k: 種類, ids }] }] に分ける
+    const tree = ids => { const T = []; for (const id of ids.slice().sort(order)) { let s = T[T.length - 1]; if (!s || s.s !== setOf(id)) T.push(s = { s: setOf(id), kinds: [] }); let k = s.kinds[s.kinds.length - 1]; if (!k || k.k !== C[id].kind) s.kinds.push(k = { k: C[id].kind, ids: [] }); k.ids.push(id); } return T; };
+    // two: 弾の見出しを出すか(第2弾を見られない人には、弾の区別を出さない)
+    const treeHtml = (ids, two, cell, cnt, unit) => tree(ids).map(s => `<section class="bset">${two ? `<h3 class="bsh">${SETN[s.s]}</h3>` : ''}${s.kinds.map(k => `<h4 class="bkh">${KIND[k.k] || 'その他'}<small>${k.ids.reduce((a, i) => a + cnt(i), 0)}${unit}</small></h4><div class="bgr">${k.ids.map(cell).join('')}</div>`).join('')}</section>`).join('');
+    const press = (b, f) => { b.oncontextmenu = e => { e.preventDefault(); if (!$('.zoom')) f(); }; hold(b, f); };
+
+    // ---------- 拡大。左右に動かすと前後のカードへ。ctl(id) は下に出す操作、act(id, 押した物) はその動き
+    function zoom(ids, id, ctl, act) {
+      let i = Math.max(0, ids.indexOf(id)); const back = document.activeElement, d = document.createElement('div'); d.className = 'ov zoom bz'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'カードの拡大');
+      const shut = () => { d.remove(); removeEventListener('keydown', key, true); if (back && back.isConnected) back.focus({ preventScroll: true }); }, go = n => { const j = i + n; if (j < 0 || j >= ids.length) return; i = j; draw(); };
+      const key = e => { if (!d.isConnected) return removeEventListener('keydown', key, true); const m = { ArrowLeft: () => go(-1), ArrowRight: () => go(1), Escape: shut }[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); m(); } };
+      const draw = f => {
+        const c = ids[i]; d.innerHTML = `<div class="bzb"><button class="bzn" data-z="-1" aria-label="前のカード" ${i ? '' : 'disabled'}>‹</button><div class="bzc"><div class="bzi">${pic(c)}</div>${BF.ERRATA[c] ? `<p>エラッタ: ${esc(BF.ERRATA[c])}</p>` : ''}</div><button class="bzn" data-z="1" aria-label="次のカード" ${i < ids.length - 1 ? '' : 'disabled'}>›</button></div><div class="bzf">${ctl ? ctl(c) : ''}<button data-zx>閉じる</button><small>${i + 1} / ${ids.length}</small></div>`;
+        d.querySelectorAll('[data-z]').forEach(b => b.onclick = () => go(+b.dataset.z)); d.querySelector('[data-zx]').onclick = shut; d.querySelectorAll('[data-za]').forEach(b => b.onclick = () => { if (act(c, b.dataset.za) === 'shut') return shut(); draw(b.dataset.za); });
+        const e = (f && d.querySelector(`[data-za="${f}"]:not(:disabled)`)) || d.querySelector('[data-zx]'); e.focus({ preventScroll: true });
+      };
+      let x0 = null, y0 = 0; d.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+      d.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], x = t.clientX - x0; x0 = null; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(t.clientY - y0) * 1.3) go(x < 0 ? 1 : -1); });
+      d.onclick = e => { if (e.target === d || e.target.classList.contains('bzb')) shut(); }; addEventListener('keydown', key, true); document.body.append(d); draw();
+    }
+
+    // ---------- デッキの中身を絵で見る
+    const deckIds = d => d.base.concat(d.cards.map(c => c[0])), nOf = (d, id) => { const c = d.cards.find(x => x[0] === id); return c ? c[1] : d.base.includes(id) ? 1 : 0; };
+    const shown = (d, id) => `${C[id].kind === 'base' ? (id === d.leader ? '<i class="bld-l">リーダー</i>' : '') : `<i class="bn">×${nOf(d, id)}</i>`}`;
+    function view(d, edit) {
+      const ids = deckIds(d).sort(order); dlg(d.name, `<p class="lp">カードを押すと、拡大して読めます。</p><div class="bvw">${treeHtml(ids, ids.some(setOf), id => `<button class="bc ${id === d.leader ? 'ld' : ''}" data-v="${id}">${pic(id, 1)}${shown(d, id)}</button>`, id => nOf(d, id), '枚')}</div>`, `${edit ? '<button class="pri" id="bve">編集する</button>' : ''}<button id="bvs">画像を共有</button><button id="bvh">初手シミュレーション</button><button id="bvx">閉じる</button>`);
+      layer.querySelector('.dlg').classList.add('bvd'); layer.querySelectorAll('[data-v]').forEach(b => b.onclick = () => zoom(ids, +b.dataset.v)); $('#bvx').onclick = closeDlg; $('#bvs').onclick = () => share(d, () => view(d, edit)); $('#bvh').onclick = () => hand(d, () => view(d, edit)); if (edit) $('#bve').onclick = () => { closeDlg(); edit(); };
+    }
+
+    // ---------- 初手シミュレーション。対戦の始め方と同じ: 場にリーダーと2体、ライフは残りの基本キャラ2枚とデッキ2枚、手札7枚
+    function hand(d, back) {
+      const out = back || closeDlg, all = d.cards.flatMap(([id, n]) => Array(n).fill(id));
+      if (d.base.length !== 5 || all.length < 9) return choose('まだ試せません', [['ok', '閉じる']], '基本キャラ5枚と、デッキのカード9枚以上がそろうと試せます。').then(() => back && back());
+      let ld = d.base.includes(d.leader) ? d.leader : d.base.find(i => !K.noLead(i));
+      const deal = () => {
+        const b = shuffle(d.base.filter(i => i !== ld)), q = shuffle(all), F = b.slice(0, 2), L = shuffle(b.slice(2).concat(q.slice(0, 2))), H = q.slice(2, 9), Z = [ld].concat(F, H, L), t = (id, tag) => `<button class="bc" data-v="${id}">${pic(id)}${tag ? `<i class="bld-l">${tag}</i>` : ''}</button>`;
+        dlg('初手シミュレーション', `<div class="bhd"><h4 class="bkh">リーダーを選ぶ</h4><div class="bgr bhl">${d.base.map(i => `<button class="bc ${i === ld ? 'on' : ''}" data-l="${i}" aria-pressed="${i === ld}" ${K.noLead(i) ? 'disabled' : ''}>${pic(i)}</button>`).join('')}</div><h4 class="bkh">場<small>リーダーと2体</small></h4><div class="bgr">${t(ld, 'リーダー')}${F.map(i => t(i)).join('')}</div><h4 class="bkh">手札<small>7枚</small></h4><div class="bgr">${H.map(i => t(i)).join('')}</div><h4 class="bkh">ライフ<small>4枚(対戦中は伏せてあります)</small></h4><div class="bgr">${L.map(i => t(i)).join('')}</div></div>`, '<button class="pri" id="bha">もう一度引く</button><button id="bhx">閉じる</button>');
+        layer.querySelector('.dlg').classList.add('bvd'); $('#bha').onclick = deal; $('#bhx').onclick = out; layer.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { ld = +b.dataset.l; deal(); }); layer.querySelectorAll('[data-v]').forEach(b => b.onclick = () => zoom(Z.filter((x, i) => Z.indexOf(x) === i), +b.dataset.v));
+      }; deal();
+    }
+
+    // ---------- デッキの画像。黄色い枚数札と金色の枠は、recog.js(画像からデッキを登録)が読み取れる大きさと色にしてある。地の色は明るいまま変えないこと
+    const DG = { 1: ['M.06 .14 .46 .06V.96M0 .96H1', .42, .13], 2: ['M.12 .27A.38 .27 0 0 1 .88 .27C.88 .5 .5 .66 .13 1H.92', .62, .16], 3: ['M.12 .22A.37 .24 0 1 1 .46 .48H.4M.46 .48A.4 .26 0 1 1 .09 .76', .62, .15], 4: ['M.66 1V.06H.62L.03 .7H1', .66, .1] }; // 数字の形、横幅、線の太さ(高さに対する割合)
+    async function draw(d) {
+      const W = 1200, P = 60, G = 20, N = 5, cw = (W - P * 2 - G * (N - 1)) / N, ch = cw * 1.4, bh = cw * .28, bw = bh * .82, serif = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif', sans = '"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif';
+      const T = tree(d.cards.map(c => c[0])), base = d.base.slice().sort((a, b) => (b === d.leader) - (a === d.leader)), two = T.some(s => s.s), rows = n => Math.ceil(n / N) * (ch + G);
+      const H = Math.ceil(170 + 56 + rows(base.length) + T.reduce((a, s) => a + (two ? 74 : 0) + s.kinds.reduce((b, k) => b + 56 + rows(k.ids.length), 0), 0) + 70), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+      const im = {}; await Promise.all(deckIds(d).map(async id => { const m = new Image(); m.src = src(id); await m.decode(); im[id] = m; }));
+      x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic'; x.fillStyle = '#2a1d10'; let fs = 52; do x.font = `700 ${fs}px ${serif}`; while (x.measureText(d.name).width > W - P * 2 && --fs > 20); x.fillText(d.name, P, 92); x.font = `400 25px ${sans}`; x.fillStyle = '#6a5439'; x.fillText(`デッキ ${num(d)}枚　基本キャラ ${d.base.length}枚`, P, 136); let y = 170;
+      const head = (t, n, big) => { if (big) { x.fillStyle = '#4a3520'; x.fillRect(P, y + 14, W - P * 2, 46); x.fillStyle = '#fff3d2'; x.font = `700 28px ${serif}`; x.fillText(t, P + 18, y + 47); y += 74; } else { x.fillStyle = '#4a3520'; x.font = `700 25px ${serif}`; x.fillText(t, P, y + 34); const w = x.measureText(t).width; x.font = `400 21px ${sans}`; x.fillStyle = '#6a5439'; x.fillText(`${n}枚`, P + w + 14, y + 33); y += 56; } };
+      const cell = (id, i, n, ld) => {
+        const X = P + (i % N) * (cw + G), Y = y + Math.floor(i / N) * (ch + G); x.drawImage(im[id], X, Y, cw, ch);
+        if (ld) { x.strokeStyle = '#f5bd28'; x.lineWidth = 9; x.strokeRect(X + 4.5, Y + 4.5, cw - 9, ch - 9); return; }
+        const bx = X + cw * .9655 - bw, by = Y + cw * .436; x.fillStyle = '#ffc928'; x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 6) : x.rect(bx, by, bw, bh); x.fill(); if (!n) return;
+        const g = DG[n]; if (!g) return; const h = bh * .5, w = h * g[1]; x.save(); x.translate(bx + (bw - w) / 2, by + (bh - h) / 2); const p = new Path2D(), m = new DOMMatrix().scale(w, h); p.addPath(new Path2D(g[0]), m); x.strokeStyle = '#1b1208'; x.lineWidth = h * g[2]; x.lineJoin = 'miter'; x.stroke(p); x.restore();
+      };
+      head(KIND.base, base.length); base.forEach((id, i) => cell(id, i, 1, id === d.leader)); y += rows(base.length);
+      for (const s of T) { if (two) head(SETN[s.s], 0, true); for (const k of s.kinds) { head(KIND[k.k] || 'その他', k.ids.reduce((a, i) => a + nOf(d, i), 0)); k.ids.forEach((id, i) => cell(id, i, nOf(d, id))); y += rows(k.ids.length); } }
+      x.fillStyle = '#8a755a'; x.font = `400 20px ${serif}`; x.textAlign = 'right'; x.fillText('THE BUCCANEER FANTASY', W - P, H - 28); return cv;
+    }
+    async function share(d, back) {
+      const out = back || closeDlg; if (!d.base.length && !d.cards.length) return choose('まだカードが入っていません', [['ok', '閉じる']]).then(() => back && back());
+      dlg('デッキ画像を共有', '<p class="lp">画像を作っています…</p>', '<button id="bsx">閉じる</button>'); let on = true; $('#bsx').onclick = () => { on = false; out(); }; let blob; try { const cv = await draw(d); blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) throw Error('画像なし'); } catch (e) { console.warn(e); if (on) choose('画像を作れませんでした', [['ok', '閉じる']], 'もう一度試してください。').then(out); return; }
+      if (!on) return; const name = (d.name.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || 'デッキ') + '.png', url = URL.createObjectURL(blob), file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null; let can = false; try { can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { }
+      const s2 = deckIds(d).some(setOf); dlg('デッキ画像を共有', `${s2 ? '<p class="bsn">公開前の第2弾のカードが写っています。送る相手に気を付けてください。</p>' : ''}<div class="bsi"><img src="${url}" alt="デッキの画像"></div><p class="lp">${s2 ? '第2弾のカードは、「画像からデッキを登録」ではまだ読み取れません。' : 'この画像は「画像からデッキを登録」で読み取れます。'}</p>`, `${can ? '<button class="pri" id="bsh">共有する</button>' : ''}<button ${can ? '' : 'class="pri"'} id="bsd">画像を保存する</button><button id="bsx">閉じる</button>`);
+      layer.querySelector('.dlg').classList.add('bvd'); setTimeout(() => URL.revokeObjectURL(url), 600000); $('#bsx').onclick = out; $('#bsd').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
+      if (can) $('#bsh').onclick = () => navigator.share({ files: [file], title: d.name }).catch(e => { if (e.name !== 'AbortError') toast('共有できませんでした。「画像を保存する」を使ってください'); });
+    }
+
+    // ---------- 作る・直す画面。上(横長の画面では左)がデッキ、下(右)がカードの一覧
+    // isNew: 'make' 新しく作る / true 画像から読み取った / false いまあるデッキ。st: 対人戦デッキの保存先(meta.js の STORE)
+    let again = null; // 編集中に第2弾のカードが届いた時、続きのまま画面を作り直す
+    function edit(d, isNew, warn, st, old) {
+      { const m = new Map(); for (const [i, n] of d.cards) m.set(i, (m.get(i) || 0) + n); d.cards = [...m]; }
+      const fixed = !!K.built(d.id), two = !st && K.s2of(), tv = K.testing() && !st, FV = BF.field, fl = { set: -1, k: '', q: '', el: new Set() }, undo = old ? old.undo : []; let slot = -1;
+      const key = () => JSON.stringify([d.name.trim(), d.leader || null, d.base, d.cards.slice().sort((a, b) => a[0] - b[0]), d.tv || null]), first = old ? old.first : key(), dirty = () => isNew === true || key() !== first;
+      const inD = id => nOf(d, id), snap = () => { undo.push(cpy({ leader: d.leader, base: d.base, cards: d.cards, tv: d.tv || null })); if (undo.length > 100) undo.shift(); }, put = o => { d.leader = o.leader; d.base = o.base; d.cards = o.cards; if (o.tv) d.tv = o.tv; else delete d.tv; };
+      const others = () => d.base.filter(i => i !== d.leader), tvx = () => (d.tv ? FV.pick(cpy(d)) : K.owned(cpy(d))).vx || { m: {}, h: {} }, lack = id => K.pm() && !d.base.concat(d.cards.map(c => c[0])).some(setOf) ? K.pm().count(d, id) : 0;
+      const pool = Object.values(C).filter(c => two || !setOf(c.id)).map(c => c.id).sort(order);
+      const hit = (id, skip) => (skip === 'set' || fl.set < 0 || setOf(id) === fl.set) && (skip === 'k' || !fl.k || C[id].kind === fl.k) && (!fl.el.size || fl.el.has(elOf(id))) && (!fl.q || norm(full(id)).includes(norm(fl.q)));
+
+      app.innerHTML = `<main class="bld"><header class="bhe"><button id="bbk" class="txt" aria-label="保存せずに戻る">‹ 戻る</button>${fixed ? `<b class="bnm">${esc(d.name)}</b>` : `<input type="text" id="bnm" class="bnm" maxlength="30" value="${esc(d.name)}" aria-label="デッキ名" placeholder="デッキ名">`}<button id="bmn" aria-haspopup="dialog">メニュー</button><button class="pri" id="bsv">保存</button></header>
+<div class="bst"><p class="dkn" role="status"></p><button id="bwy"></button><button id="bun">↶ 戻す</button></div>
+<section class="bdk" aria-label="デッキの中身"></section>
+<section class="bls" aria-label="カードの一覧"><div class="bct"><div class="bc1">${two ? `<div class="pseg bsg" role="group" aria-label="弾">${['すべて', ...SETN].map((l, i) => `<button data-s="${i - 1}">${l}</button>`).join('')}</div>` : ''}<input type="search" id="bq" placeholder="カード名で検索" aria-label="カード名で検索" autocomplete="off"></div><div class="btb" role="group" aria-label="種類">${['', ...KO].map(k => `<button data-k="${k}">${k ? { base: '基本', awk: '覚醒' }[k] || KIND[k] : 'すべて'}</button>`).join('')}</div><div class="bel" role="group" aria-label="属性">${ELS.map(e => `<button data-e="${e}" aria-label="${ELN[e] || e + '属性'}" class="${e === '全' ? 'w' : ''}">${ELN[e] || e}</button>`).join('')}</div><p class="bco"><span role="status"></span><button id="bcl" class="lnk">絞り込みを解除</button></p></div><div class="blg"></div></section></main>`;
+      const root = $('.bld'), dk = root.querySelector('.bdk'), lg = root.querySelector('.blg');
+
+      // 入れる・減らす
+      const canAdd = id => { const k = C[id]; if (k.kind === 'base') { if (d.base.includes(id)) return `${full(id)}は、もう入っています`; if (id >= 25 && id <= 27 && d.base.some(i => i >= 25 && i <= 27)) return 'エリーナ(流浪の剣士・狩人・魔術師)は、いずれか1体だけ入れられます'; if (d.base.length >= 5) return '基本キャラは5枚までです'; return ''; } return inD(id) >= 4 ? '同じカードは4枚までです' : ''; };
+      const add = id => {
+        const no = canAdd(id); if (no) return toast(no), false;
+        if (C[id].kind === 'base') { const L = !d.base.includes(d.leader), nl = K.noLead(id); if (slot === 0 && L && nl) return toast(`${C[id].name}はリーダーにできません`), false; if (L && nl && others().length >= 4) return toast(`残りの枠はリーダーです。${C[id].name}はリーダーにできません`), false; snap(); d.base.push(id); if (L && !nl && (slot <= 0 || others().length > 4)) d.leader = id; slot = -1; }
+        else { snap(); const c = d.cards.find(x => x[0] === id); if (c) c[1]++; else d.cards.push([id, 1]); } return true;
+      };
+      const del = id => { if (!inD(id)) return; snap(); if (C[id].kind === 'base') { d.base = d.base.filter(i => i !== id); if (d.leader === id) d.leader = null; } else { const c = d.cards.find(x => x[0] === id); if (--c[1] < 1) d.cards = d.cards.filter(x => x !== c); } };
+      const lead = id => { snap(); d.leader = id; };
+
+      const paintTop = () => { const n = num(d), b = d.base.length, e = BF.checkDeck(d), w = root.querySelector('#bwy'), mn = !e.length && K.pm() && !deckIds(d).some(setOf) ? K.pm().missN(d) : 0;
+        root.querySelector('.dkn').innerHTML = `<span class="${n < 60 ? 'ng' : ''}">デッキ<b>${n}</b>枚<small>${n < 60 ? `あと${60 - n}枚` : ''}</small></span><span class="${b !== 5 ? 'ng' : ''}">基本<b>${b}</b>/5</span>`;
+        w.className = e.length ? 'ng' : mn ? 'mn' : 'ok'; w.textContent = e.length ? `未完成(${e.length})` : mn ? `不足 ${mn}枚` : '使えます'; w.disabled = !e.length && !mn && !(warn && warn.length); w.onclick = () => why(e, mn); root.querySelector('#bun').disabled = !undo.length; };
+      const why = (e, mn) => { dlg(e.length ? 'このデッキの足りないところ' : 'このデッキについて', `<div class="bwl">${e.length ? `<ul>${e.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${mn ? `<p>対人戦で使うには、カードがあと${mn}枚必要です。足りないカードは暗くして、枚数を書いています。</p>` : ''}${warn && warn.length ? `<h4 class="bkh">画像の読み取りで確かめてほしいところ</h4><ul>${warn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`, '<button class="pri" id="bwx">閉じる</button>', { small: true }); $('#bwx').onclick = closeDlg; };
+
+      const dcell = id => { const k = lack(id), X = tv && C[id].kind !== 'base' && tvx(), t = X ? [['m', 'ア'], ['h', 'ル']].filter(([v]) => X[v][id]).map(([v, l]) => `<em class="${v}">${l}${X[v][id]}</em>`).join('') : ''; return `<button class="bc ${k ? 'lk' : ''}" data-d="${id}" aria-label="${esc(full(id))} ${inD(id)}枚。押すと1枚減ります">${pic(id)}<i class="bn">×${inD(id)}</i>${k ? `<span class="entl">あと${k}枚</span>` : ''}${t ? `<span class="btv">${t}</span>` : ''}</button>`; };
+      const paintDeck = () => {
+        const y = dk.scrollTop, O = others(), ld = d.base.includes(d.leader) ? d.leader : 0, sl = Array.from({ length: Math.max(5, O.length + 1) }, (_, i) => i ? O[i - 1] : ld);
+        dk.innerHTML = `<h4 class="bkh">基本キャラ<small>左の枠がリーダー</small></h4><div class="bgr bsl">${sl.map((id, i) => id ? `<button class="bc ${i ? '' : 'ld'} ${lack(id) ? 'lk' : ''}" data-d="${id}" aria-label="${esc(full(id))}${i ? '' : ' リーダー'}。押すと外れます">${pic(id)}${i ? '' : '<i class="bld-l">リーダー</i>'}${lack(id) ? `<span class="entl">あと${lack(id)}枚</span>` : ''}</button>` : `<button class="bc em ${slot === i ? 'on' : ''}" data-o="${i}" aria-label="${i ? '基本キャラ' : 'リーダー'}を選ぶ"><b>＋</b><small>${i ? '基本キャラ' : 'リーダー'}</small></button>`).join('')}</div>${d.cards.length ? treeHtml(d.cards.map(c => c[0]), two || d.cards.some(c => setOf(c[0])), dcell, inD, '枚') : `<p class="bem">一覧のカードを押すと、ここに入ります。<br>入れたカードは、押すと1枚減ります。<br>長押しすると、拡大して読めます。</p>`}`;
+        dk.scrollTop = y; dk.querySelectorAll('[data-d]').forEach(b => { const id = +b.dataset.d; b.onclick = () => { del(id); sync(id); }; press(b, () => big(deckIds(d).sort(order), id)); });
+        dk.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { slot = +b.dataset.o; fl.k = 'base'; paintDeck(); paintList(); });
+      };
+      const badge = b => { const id = +b.dataset.a, n = inD(id); b.classList.toggle('in', !!n); b.classList.toggle('fl', C[id].kind === 'base' ? !!n : n >= 4); let i = b.querySelector('.bn'); if (!n) { if (i) i.remove(); } else { if (!i) { i = document.createElement('i'); i.className = 'bn'; b.append(i); } i.textContent = C[id].kind === 'base' ? '✓' : `×${n}`; } b.setAttribute('aria-label', `${full(id)}${n ? ` ${n}枚入っています` : ''}。押すと1枚入ります`); };
+      const paintList = keep => {
+        const L = pool.filter(id => hit(id)), on = fl.set >= 0 || fl.k || fl.q || fl.el.size; root.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === fl.set)); root.querySelectorAll('.btb [data-k]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === fl.k); }); root.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', fl.el.has(b.dataset.e)));
+        root.querySelector('.bco span').textContent = `${L.length}種類`; $('#bcl').hidden = !on; if ($('#bq').value !== fl.q) $('#bq').value = fl.q;
+        lg.innerHTML = L.length ? treeHtml(L, two, id => `<button class="bc" data-a="${id}">${pic(id, 1)}</button>`, () => 1, '種類') : '<p class="bem">当てはまるカードがありません。</p>'; if (!keep) lg.scrollTop = 0;
+        lg.querySelectorAll('[data-a]').forEach(b => { const id = +b.dataset.a; badge(b); b.onclick = () => { if (add(id)) sync(id, b); }; press(b, () => big(pool.filter(i => hit(i)), id)); });
+      };
+      const sync = (id, from) => { paintTop(); paintDeck(); lg.querySelectorAll('[data-a]').forEach(badge); if (from) { from.classList.remove('hit'); void from.offsetWidth; from.classList.add('hit'); const e = dk.querySelector(`[data-d="${id}"]`); if (e) { const r = e.getBoundingClientRect(), q = dk.getBoundingClientRect(); if (r.top < q.top) dk.scrollTop -= q.top - r.top + 8; else if (r.bottom > q.bottom) dk.scrollTop += r.bottom - q.bottom + 8; } } };
+
+      // 拡大して枚数を変える
+      const big = (ids, id) => zoom(ids, id, c => {
+        const n = inD(c), base = C[c].kind === 'base', no = canAdd(c); if (base) return n ? `<button data-za="del">デッキから外す</button>${c !== d.leader && !K.noLead(c) ? '<button data-za="lead">リーダーにする</button>' : ''}` : `<button class="pri" data-za="add" ${no ? 'disabled' : ''}>デッキに入れる</button>`;
+        const X = tv && n && tvx(); return `<span class="bzm"><button data-za="del" aria-label="1枚減らす" ${n ? '' : 'disabled'}>−</button><b aria-live="polite">${n}枚</b><button data-za="add" aria-label="1枚増やす" ${no ? 'disabled' : ''}>＋</button></span>${X ? ['h', 'm'].filter(v => FV.can(v, c)).map(v => `<button data-za="${v}" class="btb-${v} ${X[v][c] ? 'on' : ''}">${v === 'm' ? 'アニマ' : 'ルミナ'} ${X[v][c] || 0}</button>`).join('') : ''}`;
+      }, (c, a) => { if (a === 'add') add(c); else if (a === 'del') del(c); else if (a === 'lead') lead(c); else { const X = tvx(), o = a === 'm' ? 'h' : 'm', n = inD(c), k = ((X[a][c] || 0) + 1) % (n + 1); snap(); X[a][c] = k; X[o][c] = Math.min(X[o][c] || 0, n - k); d.tv = X; } sync(c); });
+
+      const back = () => st ? st.back() : K.home(), leave = async () => { if (dirty() && await choose('保存せずに戻りますか', [['yes', '保存せずに戻る'], ['no', '続ける']], isNew ? '作ったデッキは残りません。' : 'いまの変更は消えます。') !== 'yes') return; back(); };
+      const menu = async () => {
+        const df = K.dflt(d), some = d.cards.length || 0, k = await choose('メニュー', [['hand', '初手シミュレーション'], ['share', 'デッキ画像を共有']].concat(tv && some ? [['t1', 'すべてルミナ・アニマにする'], ['t0', 'すべて通常にする']] : [], isNew || st ? [] : [['as', '新しいデッキとして保存']], df && !isNew && !same(d, df) ? [['rs', 'デフォルトに戻す']] : [], some ? [['clr', 'デッキを空にする']] : [], [['no', '閉じる']]), fixed ? 'このデッキの名前は変えられません。名前を変えて残すときは「新しいデッキとして保存」を使います。' : '');
+        if (k === 'hand') return hand(d); if (k === 'share') return share(d); if (k === 'as') return K.saveAs(d);
+        if (k === 'clr') { if (await choose('デッキを空にしますか', [['yes', '空にする'], ['no', 'やめる']], '基本キャラは残ります。「戻す」で元に戻せます。') !== 'yes') return; snap(); d.cards = []; delete d.tv; }
+        else if (k === 'rs') { snap(); d.leader = df.leader; d.base = cpy(df.base); d.cards = cpy(df.cards); toast('デフォルトに戻しました。保存すると確定します'); }
+        else if (k === 't1' || k === 't0') { snap(); d.tv = k === 't1' && FV.attach(cpy(d), null, true).vx || { m: {}, h: {} }; } else return; sync();
+      };
+      $('#bbk').onclick = leave; $('#bmn').onclick = menu; $('#bun').onclick = () => { if (!undo.length) return; put(undo.pop()); slot = -1; sync(); }; $('#bsv').onclick = () => { d.name = d.name.trim() || '名前のないデッキ'; const bad = BF.checkDeck(d).length; if (st) { st.put(d); st.back(); } else K.store(d, fixed); toast(bad ? '保存しました。まだ対戦には使えません' : '保存しました'); };
+      if (!fixed) $('#bnm').oninput = e => { d.name = e.target.value; }; root.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { fl.set = +b.dataset.s; paintList(); }); root.querySelectorAll('.btb [data-k]').forEach(b => b.onclick = () => { fl.k = b.dataset.k; paintList(); }); root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; fl.el.has(e) ? fl.el.delete(e) : fl.el.add(e); paintList(); });
+      let qt; $('#bq').oninput = e => { fl.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => root.isConnected && paintList(), 120); }; $('#bcl').onclick = () => { fl.set = -1; fl.k = ''; fl.q = ''; fl.el.clear(); paintList(); };
+      again = () => root.isConnected && edit(d, isNew, null, st, { undo, first }); paintTop(); paintDeck(); paintList(); scrollTo(0, 0); if (warn && warn.length) why(BF.checkDeck(d), 0);
+    }
+    return { edit, again: () => again && again(), view, hand, share, draw, tree };
+  };
+})();
 </script><script>// 画面。ルール処理(engine.js)からの要求をPromiseで受けて、操作の結果を返す。
 (function () {
   const BF = window.BF, C = BF.C, $ = s => document.querySelector(s), app = $('#app'), layer = $('#layer');
@@ -4138,15 +4311,17 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   // ---------- アカウント。ログインすると、デッキ・設定・対戦の記録をサーバーに保存し、ほかの端末と同じデータで遊べる(js/cloud.js)
   const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? esc(load('nick', '') || 'アカウント') : 'ログイン'}</button>` : '';
   // ---------- 権限は3種類。管理者(admins/{uid})、対戦テスト(testers/{uid}。第2弾のカードとカード検証テストだけ)、一般。どれも Firestore で決まる。tester() は管理者用の画面が見える人、isTst() は対戦テストの人、admOn() はそのどちらかがテストプレイ中。新しい機能は FEATS に足し、feat('名前') で出し分ける(def: サーバーに設定がない時の公開範囲、ready:false: まだ中身がない)
-  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'admin' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'admin' } }; let flg = load('flags', {});
+  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'admin' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'admin' }, bld: { n: '新しいデッキ構築', def: 'admin' } }; let flg = load('flags', {});
   const isAdm = () => !!(CL.on && CL.adm && CL.adm()), isTst = () => !!(CL.on && CL.role && CL.role() === 'test'), tester = () => !!BF.DEV || (isAdm() && !load('asu', false)), admOn = () => (tester() || isTst()) && load('ptmode', BF.DEV ? 'demo' : 'test') === 'test', stage = k => flg[k] || FEATS[k].def, feat = k => FEATS[k].ready !== false && (k === 'pt' && (tester() || admOn()) ? !admOn() : (admOn() && (tester() || k === 'set2')) || stage(k) === 'all'); // BF.DEV は、ポイントの試作版のページだけで付く印
+  // 新しいデッキ構築(js/deckb.js)が見える人。s2of: 第2弾のカードをデッキ構築で見せる人(管理者と対戦テスト。切り替えには関係なく、アカウントで決まる)
+  const bldOn = () => tester() || isTst() || stage('bld') === 'all', s2of = () => (tester() || isTst() || s2on()) && !!BF.INIT2; let DB = null;
   // 管理者の切り替え。demo:リリースのデモ版(一般の人と同じ制限とポイント)、test:テストプレイ(全てのデッキとカードを使え、ポイントは動かない)。選んだデッキはそれぞれで覚えておく
   const MODES = [['demo', 'リリースのデモ版', '公開後の一般の人と同じ条件で遊びます。'], ['test', 'テストプレイ', '全てのデッキと登録したデッキを使えます。ポイント・トロフィー・対戦の記録は変わりません。']], TMODES = [['demo', '通常'], ['test', '対戦テスト', '第2弾のカードとカード検証テストを使えます。CPUとの対戦は、対戦の記録に入りません。']], modes = () => isTst() ? TMODES : MODES, tagName = () => isTst() ? '対戦テスト' : '管理者モード', modeNow = () => admOn() ? 'test' : 'demo';
   const modeBar = () => tester() || isTst() ? `<div class="mdb" role="group" aria-label="${isTst() ? '対戦テスト' : '管理者用'}の切り替え"><span>${isTst() ? '対戦テスト用' : '管理者用'}</span><div class="pseg">${modes().map(([k, l]) => `<button data-md="${k}" aria-pressed="${modeNow() === k}">${l}</button>`).join('')}</div></div>` : '';
   const modeSet = k => { const o = modeNow(); if (k === o) return; const L = load('modesel', {}); L[o] = { my: opt.my, cpu: opt.cpu }; save('modesel', L); save('ptmode', k); if (L[k]) for (const s of ['my', 'cpu']) if (decks.some(d => d.id === L[k][s])) opt[s] = L[k][s]; save('opt', opt); admBadge(); home(); const e = $(`[data-md="${k}"]`); if (e) e.focus({ preventScroll: true }); };
   let PM = null; // ポイントの画面(js/meta.js)。一番下で作る
   // 第2弾(仮)のデータ。公開用のファイルには入れず、管理者と対戦テストの人がログインした時だけサーバー(set2/)から受け取って、この端末に取っておく
-  const isS2 = id => id > 200, s2on = () => feat('set2') && !!BF.INIT2, vis = d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (!isS2(id) || s2on())), hasS2 = d => d.base.concat(d.cards.map(c => c[0])).some(isS2), fit = d => vis(d) && !BF.checkDeck(d).length, fitNet = d => fit(d) && !hasS2(d);
+  const isS2 = id => id > 200, s2on = () => feat('set2') && !!BF.INIT2, vis = d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (!isS2(id) || s2on() || (s2of() && !BUILT(d.id)))), hasS2 = d => d.base.concat(d.cards.map(c => c[0])).some(isS2), fit = d => vis(d) && !BF.checkDeck(d).length, fitNet = d => fit(d) && !hasS2(d);
   const idb = (mode, f) => new Promise((ok, no) => { const q = indexedDB.open('bf-set2', 1); q.onupgradeneeded = () => q.result.createObjectStore('d'); q.onerror = () => no(q.error); q.onsuccess = () => { const t = q.result.transaction('d', mode), r = f(t.objectStore('d')); t.oncomplete = () => { q.result.close(); ok(r.result); }; t.onerror = () => no(t.error); }; });
   let s2v = null; const s2ver = m => VER + (m && m.decks && m.decks.some(hasS2) ? '+' + s2v : ''), s2miss = m => !!(m && m.decks && m.decks.some(d => d.base.concat(d.cards.map(c => c[0])).some(id => !C[id])));
   function s2install(d) { // d: {v: 版, js: カードとルールの処理, img: {番号: 画像}, decks: 構築済みデッキ, old: なくした構築済みデッキ}
@@ -4156,7 +4331,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   }
   const s2drop = () => { if (load('s2', null)) { save('s2', null); idb('readwrite', t => t.clear()).catch(() => {}); } };
   async function s2sync() { // サーバーの版が新しければ受け取る
-    if (!isAdm() && !isTst()) return; const d = await CL.getSet2(s2v); if (!d) return; await idb('readwrite', t => t.put(d, 'pack')).then(() => save('s2', d.v)).catch(e => console.warn(e)); const n = s2install(d); if ($('.prep')) home(); if (n) toast('第2弾のカードを読み込みました'); else toast('第2弾のカードの新しい版は、アプリを開き直すと使えます');
+    if (!isAdm() && !isTst()) return; const d = await CL.getSet2(s2v); if (!d) return; await idb('readwrite', t => t.put(d, 'pack')).then(() => save('s2', d.v)).catch(e => console.warn(e)); const n = s2install(d); if ($('.prep')) home(); else if (n && $('.bld') && DB) DB.again(); if (n) toast('第2弾のカードを読み込みました'); else toast('第2弾のカードの新しい版は、アプリを開き直すと使えます');
   }
   const admSync = () => { admBadge(); if (isAdm() || isTst()) s2sync().catch(e => console.warn(e)); else if (CL.role && CL.role() === '') s2drop(); if ($('.prep') && !layer.firstChild) home(); };
   const admBadge = () => { let e = $('#admb'); if (!admOn()) { if (e) e.remove(); return; } if (!e) { document.body.insertAdjacentHTML('beforeend', '<div id="admb"></div>'); e = $('#admb'); } e.textContent = tagName(); };
@@ -4566,7 +4741,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     app.innerHTML = `<main class="prep"><div class="pbg" aria-hidden="true"></div><div class="pfr" aria-hidden="true">${['tl', 'tr', 'bl', 'br'].map(k => ORN.replace('%', k)).join('')}</div><div class="pnav"><button id="tb" class="txt">‹ タイトルに戻る</button>${modeBar()}<div class="tsnd">${acctBtn()}<button id="recs" class="tbgm">対戦の記録</button>${sndBtns()}</div></div><h1>対戦の準備</h1><div class="prule"></div>${admOn() ? `<p class="mdn"><b>${modes()[1][1]}中</b>${modes()[1][2]}</p>` : ''}${PM ? PM.bar() : ''}
 <section class="pduel" aria-label="対戦するデッキ">${side('my', 'あなた')}<div class="pmid"><img class="pgem" src="${src('title-gem')}" alt=""><button class="pgo" id="go" ${ok.length ? '' : 'disabled'}>対戦を始める</button><div class="pgo2s"><button class="pgo2" id="rnd" ${ok.length ? '' : 'disabled'}><span class="nb">ランダム</span><span class="nb">対戦</span><small>${ptUi() ? '相手のデッキはおまかせ' : 'CPUのデッキをランダムに選んで開始'}</small></button><button class="pgo2" id="mir" ${ok.some(d => d.id === opt.my) ? '' : 'disabled'}><span class="nb">ミラー</span><span class="nb">デッキ</span><span class="nb">対戦</span><small>${ptUi() ? '相手もあなたと同じデッキ' : 'CPUもあなたと同じデッキで開始'}</small></button><button class="pgo2 ${netNo ? 'off' : ''}" id="onl"><span class="nb">オンライン</span><span class="nb">対戦</span><small>${netNo || '友達と合言葉で対戦'}</small></button></div></div>${side('cpu', 'CPU')}</section>
 ${admOn() ? `<div class="tstb"><button class="pgo2" id="tst" ${ok.length ? '' : 'disabled'}>カード検証テスト<small>初期キャラと最初の手札を決めて開始(${isTst() ? '対戦テスト' : '管理者'}用)</small></button></div>` : ''}<section class="psets" aria-label="対戦の設定">${seg('level', 'CPUの難易度', [['normal', 'ノーマル'], ['hard', 'ハード']])}${seg('first', '先攻', [['r', 'サイコロ'], ['0', 'あなた'], ['1', 'CPU']])}${seg('show', '使ったカード', [['tap', 'タップで消す'], ['quick', '瞬間表示']])}${seg('open', 'CPUの手札', [[false, '隠す'], [true, '見せる']])}${seg('undo', '巻き戻し回数', [[0, 'なし'], [1, '1回'], [2, '2回']])}</section>
-<section class="pdecks"><div class="pdh"><h2>デッキ</h2><div class="pdb2"><a id="build" class="pdbl" href="https://deck.buccaneer-fantasy.com/" target="_blank" rel="noopener">デッキを構築する<small>別のタブで開きます</small></a><button id="pickimg">＋ 画像からデッキを登録</button></div><input type="file" accept="image/*" id="file" hidden></div><p class="pnote">デッキ構築アプリの「画像を共有」で作った画像を選ぶと、カードと枚数を読み取ります。<button id="howto" class="lnk">登録のやり方を見る</button></p>
+<section class="pdecks"><div class="pdh"><h2>デッキ</h2><div class="pdb2">${bldOn() ? '' : '<a id="build" class="pdbl" href="https://deck.buccaneer-fantasy.com/" target="_blank" rel="noopener">デッキを構築する<small>別のタブで開きます</small></a>'}<button id="pickimg">＋ 画像からデッキを登録</button></div><input type="file" accept="image/*" id="file" hidden></div><p class="pnote">${bldOn() ? '「デッキ画像を共有」やデッキ構築アプリで作った画像' : 'デッキ構築アプリの「画像を共有」で作った画像'}を選ぶと、カードと枚数を読み取ります。<button id="howto" class="lnk">登録のやり方を見る</button></p>
 ${grouped(decks.filter(vis), d => `<button class="pdk ${PM && !PM.usable(d) ? 'lkd' : ''} ${d.id === opt.my ? 'pme' : ''} ${d.id === opt.cpu ? 'pcp' : ''}" data-dk1="${decks.indexOf(d)}"><span class="pim">${d.leader || d.base[0] ? img(d.leader || d.base[0]) : `<img src="${src('back')}" alt="">`}${d.id === opt.my || d.id === opt.cpu ? `<i>${[d.id === opt.my && 'あなた', d.id === opt.cpu && 'CPU'].filter(Boolean).join('・')}</i>` : ''}${BF.checkDeck(d).length ? '<i class="ng">使えません</i>' : ''}${PM && PM.tag(d) ? `<u class="lkt">${PM.tag(d)}</u>` : ''}</span><span class="pnm">${brk(d.name, 6)}</span></button>`, PM && !PM.canBuild() ? '<p class="pnote lkn">自由にデッキを組む機能は、Lv3で解放されます。</p>' : '<button class="pdk pnew" id="mk"><span class="pim"><b aria-hidden="true">＋</b></span><span class="pnm">デッキを作る</span></button>')}</section></main>`;
     const keep = (k, v) => { opt[k] = v; save('opt', opt); const y = scrollY; home(); scrollTo(0, y); };
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set, v = b.dataset.val; if (k === 'level' && v === 'hard' && opt.level !== 'hard') { opt.show = 'quick'; opt.open = false; } keep(k, k === 'open' ? v === 'true' : k === 'undo' ? +v : v); const e = $(`[data-set="${k}"][data-val="${v}"]`); if (e) e.focus({ preventScroll: true }); });
@@ -4575,8 +4750,9 @@ ${grouped(decks.filter(vis), d => `<button class="pdk ${PM && !PM.usable(d) ? 'l
     sndOn(); if ($('#tst')) $('#tst').onclick = () => testDlg('my'); $('#tb').onclick = title; $('#go').onclick = () => { scrollTo(0, 0); BF.sound.on(opt.se); start(); }; $('#rnd').onclick = async () => { const R = [['all', '全てのデッキからランダムに選ぶ', ok], ['nost', 'スターターデッキ以外のデッキからランダムに選ぶ', ok.filter(d => dkCat(d) !== 2)], ['mine', '登録したデッキからのみランダムに選ぶ', ok.filter(d => !dkCat(d))]].filter(x => x[2].length), k = await choose('ランダム対戦', R.map(x => [x[0], `${x[1]}(${x[2].length}個)`]).concat([['no', 'やめる']]), 'CPUのデッキを選ぶ範囲を決めてください。あなたのデッキと違うものを優先して選びます。'); const P = (R.find(x => x[0] === k) || [])[2]; if (!P) return; const L = P.filter(d => d.id !== opt.my), A = L.length ? L : P, d = A[Math.floor(Math.random() * A.length)]; scrollTo(0, 0); BF.sound.on(opt.se); start(d, 'ランダム'); }; $('#mir').onclick = () => { scrollTo(0, 0); BF.sound.on(opt.se); start(D('my'), 'ミラー'); }; $('#onl').onclick = () => netNo || BF.DEV ? PM.whyBox() : online(); $('#howto').onclick = howto; $('#recs').onclick = records; if ($('#mk')) $('#mk').onclick = () => { scrollTo(0, 0); edit({ id: 'd' + Date.now(), name: '新しいデッキ', leader: null, base: [], cards: [] }, 'make'); }; $('#pickimg').onclick = () => PM && !PM.canBuild() ? toast('デッキを組む機能は、Lv3で解放されます') : $('#file').click(); $('#file').onchange = e => e.target.files[0] && importImg(e.target.files[0]);
     const z = $('.pdecks'); z.ondragover = e => { e.preventDefault(); z.classList.add('over'); }; z.ondragleave = () => z.classList.remove('over'); z.ondrop = e => { e.preventDefault(); z.classList.remove('over'); e.dataTransfer.files[0] && (!PM || PM.canBuild()) && importImg(e.dataTransfer.files[0]); };
     app.querySelectorAll('[data-dk1]').forEach(b => b.onclick = async () => {
-      const i = +b.dataset.dk1, d = decks[i], bad = BF.checkDeck(d).length; const df = dflt(d), cq = choose(d.name, (bad ? [] : (PM && !PM.usable(d) ? (dkCat(d) === 1 ? [['get', 'ショップで解放する']] : []) : [['my', '自分のデッキにする']]).concat([['cpu', 'CPUのデッキにする']])).concat(PM && !PM.canBuild() ? [] : [['ed', 'デッキを見る・編集する']], df && !same(d, df) ? [['rs', 'デフォルトに戻す']] : [], dkCat(d) ? [] : [['del', 'このデッキを消去する']], [['no', '閉じる']]), deckSum(d, bad), { html: true }); if (!bad) layer.querySelector('.dlg').classList.add('dkm'); const r = await cq;
+      const i = +b.dataset.dk1, d = decks[i], bad = BF.checkDeck(d).length; const df = dflt(d), cq = choose(d.name, (bad ? [] : (PM && !PM.usable(d) ? (dkCat(d) === 1 ? [['get', 'ショップで解放する']] : []) : [['my', '自分のデッキにする']]).concat([['cpu', 'CPUのデッキにする']])).concat(bldOn() ? [['see', '中身を絵で見る']] : [], PM && !PM.canBuild() ? [] : bldOn() ? [['ed', '編集する'], ['cp', 'コピーする']] : [['ed', 'デッキを見る・編集する']], df && !same(d, df) ? [['rs', 'デフォルトに戻す']] : [], dkCat(d) ? [] : [['del', bldOn() ? '消去する' : 'このデッキを消去する']], [['no', '閉じる']]), deckSum(d, bad), { html: true }); if (bldOn()) layer.querySelector('.dlg').classList.add('dkb'); else if (!bad) layer.querySelector('.dlg').classList.add('dkm'); const r = await cq;
       if (r === 'my' || r === 'cpu') return keep(r, d.id); if (r === 'get') return PM.buyDeck(d); if (r === 'ed') return scrollTo(0, 0), edit(cpy(d), false);
+      if (r === 'see') return DB.view(d, PM && !PM.canBuild() ? null : () => { scrollTo(0, 0); edit(cpy(d), false); }); if (r === 'cp') { const n = { ...cpy(d), id: 'd' + Date.now(), name: d.name.replace(/^\d\d-/, '').slice(0, 26) + 'のコピー', at: Date.now() }; n.orig = { leader: n.leader, base: cpy(n.base), cards: cpy(n.cards) }; decks.push(n); save('decks', decks); keep('my', opt.my); return toast(`「${n.name}」を作りました`); }
       if (r === 'rs' && await resetDeck(d)) { save('decks', decks); keep('my', opt.my); toast('デフォルトに戻しました'); }
       if (r === 'del' && await choose('デッキを消しますか', [['yes', `「${d.name}」を消す`], ['no', 'やめる']], '消すと元に戻せません。') === 'yes') { decks.splice(i, 1); save('decks', decks); keep('my', opt.my); }
     });
@@ -4600,7 +4776,9 @@ ${grouped(decks.filter(vis), d => `<button class="pdk ${PM && !PM.usable(d) ? 'l
   }
   // デッキを「登録したデッキ」「構築済みデッキ」「スターターデッキ」に分けて並べる。add は登録したデッキの最後に置くボタン
   const DKC = ['登録したデッキ', '構築済みデッキ', 'スターターデッキ'];
-  const grouped = (list, tile, add) => DKC.map((h, c) => { const L = c ? BF.DECKS.map(b => list.find(d => d.id === b.id)).filter(d => d && dkCat(d) === c) : list.filter(d => !dkCat(d)); return L.length || (!c && add) ? `<h3 class="pdc">${h}</h3><div class="pgrid">${L.map(tile).join('')}${c ? '' : add || ''}</div>` : ''; }).join('');
+  // 更新が新しい順。更新の日時がない前のデッキは、作った日時(番号に入っている)で並べる
+  const atOf = d => d.at || +(/^d(\d{13})$/.exec(d.id) || [])[1] || 0, newer = L => bldOn() ? L.map((d, i) => [d, i]).sort((a, b) => atOf(b[0]) - atOf(a[0]) || b[1] - a[1]).map(x => x[0]) : L;
+  const grouped = (list, tile, add) => DKC.map((h, c) => { const L = c ? BF.DECKS.map(b => list.find(d => d.id === b.id)).filter(d => d && dkCat(d) === c) : newer(list.filter(d => !dkCat(d))); return L.length || (!c && add) ? `<h3 class="pdc">${h}</h3><div class="pgrid">${L.map(tile).join('')}${c ? '' : add || ''}</div>` : ''; }).join('');
   // デッキを最初の中身に戻す(構築済み・スターターは配布時の中身、登録したデッキは最初に保存した中身)。名前はそのまま
   async function resetDeck(d) { const df = dflt(d); if (!df || await choose('デフォルトに戻しますか', [['yes', 'デフォルトに戻す'], ['no', 'やめる']], `「${d.name}」を${BUILT(d.id) ? '最初から入っていた' : '最初に保存した'}内容に戻します。いまの変更は消えます。`) !== 'yes') return false; Object.assign(d, { leader: df.leader, base: cpy(df.base), cards: cpy(df.cards) }); const i = decks.findIndex(x => x.id === d.id); if (i >= 0) decks[i] = d; return true; }
   // デッキの中身を種類ごとに文字で見せる
@@ -4645,7 +4823,11 @@ ${grouped(decks.filter(vis), d => `<button class="pdk ${PM && !PM.usable(d) ? 'l
   // ---------- デッキの確認と修正
   const noLead = id => id >= 25 && id <= 27;
   // st: 保存する先。なければCPU戦のデッキ(decks)。対人戦デッキの時は meta.js の STORE
-  function edit(d, isNew, warn, st) {
+  function edit(d, isNew, warn, st) { return bldOn() ? DB.edit(d, isNew, warn, st) : editOld(d, isNew, warn, st); }
+  // デッキの保存(新しいデッキ構築)
+  const store = (d, fixed) => { d.at = Date.now(); if (!fixed && !d.orig) d.orig = { leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; const i = decks.findIndex(x => x.id === d.id); if (i < 0) { decks.push(d); opt.my = d.id; } else decks[i] = d; save('decks', decks); save('opt', opt); home(); };
+  // 前からのデッキ編集の画面。新しいデッキ構築を全員に公開したら消してよい
+  function editOld(d, isNew, warn, st) {
     const lk = (id, n) => { const k = PM && !hasS2(d) ? PM.count(d, id) : 0; return k ? `<span class="entl">あと${k}枚</span>` : ''; };
     // テストプレイでは、持っていなくてもルミナ・アニマを枚数で選べる。まだ選んでいない時は、持っている分が入る(今までと同じ)
     const tv = admOn() && tester() && !st, tvx = () => (d.tv ? FV.pick(cpy(d)) : fvOn(cpy(d))).vx || { m: {}, h: {} }, vb = (id, n, X) => { const L = ['h', 'm'].filter(v => FV.can(v, id)); return L.length ? `<div class="tvb">${L.map(v => { const c = X[v][id] || 0; return `<button data-tv="${v}${id}" class="${v} ${c ? 'on' : ''}" aria-label="${v === 'm' ? 'アニマ' : 'ルミナ'} ${c}枚。押すと枚数が変わります">${v === 'm' ? 'アニマ' : 'ルミナ'} ${c}</button>`; }).join('')}</div>` : ''; };
@@ -4676,7 +4858,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   function saveAs(d) {
     dlg('新しいデッキとして保存', `<label class="snm">デッキ名<br><input type="text" id="snm" maxlength="30" value="${esc(dkCat(d) ? d.name.replace(/^\d+-/, '') + '改' : d.name + 'のコピー')}"></label><p>保存すると「登録したデッキ」に追加されます。元のデッキは変わりません。</p>`, '<button class="pri" id="sok">保存する</button><button id="scx">やめる</button>', { small: true });
     const f = $('#snm'); f.focus(); f.select(); $('#scx').onclick = closeDlg;
-    const go = () => { const n = { id: 'd' + Date.now(), name: f.value.trim() || '名前のないデッキ', leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; if (d.tv) n.tv = cpy(d.tv); n.orig = { leader: n.leader, base: cpy(n.base), cards: cpy(n.cards) }; decks.push(n); save('decks', decks); closeDlg(); home(); toast(`「${n.name}」を登録したデッキに追加しました`); };
+    const go = () => { const n = { id: 'd' + Date.now(), at: Date.now(), name: f.value.trim() || '名前のないデッキ', leader: d.leader, base: cpy(d.base), cards: cpy(d.cards) }; if (d.tv) n.tv = cpy(d.tv); n.orig = { leader: n.leader, base: cpy(n.base), cards: cpy(n.cards) }; decks.push(n); save('decks', decks); closeDlg(); home(); toast(`「${n.name}」を登録したデッキに追加しました`); };
     $('#sok').onclick = go; f.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
   }
   // ---------- 窓
@@ -5470,6 +5652,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   if (BUILD) { setTimeout(upCheck, 4000); setInterval(upCheck, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) upCheck(); }); }
   if (navigator.standalone && screen.height >= 780 && /iPhone/.test(navigator.userAgent)) document.documentElement.classList.add('hsa'); // ホーム画面から開いたiPhone(ホームボタンなし): 下端のスワイプはiOSの操作になるので、対戦画面の下を空ける
   PM = BF.meta({ $, esc, load, save, dlg, choose, closeDlg, toast, img, src, snd, layer, app, opt, CL, dkCat, wait, edit, home, deckSum, feat, stage, tester, cut: CUT, decks: () => decks, isS2d: hasS2, dbl: () => flg.dbl, push: () => {}, login: account });
+  DB = BF.deckb({ $, esc, dlg, choose, closeDlg, toast, src, layer, app, hold, cpy, same, num, noLead, home, saveAs, store, dflt, s2of, built: BUILT, pm: () => PM, testing: () => admOn() && tester(), owned: d => fvOn(d) });
   BF.ui = { pm: PM, src, s2install, title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); const go = () => { if (!resume()) title(); }; if (load('s2', null)) Promise.race([idb('readonly', t => t.get('pack')).then(d => d && s2install(d)).catch(e => console.warn(e)), wait(4000)]).then(go); else go();
 })();
 </script>
