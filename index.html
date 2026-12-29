@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="289f0805c2"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ddddfa7f59"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -778,11 +778,11 @@ img[style*="visibility: hidden"]~.lvb,img[style*="visibility: hidden"]~.lvp{disp
 .tvn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.tvn p{flex:1 1 320px;margin:0;font-size:13px;line-height:1.7;color:#cdbb98}.tvb{display:flex;gap:4px;margin-top:5px}.edit .tvb button{flex:1;min-width:0;min-height:32px;margin:0;padding:3px 2px;font:400 12px/1.3 var(--sans);letter-spacing:0;white-space:nowrap;color:#b9ab8e;background:#17110b;border:1px solid #57452a;border-radius:5px}.edit .tvb button.on{font-weight:700;color:#1d1a16}.edit .tvb .h.on{background:linear-gradient(#f4f6f8,#a9b2ba);border-color:#dfe5ea}.edit .tvb .m.on{background:linear-gradient(#ffeeb0,#c9973f);border-color:#e0b860}
 /* 効いている効果のアイコン(PC以外)と、押すと出る内容の窓。どちらも対戦欄の中に並べ、盤面の高さを変えない */
 .efks{display:flex;flex-wrap:wrap;gap:4px}.efk{position:relative;width:32px;height:30px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}.efk .ic,.two .efk .ic{width:28px;height:28px;margin:0;border-radius:7px}.efk .ic svg{width:21px;height:21px}.efk .ic b{font-size:15px}.efk>b{position:absolute;right:-2px;top:-3px;min-width:15px;padding:0 3px;border-radius:8px;background:#f1d27a;color:#1b1410;font-size:11px;line-height:15px;text-align:center}.efk.on .ic{outline:2px solid #ffe08a;outline-offset:1px}
-.efw{position:fixed;z-index:8;width:min(330px,calc(100vw - 16px));max-height:33vh;max-height:33.3dvh;display:flex;flex-direction:column;padding:8px 10px;background:#12211ff7;border:2px solid #3fa595;border-radius:10px;box-shadow:0 10px 30px #000;touch-action:none;-webkit-user-select:none;user-select:none;cursor:move}.efw.bad{background:#2a1512f7;border-color:#c2483a}.efw h4{margin:0 30px 6px;flex:none;font:700 13.5px/1.4 var(--sans);text-align:center;color:#ecd08a}.efw #efx{position:absolute;right:0;top:0;width:44px;height:40px;min-height:0;padding:0;border:0;background:none;font-size:22px;line-height:1}
+.efw{position:fixed;z-index:8;width:min(330px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;padding:8px 10px;background:#12211ff7;border:2px solid #3fa595;border-radius:10px;box-shadow:0 10px 30px #000;touch-action:none;-webkit-user-select:none;user-select:none;cursor:move}.efw.bad{background:#2a1512f7;border-color:#c2483a}.efw h4{margin:0 30px 6px;flex:none;font:700 13.5px/1.4 var(--sans);text-align:center;color:#ecd08a}.efw #efx{position:absolute;right:0;top:0;width:44px;height:40px;min-height:0;padding:0;border:0;background:none;font-size:22px;line-height:1}
 .efl{display:grid;gap:6px;overflow-y:auto;min-height:0;touch-action:pan-y}.efr{display:flex;gap:9px;align-items:center;text-align:left}.efr+.efr{border-top:1px solid #fff2;padding-top:6px}.efc{flex:none;width:42px;min-height:0;padding:0;border:0;background:none}.efc img{display:block;width:100%;border-radius:3px}.efr p{margin:0;min-width:0;font-size:14px;line-height:1.45}.efr b{display:block}.efr small{display:block;color:#cdbd9f;font-size:12px}
 .clm{display:block;font-size:12px;font-weight:700;line-height:1.5}.clm b{display:inline-block;margin:0 4px;padding:0 5px;border-radius:3px;color:#fff}.clm i{font-style:normal;color:var(--gold);margin-right:4px}.clv.bad{color:#ff9c8a}
-/* スマホの行動の窓。高さは画面の3分の1まで。入りきらない時は中を送る */
-.pop.phw{display:flex;flex-direction:column;width:min(350px,calc(100vw - 16px));max-width:none;min-width:0;max-height:33vh;max-height:33.3dvh;padding:8px;box-sizing:border-box}.phw:after{display:none}.phw:before,.efw:before{content:"";flex:none;width:40px;height:4px;margin:-2px auto 4px;border-radius:3px;background:#8a7a5c}.phw>.acts{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}.phw .acts h4{margin:0 44px 8px;min-height:24px;font-size:15px;touch-action:none}.phw:has(>.pzm) .acts h4{min-height:38px;display:grid;place-items:center}
+/* スマホの行動の窓。高さは中身に合わせる。画面に入りきらない時だけ中を送る */
+.pop.phw{display:flex;flex-direction:column;width:min(350px,calc(100vw - 16px));max-width:none;min-width:0;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:8px;box-sizing:border-box}.phw:after{display:none}.phw:before,.efw:before{content:"";flex:none;width:40px;height:4px;margin:-2px auto 4px;border-radius:3px;background:#8a7a5c}.phw>.acts{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}.phw .acts h4{margin:0 44px 8px;min-height:24px;font-size:15px;touch-action:none}.phw:has(>.pzm) .acts h4{min-height:38px;display:grid;place-items:center}
 .pzm{position:absolute;left:8px;top:8px;z-index:1;width:36px;min-height:0;padding:0;border:1px solid #a97f3a;border-radius:4px;background:none}.pzm img{display:block;width:100%;border-radius:3px}.phw>.clm{flex:none;text-align:center;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.phw:has(>.pzm)>.clm{margin:0 44px 4px}
 .phw:has(>.clm) .opts{position:sticky;bottom:0;background:#1b1410}.phw:has(>.clm) .acts h4{margin:0 0 4px;min-height:0}.phw:has(>.clm) .atn{margin:0 0 5px}.pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}.pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child) button{grid-column:auto;padding:4px 3px;font-size:12.5px}
 .pop.phw .acts .opts{grid-template-columns:1fr 1fr;gap:6px}.pop.phw .acts .opts button{min-height:44px;padding:4px 8px;font-size:13.5px;line-height:1.3}.phw .opts button:nth-child(odd):last-child,.phw .opts button:nth-child(odd):has(+#xx:last-child){grid-column:1/-1}.pop.phw #xx{position:absolute;right:4px;top:4px;width:auto;min-height:36px;padding:4px 10px;font-size:12.5px}
@@ -794,7 +794,7 @@ img[style*="visibility: hidden"]~.lvb,img[style*="visibility: hidden"]~.lvp{disp
 /* 縦の短いスマホでは、手札と装備を少し小さくして、その分を盤面に回す */
 @media(max-width:760px) and (max-height:720px){.hand .hc{width:59px;height:82px}.hand .cards{min-height:86px;padding:2px 4px}.side .eq,.side:has(.effs) .eq{width:45px;height:62px}.ctl .msg{min-height:36px}}
 @media(max-width:760px) and (max-height:600px){.hand .hc{width:49px;height:68px}.hand .cards{min-height:72px}.side .eq{width:39px;height:54px}.ctl .msg{min-height:20px}.ctl .msg .re-m{display:none}.hand .ctl .row button{min-height:34px}.battle{gap:2px}.board{gap:3px}.efk,.side button.cnt{height:26px;min-height:26px}.efk .ic{width:25px;height:25px}.phw .acts h4{margin-bottom:4px}.phw:has(>.pzm) .acts h4{min-height:34px}.pzm{width:32px}.pop.phw .acts .opts button{min-height:40px;padding:2px 6px;font-size:12.5px;line-height:1.25}.pop.phw .acts .opts{gap:4px}}
-@media(max-width:760px){.ov:has(.dmw.nr){background:none}.dlg.dmw.nr{width:min(350px,calc(100vw - 16px));max-height:33vh;max-height:33.3dvh}.dmw.nr .foot{display:none}body:has(.battle) #layer .dlg.dmw.nr h2{font-size:14px;line-height:1.35;padding:8px 10px 2px}body:has(.battle) #layer .dlg.dmw.nr h2:before{width:40px;height:4px;margin:-4px auto 3px}.dmw.nr .body{padding:2px 8px 8px}.dmw.nr .body p.hw{font-size:11.5px;line-height:1.35;margin:0 0 5px}.dmw.nr .dmg{gap:6px}.dmw.nr .dmg button{flex:1 1 0;width:auto;min-width:0;padding:4px 2px;gap:1px}.dmw.nr .dmg .im,.dmw.nr .dmg .im img{height:50px}.dmw.nr .dmg .equip .im img+img{margin-left:-20px}.dmw.nr .dmg small{font-size:10.5px;line-height:1.3}}
+@media(max-width:760px){.ov:has(.dmw.nr){background:none}.dlg.dmw.nr{width:min(350px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.dmw.nr .foot{display:none}body:has(.battle) #layer .dlg.dmw.nr h2{font-size:14px;line-height:1.35;padding:8px 10px 2px}body:has(.battle) #layer .dlg.dmw.nr h2:before{width:40px;height:4px;margin:-4px auto 3px}.dmw.nr .body{padding:2px 8px 8px}.dmw.nr .body p.hw{font-size:11.5px;line-height:1.35;margin:0 0 5px}.dmw.nr .dmg{gap:6px}.dmw.nr .dmg button{flex:1 1 0;width:auto;min-width:0;padding:4px 2px;gap:1px}.dmw.nr .dmg .im,.dmw.nr .dmg .im img{height:50px}.dmw.nr .dmg .equip .im img+img{margin-left:-20px}.dmw.nr .dmg small{font-size:10.5px;line-height:1.3}}
 @media(max-width:760px) and (max-height:600px){.dmw.nr .dmg .im,.dmw.nr .dmg .im img{height:32px}}
 @media(max-width:760px){.ov.mvd:has(.dmw.nr,.mvq.nr){background:none}}
 /* 新しい効果のアイコンを一度光らせる。開いている効果を受けているキャラなどを光らせる */
@@ -817,7 +817,7 @@ body:has(.prep .mdb) #admb{display:none}
 /* スマホ: 窓を開いている間は後ろの画面を止める。窓の中を端まで動かしても、後ろへ伝えない */
 .ov .body,.ov.pov,#tut{overscroll-behavior:contain}
 @media(pointer:coarse){html:has(#layer>.ov:not(.min),#packhost):not(:has(.battle)){overflow:hidden}}
-/* スマホの小窓の右上に、縮小と拡大のボタン。標準は画面の3分の1まで */
+/* スマホの小窓に、縮小と拡大のボタン。標準は中身に合わせた大きさ */
 .pzs{flex:none;display:flex;justify-content:flex-end;gap:6px;height:30px;margin:0 0 4px}.phw:has(#xx) .pzs{margin-right:62px}.pzs button{min-height:0;height:30px;min-width:50px;padding:0 9px;font-size:12.5px;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4}.pzs button[aria-pressed=true]{background:#d6a94f;color:#211a05}.pop.phw #xx{top:8px;right:8px;width:56px;height:30px;min-height:0!important;padding:0!important}.pop.phw:before{position:absolute;left:50%;top:3px;margin:0 0 0 -20px}.phw .acts h4,.phw:has(>.pzm) .acts h4{margin:0 0 6px;min-height:20px}.phw:has(>.pzm) .acts h4{margin-left:44px}.phw .efs,.phw .efs~h4{margin-left:0;margin-right:0}.phw:has(>.pzm) :is(.efs,.efs~h4){margin-left:44px}
 .phw:has(>.clm) .pzs{position:absolute;right:8px;top:8px;margin:0}.phw>.clm{margin:0 116px 4px 0!important;min-height:30px;white-space:normal;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 2px}.phw:has(>.pzm)>.clm{margin-left:44px!important}.phw:has(>.clm) .acts h4{margin-left:0}
 .pop.phw.pmax{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.phw.pmax .acts .opts{position:static}.phw.pmax .wkn{display:flex}
@@ -862,19 +862,19 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
 .hc.lv-foil:after{background:linear-gradient(128deg,rgba(235,242,255,.34),rgba(226,214,255,.12) 13%,#fff0 24%)}.hc.off.lv-foil:after{background:none;box-shadow:inset 0 0 0 1.5px #69717c,inset 0 0 0 2.5px rgba(8,10,14,.5)}
 /* 縦画面の小窓: 横画面と同じ形(カードを左に大きく、効果の文とボタンを右に) */
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin){--pw:122px;width:min(400px,52vw);max-width:none;min-height:calc(var(--pw)*1.3974 + 20px);padding-left:calc(var(--pw) + 18px)}
-html:not(.ls) .pop.phw:has(.cfx):not(.pmin){width:min(440px,56vw);max-height:min(330px,84dvh)}
+html:not(.ls) .pop.phw:has(.cfx):not(.pmin){width:min(440px,56vw);max-height:calc(100dvh - 16px)}
 html:not(.ls) .pop.phw.pmax:has(>.pzm){--pw:200px;width:min(560px,74vw);max-height:calc(100dvh - 16px)}
 html:not(.ls) .pop.phw:not(.pmin)>.pzm{width:var(--pw)}
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin) :is(.acts h4,.efs,.efs~h4){margin-left:0!important}html:not(.ls) .pop.phw:has(>.pzm):not(.pmin)>.clm{margin-left:0!important}
 html:not(.ls) .pop.phw:not(.pmin) .acts:has(.cfx){display:flex;flex-direction:column}html:not(.ls) .pop.phw .acts:has(.cfx)>*{flex:none}
 html:not(.ls) .pop.phw .acts:has(.cfx) h4{min-height:0;margin-bottom:4px}
-html:not(.ls) .pop.phw .acts>.cfx{flex:0 1 auto;min-height:58px;overflow-y:auto;touch-action:pan-y;margin:0 0 6px;padding:5px 8px;border:1px solid #57452a;border-radius:6px;background:linear-gradient(#0f0b07 40%,#0f0b0700) 0 0/100% 30px local no-repeat,linear-gradient(#0f0b0700,#0f0b07 60%) 0 100%/100% 34px local no-repeat,linear-gradient(#d6a94f55,#d6a94f00) 0 0/100% 9px no-repeat,linear-gradient(#d6a94f00,#d6a94f88) 0 100%/100% 12px no-repeat,#0f0b07;color:#f3ead6;font-size:12.5px;line-height:1.5;text-align:left}
+html:not(.ls) .pop.phw .acts>.cfx{flex:none;overflow:visible;margin:0 0 6px;padding:5px 8px;border:1px solid #57452a;border-radius:6px;background:#0f0b07;color:#f3ead6;font-size:12.5px;line-height:1.5;text-align:left}
 .cfx p{margin:0;text-align:left;text-wrap:wrap;word-break:normal}.cfx p+p{margin-top:2px}
 .cfx b{display:inline-block;margin-right:5px;padding:0 5px;border-radius:3px;background:#5b4a2c;color:#fff;font-size:11px;line-height:1.5}
 .cfx b:is([data-k=起動],[data-k=反撃]){background:#8a6410}.cfx b[data-k=自動]{background:#2f5663}.cfx b[data-k=登場]{background:#44701f}.cfx b:is([data-k=成功],[data-k=設置]){background:#8a2c1d}.cfx b[data-k=命中]{background:#24579a}.cfx b[data-k=反応]{background:#9a5a1c}.cfx b:is([data-k=覚醒],[data-k=初期]){background:#6d675a}
 html:not(.ls) .pop.phw .acts:has(.cfx) .opts button:disabled>i{display:none!important}html:not(.ls) .pop.phw .acts:has(.cfx) .opts button small{font-size:10.5px;line-height:1.25}html:not(.ls) .pop.phw .acts:has(.cfx) .opts button{min-height:34px}
 .cfx .er{color:#ffcf7d;font-size:11.5px}
-html:not(.ls) .pop.phw:has(>.pzm):has(.abi):not(.pmin):not(.pmax){width:min(440px,60vw);max-height:min(330px,84dvh)}
+html:not(.ls) .pop.phw:has(>.pzm):has(.abi):not(.pmin):not(.pmax){width:min(440px,60vw);max-height:calc(100dvh - 16px)}
 html:not(.ls) .pop.phw .acts .opts button:has(>.abi){grid-column:1/-1;min-height:36px;padding:3px 10px;line-height:1.3}
 html:not(.ls) .pop.phw .acts .opts button.bas:not(:disabled):has(+.bas:not(:disabled)),html:not(.ls) .pop.phw .acts .opts button.bas:not(:disabled)+.bas:not(:disabled){grid-column:auto}
 html:not(.ls) .pop.phw .acts .opts button.bas:disabled{min-height:28px;padding:2px 10px}
@@ -882,13 +882,13 @@ html:not(.ls) .pop.phw .acts .opts button.bas:disabled>i{display:none!important}
 html:not(.ls) .pop.phw .acts .opts button.bas:disabled>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
 html:not(.ls) .pop.phw .acts .opts button:has(>.abi) .why{font-size:11px}
 html:not(.ls) .pop.phw :is(#xx,.pzs [data-pz]){width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}
-html:not(.ls) .pop.phw :is(#xx,.pzs [data-pz]):after{font:700 22px/1 var(--sans)}
-html:not(.ls) .pop.phw #xx:after{content:"×"}html:not(.ls) .pop.phw [data-pz=min]:after{content:"−"}html:not(.ls) .pop.phw [data-pz=max]:after{content:"+"}
+html:not(.ls) .pop.phw :is(#xx,.pzs [data-pz]):after{display:block;width:16px;height:16px}
+html:not(.ls) .pop.phw #xx:after{content:"";background:var(--gp);transform:rotate(45deg)}html:not(.ls) .pop.phw [data-pz=min]:after{content:"";background:var(--gm)}html:not(.ls) .pop.phw [data-pz=max]:after{content:"";background:var(--gp)}
 html:not(.ls) .pop.phw .pzs{height:32px}
 html:not(.ls) .pop.phw:has(#xx) .pzs{margin-right:0}html:not(.ls) .pop.phw #xx{right:88px}
 html:not(.ls) .pop.phw.pmin [data-pz=min],html:not(.ls) .pop.phw.pmax [data-pz=min]{order:1}
-html:not(.ls) .pop.phw.pmin [data-pz=min]:after{content:"+"}html:not(.ls) .pop.phw.pmin [data-pz=max]:after{content:"−"}
-html:not(.ls) .pop.phw.pmax [data-pz=min]:after{content:"+"}html:not(.ls) .pop.phw.pmax [data-pz=max]:after{content:"−"}
+html:not(.ls) .pop.phw.pmin [data-pz=min]:after{content:"";background:var(--gp)}html:not(.ls) .pop.phw.pmin [data-pz=max]:after{content:"";background:var(--gm)}
+html:not(.ls) .pop.phw.pmax [data-pz=min]:after{content:"";background:var(--gp)}html:not(.ls) .pop.phw.pmax [data-pz=max]:after{content:"";background:var(--gm)}
 html:not(.ls) .pop.phw.pmin [data-pz=max],html:not(.ls) .pop.phw.pmax [data-pz=min]{opacity:.35;pointer-events:none}
 html:not(.ls) .pop.phw.pmin:has(#xx) .pzs{right:8px}html:not(.ls) .pop.phw.pmin .acts h4{margin-right:84px!important}html:not(.ls) .pop.phw.pmin:has(#xx) .acts h4{margin-right:124px!important}
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin){min-height:calc(var(--pw)*1.3974 + 58px)}
@@ -898,16 +898,39 @@ html:not(.ls) .pop.phw:has(>.pzm):not(.pmin)>.pzs [data-pz]{flex:none;width:calc
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin) #xx{top:8px;right:auto;left:8px;width:calc((var(--pw) - 10px)/3)}
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin) .acts h4{height:32px;min-height:0;margin:0 0 6px;display:grid;place-items:center;font-size:14.5px;line-height:16px;overflow:hidden}
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin)>.pzs [data-pz]:not(#xx){flex:none;width:calc((var(--pw) - 10px)/3)}
-html:not(.ls) .pop.phw #xx:after{transform:translateY(-1px)}
-html:not(.ls) .pop.phw .pzs .pzx{flex:none;width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}html:not(.ls) .pop.phw .pzs .pzx:after{content:"×";font:700 22px/1 var(--sans);transform:translateY(-1px)}
+html:not(.ls) .pop.phw .pzs .pzx{flex:none;width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}html:not(.ls) .pop.phw .pzs .pzx:after{content:"";width:16px;height:16px;background:var(--gp);transform:rotate(45deg)}
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin)>.pzs .pzx{width:calc((var(--pw) - 10px)/3)}
 html:not(.ls) .pop.phw:not(.pmin):has(.pzx)>.clm{margin-right:120px!important}
 html:not(.ls) .pop.phw:has(>.pzm):not(.pmin) .acts>:is(.src,.efs)+h4{height:auto}
 html:not(.ls) .pop.phw .acts .opts:has(.aic+img){grid-template-columns:1fr}
 html:not(.ls) .pop.phw .acts .opts:has(.swb){grid-template-columns:1fr}
 html:not(.ls) .pop.phw .acts .opts:has(.swb) button:disabled{min-height:28px;padding:2px 10px}html:not(.ls) .pop.phw .acts .opts:has(.swb) button:disabled>span{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px}html:not(.ls) .pop.phw .acts .opts:has(.swb) .why{font-size:11px}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax){--pw:112px;width:var(--dw,236px);max-width:none;min-height:0;max-height:calc(100dvh - 10px);padding:8px;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);grid-template-rows:32px repeat(2,minmax(calc((var(--pw)*1.3974 - 6px)/2),auto)) auto;gap:6px 8px;overflow:hidden auto}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) :is(.acts,.acts .opts){display:contents}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts h4{grid-column:2;grid-row:1;margin:0!important;font-size:13px;line-height:15px}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .cfx{grid-column:1/-1;grid-row:4;margin:0;min-height:0}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts :is(.atn,.lxw,button:not(#xx)){grid-column:1/-1;margin:0}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts .opts button.bas:not(#xx){grid-column:2;grid-row:2;min-height:0;padding:3px 4px;flex-direction:column;gap:2px}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts .opts button.bas~button.bas:not(#xx){grid-row:3}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts .opts button.bas:disabled>span{display:block}
+html:not(.ls) .pop.phw.dock.dock.dock.dock.pmin{width:var(--dw,236px)}
 html:not(.ls) .pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child):not(:has(img)){grid-template-columns:1.3fr 1fr 1fr!important}html:not(.ls) .pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child) button{font-size:11.5px;padding:4px 1px}
-html:not(.ls) .pop.phw:has(>.pzm):not(.pmin):not(.pmax),html:not(.ls) .pop.phw:has(.cfx):not(.pmin):not(.pmax),html:not(.ls) .pop.phw:has(>.pzm):has(.abi):not(.pmin):not(.pmax){--pw:112px;width:min(374px,calc(100vw - 16px));max-height:max(33.3dvh,250px)}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts .opts #xx{grid-area:auto}
+html:not(.ls) .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax){--pw:112px;max-width:none;max-height:calc(100dvh - 10px);min-height:calc(var(--pw)*1.3974 + 188px)}
+html:not(.ls) .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas:not(#xx){position:absolute;left:8px;top:calc(var(--pw)*1.3974 + 52px);width:var(--pw);height:60px;min-height:0;margin:0;padding:3px 4px;flex-direction:column;gap:1px}
+html:not(.ls) .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas~button.bas:not(#xx){top:calc(var(--pw)*1.3974 + 118px)}
+html:not(.ls) .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas:disabled>span{display:block}
+html:not(.ls) .pop.phw .cfx.sm{font-size:11px;line-height:1.36;padding:3px 7px}html:not(.ls) .pop.phw .cfx.sm :is(b,.er,.bdn){font-size:10.5px}
+html:not(.ls) .pop.phw.dock.dock.dock.dock .acts .opts button.bas:disabled{justify-content:center;text-align:center}html:not(.ls) .pop.phw.dock.dock.dock.dock .acts .opts button.bas:disabled :is(.abl,.why){display:block;text-align:center}
+html:not(.ls) .pop.phw.dk2.dk2.dk2.dk2 .acts .opts button.bas:disabled{justify-content:center;text-align:center}html:not(.ls) .pop.phw.dk2.dk2.dk2.dk2 .acts .opts button.bas:disabled :is(.abl,.why){display:block;text-align:center}
+html:not(.ls) .pop.phw .pzs{--gm:linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/16px 2px no-repeat;--gp:linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/16px 2px no-repeat,linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/2px 16px no-repeat}
+html:not(.ls) .pop.phw :is(#xx,.pzx){--gp:linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/18px 2px no-repeat,linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/2px 18px no-repeat}html:not(.ls) .pop.phw #xx:after,html:not(.ls) .pop.phw .pzs .pzx:after{width:18px;height:18px}
+html:not(.ls) .pop.phw #xx,html:not(.ls) .pop.phw .pzs button{justify-items:center;align-items:center;place-content:center}
+html:not(.ls) .pop.phw :is(#xx,.pzx,[data-pz]){gap:0!important}
+html:not(.ls) .pop.phw:is(.dock,.dk2) .acts .opts button.bas .why{word-break:normal;overflow-wrap:anywhere;text-wrap:balance}
+html:not(.ls) .pop.phw.pmax .acts .opts button.bas .why{text-align:left!important;align-self:flex-start!important;justify-self:start!important;margin-left:0!important;margin-right:0!important}html:not(.ls) .pop.phw.pmax .acts .opts button.bas{text-align:left!important}
+html:not(.ls) .pop.phw:has(>.pzm):not(.pmin):not(.pmax),html:not(.ls) .pop.phw:has(.cfx):not(.pmin):not(.pmax),html:not(.ls) .pop.phw:has(>.pzm):has(.abi):not(.pmin):not(.pmax){--pw:112px;width:min(400px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+html:not(.ls) .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax){--pw:122px;width:min(400px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}html:not(.ls) .pop.phw.dock.dock.dock.dock.pmin{width:auto}
 html:not(.ls) .pop.phw.pmax:has(>.pzm):not(.pmin),html:not(.ls) .pop.phw.pmax:has(.cfx):not(.pmin){--pw:158px;width:min(420px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
 /* 攻撃力・防御力の増減は、スマホでは合計だけを大きく出す(内訳はキャラを押した時の小窓) */
 @media(max-width:760px){.ad:has(.sum) i:not(.sum){display:none}.inf .ad .sum,.inf.has .ad .sum{display:inline-block}.board .inf .ad i{font-size:12.5px;line-height:15px;padding:0 2px}}
@@ -922,6 +945,18 @@ html:not(.ls) .pop.phw.pmax:has(>.pzm):not(.pmin),html:not(.ls) .pop.phw.pmax:ha
 @media(max-width:760px){.cell.can:after,.cell.can.weak:after{left:2px;right:auto;top:auto;bottom:2px;width:30px;padding:1px 0;font-size:11px;line-height:13px;letter-spacing:0;white-space:pre-line;text-align:center}.tdk .tdb b{font-size:11.5px;white-space:nowrap}}
 /* 「盤面を見る」「自分の手札を見る」に枠を付け、押せると分かるようにする */
 .dlg .foot button.txt:is(#mn,#hv){border:1px solid #8a7347;border-radius:8px;background:#2a1f13;color:#f1dfb4;padding:4px 12px}
+/* 高さを3分の1に抑えるために隠したり縮めたりしていた物を、元に戻す */
+.pop.phw:not(.pmin) .wkn{display:flex}.pop.phw:not(.pmin)>.clm~.acts .atn,.pop.phw .efs~.atn{font-size:12.5px;line-height:1.45}
+@media(max-width:760px){.dlg.dmw.nr .dmg b{font-size:12px;letter-spacing:-.03em;white-space:nowrap}.dlg.dmw.nr .body p.hw{font-size:13px;line-height:1.45}.dlg.dmw.nr .dmg small{font-size:11.5px}}
+html:not(.ls) .dlg.dmw.nr .dmg :is(.im,.im img){height:84px}
+/* デッキ構築の絞り込み: スマホでは虫眼鏡を押した時だけ開く。閉じている間も、何で絞っているかは横に書く */
+#bfo,.bfs{display:none}.bco .lnk i{font-style:normal}
+@media(max-width:760px),(max-height:480px){.bct{padding-top:4px}.bct:not(.fo)>:not(.bco){display:none}.bco{order:-1;gap:8px;min-height:40px}.bco>span{flex:none;font-size:13px}.bfs{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13.5px/1.4 var(--sans);color:#ffe3a0}.bco .lnk{flex:none;min-height:38px;padding:4px 10px;font-size:13.5px}.bco .lnk i{display:none}
+.bco #bfo{flex:none;display:grid;place-items:center;margin:0;width:52px;min-height:38px;height:38px;padding:0;border:1px solid #a97f3a;border-radius:8px;background:#2a1f13;color:#ffe3a0}#bfo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}#bfo[aria-expanded=true]{background:linear-gradient(#fff0b8,#c9973f);border-color:#e0b860;color:#2a1803}}
+/* 上下の境目のつまみ */
+.bsp{display:none}
+@media(max-width:760px) and (max-aspect-ratio:9999/10000){.bld{grid-template-rows:auto auto minmax(0,42fr) auto minmax(0,58fr)}.bsp{display:block;position:relative;z-index:2;height:18px;border-top:2px solid #a97f3a;background:#1a130c;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bsp:before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-4px}.bsp:after{content:"";position:absolute;left:50%;top:6px;width:56px;height:5px;margin-left:-28px;border-radius:3px;background:#a97f3a}.bsp.on:after{background:#ffe3a0}.bls{border-top:0}.bct{padding-top:0}.bco{touch-action:none;-webkit-user-select:none;user-select:none}}
+@media(max-height:480px){.bco{min-height:34px}.bco #bfo,.bco .lnk{height:32px;min-height:32px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -950,8 +985,8 @@ html.ls:has(.battle){overflow:hidden}
 .ls .side h3{font-size:14px;white-space:nowrap}.ls .side .eq.none{font-size:8.5px;line-height:1.15}
 .ls .side .info button.cnt,.ls .side .info [data-dk]{display:inline-block}
 .ls .hand .ctl .row button{white-space:nowrap}
-.ls .pop.phw{max-width:min(330px,46vw);max-height:min(250px,62dvh)}.ls .pop.phw.pmax{max-height:calc(100dvh - 16px)}.ls .pop.phw .acts .opts button{min-height:36px}
-.ls .dlg.dmw.nr{width:min(330px,46vw);max-height:64dvh}
+.ls .pop.phw{max-width:min(330px,46vw);max-height:calc(100dvh - 16px)}.ls .pop.phw.pmax{max-height:calc(100dvh - 16px)}.ls .pop.phw .acts .opts button{min-height:36px}
+.ls .dlg.dmw.nr{width:min(330px,46vw);max-height:calc(100dvh - 16px)}
 .ls .dlg.mvq{width:min(300px,42vw)}.ls .mvq h2{font-size:15px}.ls .mvb{padding:2px 12px 10px;gap:10px}.ls .mvb>img{height:78px}.ls .mvb p{font-size:13.5px;margin-bottom:6px}.ls .mvb button{min-height:36px;padding:4px 10px;font-size:13px}
 .ls .life{flex-wrap:wrap}.ls .life b{white-space:nowrap;margin-left:0}
 .ls .log.open{inset:8px}
@@ -1030,26 +1065,26 @@ html.ls:has(.battle){overflow:hidden}
 .ls .hm .side .info{background:#15100db8;border-radius:8px;box-shadow:0 0 0 3px #15100db8}
 /* --- 札のそばの小窓: カードを左に大きく見せ、効果の文とボタンをその右に並べる。「拡大」でさらに大きくなる --- */
 .ls .pop.phw:has(>.pzm):not(.pmin){--pw:122px;width:min(400px,52vw);max-width:none;min-height:calc(var(--pw)*1.3974 + 20px);padding-left:calc(var(--pw) + 18px)}
-.ls .pop.phw:has(.cfx):not(.pmin){width:min(440px,56vw);max-height:min(330px,84dvh)}
+.ls .pop.phw:has(.cfx):not(.pmin){width:min(440px,56vw);max-height:calc(100dvh - 16px)}
 .ls .pop.phw.pmax:has(>.pzm){--pw:200px;width:min(560px,74vw);max-height:calc(100dvh - 16px)}
 .ls .pop.phw:not(.pmin)>.pzm{width:var(--pw)}
 .ls .pop.phw:has(>.pzm):not(.pmin) :is(.acts h4,.efs,.efs~h4){margin-left:0!important}.ls .pop.phw:has(>.pzm):not(.pmin)>.clm{margin-left:0!important}
 .ls .pop.phw:not(.pmin) .acts:has(.cfx){display:flex;flex-direction:column}.ls .pop.phw .acts:has(.cfx)>*{flex:none}
 .ls .pop.phw .acts:has(.cfx) h4{min-height:0;margin-bottom:4px}
-.ls .pop.phw .acts>.cfx{flex:0 1 auto;min-height:58px;overflow-y:auto;touch-action:pan-y;margin:0 0 6px;padding:5px 8px;border:1px solid #57452a;border-radius:6px;background:linear-gradient(#0f0b07 40%,#0f0b0700) 0 0/100% 30px local no-repeat,linear-gradient(#0f0b0700,#0f0b07 60%) 0 100%/100% 34px local no-repeat,linear-gradient(#d6a94f55,#d6a94f00) 0 0/100% 9px no-repeat,linear-gradient(#d6a94f00,#d6a94f88) 0 100%/100% 12px no-repeat,#0f0b07;color:#f3ead6;font-size:12.5px;line-height:1.5;text-align:left}
+.ls .pop.phw .acts>.cfx{flex:none;overflow:visible;margin:0 0 6px;padding:5px 8px;border:1px solid #57452a;border-radius:6px;background:#0f0b07;color:#f3ead6;font-size:12.5px;line-height:1.5;text-align:left}
 .cfx p{margin:0;text-align:left;text-wrap:wrap;word-break:normal}.cfx p+p{margin-top:2px}
 .cfx b{display:inline-block;margin-right:5px;padding:0 5px;border-radius:3px;background:#5b4a2c;color:#fff;font-size:11px;line-height:1.5}
 .cfx b:is([data-k=起動],[data-k=反撃]){background:#8a6410}.cfx b[data-k=自動]{background:#2f5663}.cfx b[data-k=登場]{background:#44701f}.cfx b:is([data-k=成功],[data-k=設置]){background:#8a2c1d}.cfx b[data-k=命中]{background:#24579a}.cfx b[data-k=反応]{background:#9a5a1c}.cfx b:is([data-k=覚醒],[data-k=初期]){background:#6d675a}
 .ls .pop.phw .acts:has(.cfx) .opts button:disabled>i{display:none!important}.ls .pop.phw .acts:has(.cfx) .opts button small{font-size:10.5px;line-height:1.25}.ls .pop.phw .acts:has(.cfx) .opts button{min-height:34px}
 .cfx .er{color:#ffcf7d;font-size:11.5px}
-@media(max-width:700px),(max-height:350px){.ls .pop.phw:has(>.pzm):not(.pmin){--pw:104px;width:min(364px,55vw)}.ls .pop.phw:has(.cfx):not(.pmin){width:min(400px,60vw);max-height:min(270px,82dvh)}.ls .pop.phw.pmax:has(>.pzm){--pw:172px;width:min(500px,76vw);max-height:calc(100dvh - 16px)}}
+@media(max-width:700px),(max-height:350px){.ls .pop.phw:has(>.pzm):not(.pmin){--pw:104px;width:min(364px,55vw)}.ls .pop.phw:has(.cfx):not(.pmin){width:min(400px,60vw);max-height:calc(100dvh - 16px)}.ls .pop.phw.pmax:has(>.pzm){--pw:172px;width:min(500px,76vw);max-height:calc(100dvh - 16px)}}
 /* --- 管理者・対戦テストの切り替え(対戦の準備画面): 横画面でははみ出すので、2段目に置く --- */
 .ls .pnav{flex-wrap:wrap;row-gap:6px}.ls .pnav .mdb{order:3;flex:1 0 100%;min-width:0;margin:0}.ls .pnav .mdb button{min-height:32px;padding:3px 8px}
 /* --- 「攻撃不可」が攻撃力・防御力の数字に重ならないように、増減が2つ以上なら合計だけを出す --- */
 .ls .inf:has(.na) .ad:has(.sum) i:not(.sum){display:none}.ls .inf:has(.na) .ad .sum{display:inline-block;font-size:11.5px}.ls .inf:has(.na) .ad:has(.sum) b{padding:0 4px}
 @media(min-width:701px) and (min-height:351px){.ls .sts:has(.na):has(.tg) .na{font-size:10px;line-height:10.5px}}
 
-.ls .pop.phw:has(>.pzm):has(.abi):not(.pmin):not(.pmax){width:min(440px,60vw);max-height:min(330px,84dvh)}
+.ls .pop.phw:has(>.pzm):has(.abi):not(.pmin):not(.pmax){width:min(440px,60vw);max-height:calc(100dvh - 16px)}
 .ls .pop.phw .acts .opts button:has(>.abi){grid-column:1/-1;min-height:36px;padding:3px 10px;line-height:1.3}
 .ls .pop.phw .acts .opts button.bas:not(:disabled):has(+.bas:not(:disabled)),.ls .pop.phw .acts .opts button.bas:not(:disabled)+.bas:not(:disabled){grid-column:auto}
 .ls .pop.phw .acts .opts button.bas:disabled{min-height:28px;padding:2px 10px}
@@ -1058,13 +1093,13 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pop.phw .acts .opts button:has(>.abi) .why{font-size:11px}
 .ls .nb{white-space:nowrap}
 .ls .pop.phw :is(#xx,.pzs [data-pz]){width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}
-.ls .pop.phw :is(#xx,.pzs [data-pz]):after{font:700 22px/1 var(--sans)}
-.ls .pop.phw #xx:after{content:"×"}.ls .pop.phw [data-pz=min]:after{content:"−"}.ls .pop.phw [data-pz=max]:after{content:"+"}
+.ls .pop.phw :is(#xx,.pzs [data-pz]):after{display:block;width:16px;height:16px}
+.ls .pop.phw #xx:after{content:"";background:var(--gp);transform:rotate(45deg)}.ls .pop.phw [data-pz=min]:after{content:"";background:var(--gm)}.ls .pop.phw [data-pz=max]:after{content:"";background:var(--gp)}
 .ls .pop.phw .pzs{height:32px}
 .ls .pop.phw:has(#xx) .pzs{margin-right:0}.ls .pop.phw #xx{right:88px}
 .ls .pop.phw.pmin [data-pz=min],.ls .pop.phw.pmax [data-pz=min]{order:1}
-.ls .pop.phw.pmin [data-pz=min]:after{content:"+"}.ls .pop.phw.pmin [data-pz=max]:after{content:"−"}
-.ls .pop.phw.pmax [data-pz=min]:after{content:"+"}.ls .pop.phw.pmax [data-pz=max]:after{content:"−"}
+.ls .pop.phw.pmin [data-pz=min]:after{content:"";background:var(--gp)}.ls .pop.phw.pmin [data-pz=max]:after{content:"";background:var(--gm)}
+.ls .pop.phw.pmax [data-pz=min]:after{content:"";background:var(--gp)}.ls .pop.phw.pmax [data-pz=max]:after{content:"";background:var(--gm)}
 .ls .pop.phw.pmin [data-pz=max],.ls .pop.phw.pmax [data-pz=min]{opacity:.35;pointer-events:none}
 .ls .pop.phw.pmin:has(#xx) .pzs{right:8px}.ls .pop.phw.pmin .acts h4{margin-right:84px!important}.ls .pop.phw.pmin:has(#xx) .acts h4{margin-right:124px!important}
 .ls .pop.phw:has(>.pzm):not(.pmin){min-height:calc(var(--pw)*1.3974 + 58px)}
@@ -1074,10 +1109,9 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pop.phw:has(>.pzm):not(.pmin) #xx{top:8px;right:auto;left:8px;width:calc((var(--pw) - 10px)/3)}
 .ls .pop.phw:has(>.pzm):not(.pmin) .acts h4{height:32px;min-height:0;margin:0 0 6px;display:grid;place-items:center;font-size:14.5px;line-height:16px;overflow:hidden}
 .ls .pop.phw:has(>.pzm):not(.pmin)>.pzs [data-pz]:not(#xx){flex:none;width:calc((var(--pw) - 10px)/3)}
-.ls .pop.phw #xx:after{transform:translateY(-1px)}
 .ls .msg{text-wrap:balance}
 /* 選ぶ途中の「キャンセル」も、カードの上の × にする */
-.ls .pop.phw .pzs .pzx{flex:none;width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}.ls .pop.phw .pzs .pzx:after{content:"×";font:700 22px/1 var(--sans);transform:translateY(-1px)}
+.ls .pop.phw .pzs .pzx{flex:none;width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}.ls .pop.phw .pzs .pzx:after{content:"";width:16px;height:16px;background:var(--gp);transform:rotate(45deg)}
 .ls .pop.phw:has(>.pzm):not(.pmin)>.pzs .pzx{width:calc((var(--pw) - 10px)/3)}
 .ls .pop.phw:not(.pmin):has(.pzx)>.clm{margin-right:120px!important}
 /* 効果の見出しが付く時は、題が2段になる */
@@ -1088,7 +1122,7 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pop.phw .acts .opts:has(.swb) button:disabled{min-height:28px;padding:2px 10px}.ls .pop.phw .acts .opts:has(.swb) button:disabled>span{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px}.ls .pop.phw .acts .opts:has(.swb) .why{font-size:11px}
 /* === 2026-12-30 遊びにくい所の修正 === */
 /* 自分のキャラを押した時の小窓: 右の手札の列にぴったり重ね、盤面を隠さない */
-.ls .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax){--pw:112px;width:var(--dw,236px);max-width:none;min-height:0;max-height:calc(100dvh - 10px);padding:8px;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);grid-template-rows:32px repeat(2,minmax(calc((var(--pw)*1.3974 - 6px)/2),auto)) minmax(48px,max-content);gap:6px 8px;overflow:hidden auto}
+.ls .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax){--pw:112px;width:var(--dw,236px);max-width:none;min-height:0;max-height:calc(100dvh - 10px);padding:8px;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);grid-template-rows:32px repeat(2,minmax(calc((var(--pw)*1.3974 - 6px)/2),auto)) auto;gap:6px 8px;overflow:hidden auto}
 .ls .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) :is(.acts,.acts .opts){display:contents}
 .ls .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts h4{grid-column:2;grid-row:1;margin:0!important;font-size:13px;line-height:15px}
 .ls .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .cfx{grid-column:1/-1;grid-row:4;margin:0;min-height:0}
@@ -1116,6 +1150,23 @@ html.ls:has(.battle){overflow:hidden}
 .ls .odg{display:flex;align-items:center;justify-content:center;gap:12px;padding:3px 8px;margin:0 0 5px}.ls .odg p{margin:0;font-size:11.5px;line-height:1.35;text-align:left;max-width:170px}.ls .ods{margin:0}.ls .ods i{width:30px;height:42px}.ls .ods span{font-size:10px;line-height:1.25}
 .ls .pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child):not(:has(img)){grid-template-columns:1.3fr 1fr 1fr!important}.ls .pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child) button{font-size:11.5px;padding:4px 1px}
 .ls .pop.phw.dock.dock.dock.dock:not(.pmin):not(.pmax) .acts .opts #xx{grid-area:auto}
+/* 文が長くて右の列に入りきらない時: カードの下に「攻撃する」「移動する」、右に文とほかのボタン */
+.ls .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax){--pw:112px;max-width:none;max-height:calc(100dvh - 10px);min-height:calc(var(--pw)*1.3974 + 188px)}
+.ls .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas:not(#xx){position:absolute;left:8px;top:calc(var(--pw)*1.3974 + 52px);width:var(--pw);height:60px;min-height:0;margin:0;padding:3px 4px;flex-direction:column;gap:1px}
+.ls .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas~button.bas:not(#xx){top:calc(var(--pw)*1.3974 + 118px)}
+.ls .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas:disabled>span{display:block}
+@media(max-width:700px),(max-height:350px){.ls .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax){--pw:92px}.ls .pop.phw.dk2.dk2.dk2.dk2:not(.pmin):not(.pmax) .acts .opts button.bas:not(#xx){font-size:12px}}
+.ls .pop.phw .cfx.sm{font-size:11px;line-height:1.36;padding:3px 7px}.ls .pop.phw .cfx.sm :is(b,.er,.bdn){font-size:10.5px}
+.ls .pop.phw.dock.dock.dock.dock .acts .opts button.bas:disabled{justify-content:center;text-align:center}.ls .pop.phw.dock.dock.dock.dock .acts .opts button.bas:disabled :is(.abl,.why){display:block;text-align:center}
+.ls .pop.phw.dk2.dk2.dk2.dk2 .acts .opts button.bas:disabled{justify-content:center;text-align:center}.ls .pop.phw.dk2.dk2.dk2.dk2 .acts .opts button.bas:disabled :is(.abl,.why){display:block;text-align:center}
+@media(max-width:700px),(max-height:350px){.ls .pop.phw.dk2.dk2.dk2.dk2 .acts .opts button.bas:disabled .why{font-size:10px;line-height:1.2}}
+.ls .pop.phw .pzs{--gm:linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/16px 2px no-repeat;--gp:linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/16px 2px no-repeat,linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/2px 16px no-repeat}
+.ls .pop.phw :is(#xx,.pzx){--gp:linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/18px 2px no-repeat,linear-gradient(#f1dfb4,#f1dfb4) 50% 50%/2px 18px no-repeat}.ls .pop.phw #xx:after,.ls .pop.phw .pzs .pzx:after{width:18px;height:18px}
+.ls .pop.phw #xx,.ls .pop.phw .pzs button{justify-items:center;align-items:center;place-content:center}
+@media(max-width:700px),(max-height:350px){.ls .pop.phw:has(>.clm) .opts:has(>button:nth-child(3):last-child):not(:has(img)) button{font-size:11px;letter-spacing:-.03em;white-space:nowrap}}
+.ls .pop.phw :is(#xx,.pzx,[data-pz]){gap:0!important}
+.ls .pop.phw:is(.dock,.dk2) .acts .opts button.bas .why{word-break:normal;overflow-wrap:anywhere;text-wrap:balance}
+.ls .pop.phw.pmax .acts .opts button.bas .why{text-align:left!important;align-self:flex-start!important;justify-self:start!important;margin-left:0!important;margin-right:0!important}.ls .pop.phw.pmax .acts .opts button.bas{text-align:left!important}
 `;
   const lt = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a), w = 740, h = 400; return { 'min-width': w >= n, 'max-width': w <= n, 'min-height': h >= n, 'max-height': h <= n, 'min-aspect-ratio': w / h >= n, 'max-aspect-ratio': w / h <= n }[k]; };
   const lmedia = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const s = p.trim(); if (/^\(orientation:/.test(s)) { if (!s.includes('landscape')) no = true; return false; } const m = s.match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!lt(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
@@ -4619,6 +4670,22 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       if (can) $('#bsh').onclick = () => navigator.share({ files: [file], title: d.name }).catch(e => { if (e.name !== 'AbortError') toast('共有できませんでした。「画像を保存する」を使ってください'); });
     }
 
+    // ---------- 上(デッキ)と下(一覧)の境目を上下に動かす。スマホの縦画面だけ(つまみ .bsp が出ている時)。割合はこの端末に覚える
+    // 絞り込みを開いて一覧がせまくなる時は、その間だけ境目を上げる(覚えた割合は変えない)
+    function spl(root, dk) {
+      const sp = root.querySelector('.bsp'), ct = root.querySelector('.bct'), bar = root.querySelector('.bco'), DEF = .42; let r = DEF, from = null;
+      try { const v = parseFloat(localStorage['bf.dsp']); if (v >= 0 && v <= 1) r = v; } catch (e) { }
+      const all = () => dk.offsetHeight + root.querySelector('.bls').offsetHeight, lim = v => { const H = all(); return H ? Math.max(Math.min(64 / H, .5), Math.min(v, 1 - (ct.offsetHeight + 96) / H)) : v; };
+      const fit = () => { if (!root.isConnected || !sp.offsetHeight) return root.style.removeProperty('grid-template-rows'); const v = lim(r); root.style.gridTemplateRows = `auto auto minmax(0,${v.toFixed(4)}fr) auto minmax(0,${(1 - v).toFixed(4)}fr)`; sp.setAttribute('aria-valuenow', Math.round(v * 100)); };
+      const keep = () => { try { localStorage['bf.dsp'] = r.toFixed(3); } catch (e) { } }, end = () => { if (!from) return; from = null; sp.classList.remove('on'); keep(); };
+      for (const h of [sp, bar]) {
+        h.addEventListener('pointerdown', e => { if (!sp.offsetHeight || e.button || e.target.closest('button')) return; from = { y: e.clientY, r: lim(r), H: all(), id: e.pointerId }; try { h.setPointerCapture(e.pointerId); } catch (x) { } sp.classList.add('on'); });
+        h.addEventListener('pointermove', e => { if (!from || e.pointerId !== from.id) return; r = lim(from.r + (e.clientY - from.y) / from.H); fit(); }); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+      }
+      sp.onkeydown = e => { const m = { ArrowUp: -.05, ArrowDown: .05 }[e.key]; if (!m) return; e.preventDefault(); r = lim(lim(r) + m); fit(); keep(); };
+      const rs = () => root.isConnected ? fit() : removeEventListener('resize', rs); addEventListener('resize', rs); fit(); return fit;
+    }
+
     // ---------- 作る・直す画面。上(横長の画面では左)がデッキ、下(右)がカードの一覧
     // isNew: 'make' 新しく作る / true 画像から読み取った / false いまあるデッキ。st: 対人戦デッキの保存先(meta.js の STORE)
     let again = null; // 編集中に第2弾のカードが届いた時、続きのまま画面を作り直す
@@ -4634,8 +4701,8 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       app.innerHTML = `<main class="bld"><header class="bhe"><button id="bbk" class="txt" aria-label="保存せずに戻る">‹ 戻る</button>${fixed ? `<b class="bnm">${esc(d.name)}</b>` : `<input type="text" id="bnm" class="bnm" maxlength="30" value="${esc(d.name)}" aria-label="デッキ名" placeholder="デッキ名">`}<button id="bmn" aria-haspopup="dialog">メニュー</button><button class="pri" id="bsv">保存</button></header>
 <div class="bst"><p class="dkn" role="status"></p><button id="bwy"></button><button id="bun">↶ 戻す</button></div>
 <section class="bdk" aria-label="デッキの中身"></section>
-<section class="bls" aria-label="カードの一覧"><div class="bct"><div class="bc1">${two ? `<div class="pseg bsg" role="group" aria-label="弾">${['すべて', ...SETN].map((l, i) => `<button data-s="${i - 1}">${l}</button>`).join('')}</div>` : ''}<input type="search" id="bq" placeholder="カード名で検索" aria-label="カード名で検索" autocomplete="off"></div><div class="btb" role="group" aria-label="種類">${['', ...KO].map(k => `<button data-k="${k}">${k ? { base: '基本', awk: '覚醒' }[k] || KIND[k] : 'すべて'}</button>`).join('')}</div><div class="bel" role="group" aria-label="属性">${ELS.map(e => `<button data-e="${e}" aria-label="${ELN[e] || e + '属性'}" class="${e === '全' ? 'w' : ''}">${ELN[e] || e}</button>`).join('')}</div><p class="bco"><span role="status"></span><button id="bcl" class="lnk">絞り込みを解除</button></p></div><div class="blg"></div></section></main>`;
-      const root = $('.bld'), dk = root.querySelector('.bdk'), lg = root.querySelector('.blg');
+<div class="bsp" role="separator" aria-orientation="horizontal" aria-label="デッキとカードの一覧の境目" aria-valuemin="0" aria-valuemax="100" tabindex="0"></div><section class="bls" aria-label="カードの一覧"><div class="bct"><div class="bc1">${two ? `<div class="pseg bsg" role="group" aria-label="弾">${['すべて', ...SETN].map((l, i) => `<button data-s="${i - 1}">${l}</button>`).join('')}</div>` : ''}<input type="search" id="bq" placeholder="カード名で検索" aria-label="カード名で検索" autocomplete="off"></div><div class="btb" role="group" aria-label="種類">${['', ...KO].map(k => `<button data-k="${k}">${k ? { base: '基本', awk: '覚醒' }[k] || KIND[k] : 'すべて'}</button>`).join('')}</div><div class="bel" role="group" aria-label="属性">${ELS.map(e => `<button data-e="${e}" aria-label="${ELN[e] || e + '属性'}" class="${e === '全' ? 'w' : ''}">${ELN[e] || e}</button>`).join('')}</div><p class="bco"><span role="status"></span><em class="bfs"></em><button id="bcl" class="lnk" aria-label="絞り込みを解除"><i>絞り込みを</i>解除</button><button id="bfo" aria-expanded="false" aria-label="カードを絞り込む"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></p></div><div class="blg"></div></section></main>`;
+      const root = $('.bld'), dk = root.querySelector('.bdk'), lg = root.querySelector('.blg'), split = spl(root, dk);
 
       // 入れる・減らす
       const canAdd = id => { const k = C[id]; if (k.kind === 'base') { if (d.base.includes(id)) return `${full(id)}は、もう入っています`; if (id >= 25 && id <= 27 && d.base.some(i => i >= 25 && i <= 27)) return 'エリーナ(流浪の剣士・狩人・魔術師)は、いずれか1体だけ入れられます'; if (d.base.length >= 5) return '基本キャラは5枚までです'; return ''; } return inD(id) >= 4 ? '同じカードは4枚までです' : ''; };
@@ -4662,7 +4729,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       const badge = b => { const id = +b.dataset.a, n = inD(id); b.classList.toggle('in', !!n); b.classList.toggle('fl', C[id].kind === 'base' ? !!n : n >= 4); let i = b.querySelector('.bn'); if (!n) { if (i) i.remove(); } else { if (!i) { i = document.createElement('i'); i.className = 'bn'; b.append(i); } i.textContent = C[id].kind === 'base' ? '✓' : `×${n}`; } b.setAttribute('aria-label', `${full(id)}${n ? ` ${n}枚入っています` : ''}。押すと1枚入ります`); };
       const paintList = keep => {
         const L = pool.filter(id => hit(id)), on = fl.set >= 0 || fl.k || fl.q || fl.el.size; root.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === fl.set)); root.querySelectorAll('.btb [data-k]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === fl.k); }); root.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', fl.el.has(b.dataset.e)));
-        root.querySelector('.bco span').textContent = `${L.length}種類`; $('#bcl').hidden = !on; if ($('#bq').value !== fl.q) $('#bq').value = fl.q;
+        root.querySelector('.bco span').textContent = `${L.length}種類`; $('#bcl').hidden = !on; root.querySelector('.bfs').textContent = [fl.q && `「${fl.q}」`, fl.set >= 0 && SETN[fl.set], fl.k && ({ base: '基本', awk: '覚醒' }[fl.k] || KIND[fl.k]), ...ELS.filter(e => fl.el.has(e)).map(e => ELN[e] || e)].filter(Boolean).join('・'); if ($('#bq').value !== fl.q) $('#bq').value = fl.q;
         lg.innerHTML = L.length ? treeHtml(L, two, id => `<button class="bc" data-a="${id}">${pic(id, 1)}</button>`, () => 1, '種類') : '<p class="bem">当てはまるカードがありません。</p>'; if (!keep) lg.scrollTop = 0;
         lg.querySelectorAll('[data-a]').forEach(b => { const id = +b.dataset.a; badge(b); b.onclick = () => { if (add(id)) sync(id, b); }; press(b, () => big(pool.filter(i => hit(i)), id)); });
       };
@@ -4683,7 +4750,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
         else if (k === 't1' || k === 't0') { snap(); d.tv = k === 't1' && FV.attach(cpy(d), null, true).vx || { m: {}, h: {} }; } else return; sync();
       };
       $('#bbk').onclick = leave; $('#bmn').onclick = menu; $('#bun').onclick = () => { if (!undo.length) return; put(undo.pop()); slot = -1; sync(); }; $('#bsv').onclick = () => { d.name = d.name.trim() || '名前のないデッキ'; const bad = BF.checkDeck(d).length; if (st) { st.put(d); st.back(); } else K.store(d, fixed); toast(bad ? '保存しました。まだ対戦には使えません' : '保存しました'); };
-      if (!fixed) $('#bnm').oninput = e => { d.name = e.target.value; }; root.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { fl.set = +b.dataset.s; paintList(); }); root.querySelectorAll('.btb [data-k]').forEach(b => b.onclick = () => { fl.k = b.dataset.k; paintList(); }); root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; fl.el.has(e) ? fl.el.delete(e) : fl.el.add(e); paintList(); });
+      if (!fixed) $('#bnm').oninput = e => { d.name = e.target.value; }; $('#bfo').onclick = () => { const o = root.querySelector('.bct').classList.toggle('fo'); $('#bfo').setAttribute('aria-expanded', o); $('#bfo').setAttribute('aria-label', o ? '絞り込みを閉じる' : 'カードを絞り込む'); if (!o) $('#bq').blur(); split(); }; root.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { fl.set = +b.dataset.s; paintList(); }); root.querySelectorAll('.btb [data-k]').forEach(b => b.onclick = () => { fl.k = b.dataset.k; paintList(); }); root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = b.dataset.e; fl.el.has(e) ? fl.el.delete(e) : fl.el.add(e); paintList(); });
       let qt; $('#bq').oninput = e => { fl.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => root.isConnected && paintList(), 120); }; $('#bcl').onclick = () => { fl.set = -1; fl.k = ''; fl.q = ''; fl.el.clear(); paintList(); };
       again = () => root.isConnected && edit(d, isNew, null, st, { undo, first }); paintTop(); paintDeck(); paintList(); scrollTo(0, 0); if (warn && warn.length) why(BF.checkDeck(d), 0);
     }
@@ -5552,7 +5619,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // ダメージの受け方は画面の中央で選ぶ
   const damage = r => new Promise(res => {
     const q = G.P[ME], t = G.attack.t, n = q.life.length, D = { life: [`<img src="${src('back')}" alt="">`, 'ライフで受ける', o => `ライフ ${n}枚 → ${n - 1}枚<br>上の1枚は${/墓地/.test(o.l) ? '墓地へ' : '手札へ'}`], equip: [`${q.weapon ? img(q.weapon.id) : ''}${q.armor ? img(q.armor.id) : ''}`, '装備破壊で受ける', () => '武器と防具の<br>両方が墓地へ'], ko: [face(t), '戦闘不能で受ける', () => `${esc(G.name(t))}が<br>墓地へ`] };
-    dlg('ダメージの受け方を選んでください', `<p class="hw">${esc(`${who(G.attack.u.p)}の${G.name(G.attack.u)}の攻撃が、あなたの${G.name(t)}に`)}<span class="nb">成功しました。</span></p><div class="dmg">${r.opts.map(o => `<button data-k="${o.k}" class="${o.k}"><span class="im">${D[o.k][0]}</span><b>${D[o.k][1]}</b><small>${D[o.k][2](o)}</small></button>`).join('')}</div>`, '', { min: true, atk: strip() }); layer.querySelector('.dlg').classList.add('dmw'); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); });
+    dlg('ダメージの受け方を選んでください', `<p class="hw">${[`${who(G.attack.u.p)}の${G.name(G.attack.u)}の攻撃が、`, `あなたの${G.name(t)}に`, '成功しました。'].map(x => `<span class="nb">${esc(x)}</span>`).join('')}</p><div class="dmg">${r.opts.map(o => `<button data-k="${o.k}" class="${o.k}"><span class="im">${D[o.k][0]}</span><b>${D[o.k][1]}</b><small>${D[o.k][2](o)}</small></button>`).join('')}</div>`, '', { min: true, atk: strip() }); layer.querySelector('.dlg').classList.add('dmw'); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.k); });
   });
   const answer = v => { const q = pend; pend = sel = pvU = null; render(); q.res(v); };
   const who = p => p === ME ? 'あなた' : FOE(), face = u => img((u.awk || u.base).id);
@@ -5898,7 +5965,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const [, x, y] = best, dx = gx(x), dy = gy(y), far = Math.max(dx, dy) > 45 || (dx > 4 && dy > 4) || (!dx && !dy), k = far ? 'far' : dy ? (y < q.top ? 'ab' : 'dn') : x > q.left ? 'rt' : 'lt'; e.classList.remove('far', 'ab', 'dn', 'rt', 'lt'); e.classList.add(k);
     e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--ax', `${Math.max(16, Math.min(w - 16, cx - x))}px`); e.style.setProperty('--ay', `${Math.max(16, Math.min(h - 16, cy - y))}px`);
   }
-  // スマホの小窓の大きさ。標準は画面の3分の1まで、max は全文、min はタイトルだけ。別の窓に替わったら標準に戻す
+  // スマホの小窓の大きさ。標準は中身に合わせた大きさ、max はカードも大きく、min はタイトルだけ。別の窓に替わったら標準に戻す
   let pz = null; const pzM = t => pz && pz.t === t ? pz.m : (pz = null, '');
   const pzBar = t => { const m = pzM(t); return `<div class="pzs">${pend && pend.acts && canCancel() ? '<button class="pzx">キャンセル</button>' : ''}<button data-pz="min" aria-pressed="${m === 'min'}">${m === 'min' ? '戻す' : '縮小'}</button><button data-pz="max" aria-pressed="${m === 'max'}">${m === 'max' ? '戻す' : '拡大'}</button></div>`; };
   const pzGo = k => {
@@ -5906,8 +5973,10 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     pz = { t, m, std: stay ? o.std : null }; snd('pick'); render(); const n = $('.pop'); if (!n) return; n.style.animation = 'none'; if (!m && pz.std) return wmPut(n, pz.std);
     n.style.translate = 'none'; const z = n.getBoundingClientRect(); wmPut(n, [(FT0.land ? Math.max(8, Math.min(q.left, innerWidth - z.width - 8)) : q.left) - z.left, q.top - z.top]); pz.set = n.wmAt;
   };
-  const dockOn = acts => !!(FT0.land && acts && sel && sel.u && !cur() && acts.list.some(a => a.ab && /^(攻撃|移動)する/.test(a.l)));
-  const popAt = r => { const e = $('.pop'); if (!e) return; if (e.matches('.dock')) { const h = $('.hand'), q = h && h.getBoundingClientRect(); if (q && q.width) e.style.setProperty('--dw', Math.round(q.width) + 'px'); e.classList.remove('ab', 'dn', 'rt', 'lt'); e.classList.add('far'); e.style.left = innerWidth - e.offsetWidth - 5 + 'px'; e.style.top = '5px'; const c = e.querySelector('.cfx'); if (c) { c.style.maxHeight = ''; const o = e.scrollHeight - e.clientHeight; if (o > 0 && c.offsetHeight) c.style.maxHeight = Math.max(48, c.offsetHeight - o) + 'px'; } return; } const m = r && r.why === 'dgend' && wide() && $('.side:not(.foe)'); if (!m) return place(e, anchor(r)); e.classList.remove('ab', 'dn', 'rt', 'lt'); e.classList.add('far'); e.style.left = '8px'; e.style.top = `${Math.max(8, Math.min(m.getBoundingClientRect().top + 8, innerHeight - e.offsetHeight - 8))}px`; }; // 竜門の乱の最後の確認は、動かした相手のフィールドに重ねない
+  // スマホの小窓は、中身が全部見える大きさにする。横画面で高さが足りない時は、横へ広げる。それでも足りない時だけ、文字を少し小さくする。効果の文だけが動くことはない
+  const popFit = e => { if (!e.matches('.phw') || e.matches('.pmin')) return; const c = e.querySelector('.cfx'), a = e.querySelector('.acts'), more = () => [e, a].some(x => x && x.clientHeight && x.scrollHeight > x.clientHeight + 1); if (FT0.land && e.matches('.dock') && more()) { e.classList.replace('dock', 'dk2'); e.style.width = '330px'; } if (FT0.land) for (let w = e.offsetWidth; more() && w < innerWidth * .76;) { w += 16; e.style.width = w + 'px'; } if (c && more()) c.classList.add('sm'); };
+  const dockOn = acts => !!(!wide() && acts && sel && sel.u && !cur() && acts.list.some(a => a.ab && /^(攻撃|移動)する/.test(a.l)));
+  const popAt = r => { const e = $('.pop'); if (!e) return; const L = FT0.land && e.matches('.dock'), h = L && $('.hand'), q = h && h.getBoundingClientRect(); if (q && q.width) e.style.setProperty('--dw', Math.round(q.width) + 'px'); popFit(e); if (L) { e.classList.remove('ab', 'dn', 'rt', 'lt'); e.classList.add('far'); e.style.left = innerWidth - e.offsetWidth - 5 + 'px'; e.style.top = '5px'; return; } const m = r && r.why === 'dgend' && wide() && $('.side:not(.foe)'); if (!m) return place(e, anchor(r)); e.classList.remove('ab', 'dn', 'rt', 'lt'); e.classList.add('far'); e.style.left = '8px'; e.style.top = `${Math.max(8, Math.min(m.getBoundingClientRect().top + 8, innerHeight - e.offsetHeight - 8))}px`; }; // 竜門の乱の最後の確認は、動かした相手のフィールドに重ねない
   // 中央に出ていた窓(ダメージの受け方、カード選び、移動確定など)も、カードのそばへ動かす
   function near(at, n, any) { const e = layer.querySelector('.dlg'); if (!e || !(any || wide())) return; e.classList.add('nr'); if (n) e.style.width = `${Math.max(400, Math.min(760, 40 + n * 150)) * FT0.u}px`; nearBy = () => { if (e.isConnected) place(e, at()); }; nearBy(); if (window.ResizeObserver) new ResizeObserver(nearBy).observe(e); }
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('.pop') && sel && !layer.firstChild) deselect(); });
