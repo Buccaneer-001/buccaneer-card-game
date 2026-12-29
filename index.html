@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="72b6f051be"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="8182b473c1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -855,7 +855,7 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
-  const W = 1280, H = 720, st = [...document.querySelectorAll('style')].find(s => s.textContent.includes('.battle')), R = document.documentElement, F = window.FIT = { on: false, u: 1 }; if (!st) return;
+  const W = 1280, H = 720, st = [...document.querySelectorAll('style')].find(s => s.textContent.includes('.battle')), R = document.documentElement, F = window.FIT = { on: false, u: 1, land: false }; if (!st) return;
   const src = st.textContent, fine = matchMedia('(pointer:fine)');
   const test = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a); return { 'min-width': W >= n, 'max-width': W <= n, 'min-height': H >= n, 'max-height': H <= n, 'min-aspect-ratio': W / H >= n, 'max-aspect-ratio': W / H <= n }[k]; };
   const media = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const m = p.trim().match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!test(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
@@ -863,12 +863,80 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
   const conv = t => t.split(/(@media[^{]*\{)/).map((x, i) => i % 2 ? x.replace(/@media([^{]*)\{/, media) : x.replace(/url\("[^"]*"\)|url\([^)]*\)|"[^"]*"|\/\*[\s\S]*?\*\/|(?<![\w#-])([+-]?(?:\d+\.?\d*|\.\d+))(px|vw|vh|dvh|svh)\b/g, (m, n, k) => k ? (+n ? `calc(${+(n * K[k]).toFixed(3)}*var(--u))` : '0px') : m)).join('');
   const own = `html.fit{overflow-x:hidden}html.fit #app{width:calc(${W}*var(--u));max-width:100%;margin:0 auto}html.fit #app:has(>.battle),html.fit #app:has(>.ttl),html.fit #app:has(>.bld){max-width:none;margin:var(--oy) 0 0 var(--ox);height:calc(${H}*var(--u));position:relative}html.fit:has(.battle),html.fit:has(.ttl),html.fit:has(.bld){overflow:hidden}`;
   let css = null;
+  // スマホの横画面: @mediaを「幅740・高さ400のスマホ」として判定し、その上に横画面用の並び(LS)を重ねる。長さは変えない。
+  const LS = `/* ===== スマホの横画面(html.ls)。左=情報、中央=盤面、右=手札と操作 ===== */
+html.ls:has(.battle){overflow:hidden}
+.ls .battle{gap:4px 8px;padding:5px 6px}
+.ls .battle .side{border:0;min-width:0;min-height:0}
+.ls .hand{border-top:0;padding-top:0;min-height:0;min-width:0}
+.ls .hand .cards{padding:3px 3px 4px;min-height:0}
+.ls .hand .ctl .msg{min-height:0;font-size:12.5px;line-height:1.3;padding-right:0!important}
+.ls .hand .ctl .msg .re-m{display:block;font-size:9.8px;line-height:1.25;color:var(--dim)}
+.ls .hand .ctl .row{gap:4px;flex-wrap:wrap}.ls .hand .ctl .row button{min-height:32px;padding:2px 6px;font-size:12px;line-height:1.2}
+.ls .hand .ctl .row #et{flex:1 1 100%;min-height:36px;font-size:13.5px}
+.ls .hand .ctl .row button.rsv{flex:1 1 100%;font-size:10.5px}
+.ls #ol .adt{display:inline-block;margin:0 0 0 4px}
+.ls #hf{display:none}.ls .hand.fdd .cards{height:auto}.ls .mrw.ft{min-height:0}
+.ls .side h3{font-size:14px;white-space:nowrap}.ls .side .eq.none{font-size:8.5px;line-height:1.15}
+.ls .side .info button.cnt,.ls .side .info [data-dk]{display:inline-block}
+.ls .hand .ctl .row button{white-space:nowrap}
+.ls .pop.phw{max-width:min(330px,46vw);max-height:min(250px,62dvh)}.ls .pop.phw.pmax{max-height:calc(100dvh - 16px)}.ls .pop.phw .acts .opts button{min-height:36px}
+.ls .dlg.dmw.nr{width:min(330px,46vw);max-height:64dvh}
+.ls .dlg.mvq{width:min(300px,42vw)}.ls .mvq h2{font-size:15px}.ls .mvb{padding:2px 12px 10px;gap:10px}.ls .mvb>img{height:78px}.ls .mvb p{font-size:13.5px;margin-bottom:6px}.ls .mvb button{min-height:36px;padding:4px 10px;font-size:13px}
+.ls .life{flex-wrap:wrap}.ls .life b{white-space:nowrap;margin-left:0}
+.ls .log.open{inset:8px}
+.ls #toast{bottom:16px}
+/* --- 案A: 左=相手と自分の情報 / 中央=盤面 / 右=手札と操作(2026-12-29 A案に決定) --- */
+.ls .battle{grid-template:"foe board hand" minmax(0,1fr) "me board hand" auto / 130px minmax(0,1fr) minmax(0,234px)}
+.ls .board{max-width:430px;grid-row:1/3}
+.ls .side{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-self:start;gap:5px}.ls .side.me{align-self:end}
+.ls .side .info{flex:none;gap:2px 7px;width:100%}.ls .side .life{flex:1 0 100%}
+.ls .side .eqs{gap:4px}.ls .side .eq,.ls .side:has(.effs) .eq{flex:0 1 45px;width:auto;min-width:0;height:auto;aspect-ratio:536/749}.ls .side h3{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ls .hand{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:6px}
+/* 手札は横4枚・縦3行がちょうど収まる大きさ。13枚目からは上下に動かして見る */
+.ls .hand .cards{--g:4px;flex:1 1 0;container-type:size;display:grid;grid-template-columns:repeat(4,max-content);gap:var(--g);align-content:start;justify-content:center;padding:2px 0;overflow:hidden auto}
+.ls .hand .hc{height:min(calc((100cqh - 2*var(--g))/3),calc((100cqw - 3*var(--g))/4*1.3974));width:auto;aspect-ratio:536/749}.ls .hand .ctl .row button{font-size:11px;padding:2px 4px;flex:1 1 auto}
+.ls .battle:is(.shf,.mvr,.stp) .pane{display:block;grid-area:hand;height:auto;max-height:none;border:0;padding:0;overflow:auto;background:var(--bg);z-index:3}
+.ls .battle.stp .hand{display:none}
+.ls .setup{top:0;height:calc(50% - 4px);padding:4px 6px;gap:3px}.ls .setup>p{font-size:12.5px}.ls .setup>p small{font-size:10px}
+.ls .stp .setup{height:100%}.ls .stp .scs{gap:6px}
+/* --- 対戦の準備: 3列に並べ、開始ボタンまでを最初の画面に収める --- */
+.ls .prep{padding:14px 22px 30px}.ls .prep h1,.ls .prule{display:none}.ls .pnav{padding:0 14px;margin-bottom:8px}.ls .pnav .tbgm{min-height:32px}
+.ls .pduel{grid-template-columns:minmax(0,1fr) 270px minmax(0,1fr);gap:0 10px;align-items:center}.ls .pside.cpu{grid-column:3}.ls .pcard{width:clamp(104px,34vh,140px)}.ls .pside small{margin-top:8px}.ls .pch2{margin-top:5px;min-height:34px;padding:3px 12px}
+.ls .pmid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px}.ls .pgem{position:static;transform:none;animation:none;width:34px;margin:0 auto}.ls .pgo{margin:0;min-height:54px}.ls .pgo2s{margin:0;gap:6px}
+.ls .psets{grid-template-columns:1fr 1fr;gap:8px 18px}.ls .pgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.ls .ttl .tm{letter-spacing:.04em}
+/* --- 幅の狭い・高さの低いスマホ --- */
+@media(max-width:700px){.ls .battle{grid-template-columns:122px minmax(0,1fr) 208px}}
+@media(max-height:350px){.ls .battle{padding:3px 5px}.ls .side{gap:3px}.ls .side .life{flex:0 0 auto}.ls .side .life i{display:none}.ls .side .eq,.ls .side:has(.effs) .eq{flex-basis:35px}.ls .side button.cnt{min-height:24px;height:24px;font-size:12px}.ls .side h3{font-size:13px}.ls .efk .ic{width:22px;height:22px}
+.ls .ttl nav{bottom:8px}}
+/* --- 大きい窓: 見出しと下のボタンを詰め、カードを見る場所を広く取る --- */
+.ls .ov{padding:6px}.ls .dlg{max-height:calc(100dvh - 12px)}.ls .dlg:not(.mvq):not(.dmw) h2{font-size:15px;padding:8px 14px 4px}.ls .dlg .foot{padding:5px 12px 6px}.ls .dlg .foot button{min-height:34px;padding:4px 14px}
+.ls .dlg .efb{padding:4px 8px;margin-bottom:5px;gap:8px}.ls .dlg .efi{width:28px}.ls .dlg .body p.hw{font-size:12.5px}.ls .dlg .body{padding-bottom:6px}.ls .dlg .pg:not(.pg5){grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.ls .zm1{white-space:nowrap;padding:2px 8px}.ls .stp .scs{flex-direction:column;align-items:center}.ls .stp .sc{height:calc(50% - 3px);max-width:100%}
+.ls .ttl{min-height:0}@media(max-height:350px){.ls .ttl .tm small{display:none}.ls .ttl .tm{min-height:34px}}
+.ls .battle:is(.shf,.mvr) .hand{display:none}
+/* --- そのほかの画面 --- */
+.ls :is(.dkm,.dkb) .opts{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ls :is(.dkm,.dkb) .opts button{min-height:38px;padding:3px 6px;font-size:12.5px;line-height:1.25;text-align:center;justify-content:center;width:auto;grid-column:auto}
+.ls .log.open{display:grid;grid-template:"rec btn" minmax(0,1fr)/minmax(0,1fr) 270px;gap:8px 10px}.ls .log.open ol{grid-area:rec;min-height:0;height:100%}.ls .log.open .row{grid-area:btn;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow:auto}.ls .log.open .row button{width:100%;min-height:38px;white-space:normal}.ls .log.open .row #lx{grid-column:1/-1;background:var(--gold);color:#211a05;font-weight:700}.ls .log.open .adt{position:static;grid-area:btn;align-self:end;justify-self:end}
+.ls .pzl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.ls .pzl .pzc{grid-column:1/-1;margin:6px 0 0}.ls .pzl .pzb{margin:0;min-height:42px;padding:4px 10px}
+.ls .ov.zoom{padding:4px}.ls .ov.zoom>div>img,.ls .ov.zoom .lvz img{max-height:calc(100dvh - 34px)}.ls .ov.zoom .zc1{margin-top:2px}
+/* --- リプレイ・観戦の操作バー: 右の列の上に置き、盤面には重ねない --- */
+.ls body:has(#rpb,#spb) .battle{padding-top:5px}.ls body:has(#rpb,#spb) :is(.hand,.battle:is(.shf,.mvr,.stp) .pane){padding-top:44px}
+.ls :is(#rpb,#spb){left:auto;right:6px;top:4px;max-width:236px;gap:4px;padding:4px 6px}.ls :is(#rpb,#spb) b{display:none}.ls :is(#rpb,#spb) button{min-height:28px;padding:0 7px;font-size:11.5px}.ls :is(#rpb,#spb) span{min-width:0;font-size:11px}
+@media(max-width:700px){.ls :is(#rpb,#spb){max-width:210px;gap:3px;padding:4px}.ls :is(#rpb,#spb) button{padding:0 5px;font-size:11px}}
+@media(max-width:700px){.ls .ttl .tm{letter-spacing:0;font-size:13px;white-space:nowrap}}
+`;
+  const lt = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a), w = 740, h = 400; return { 'min-width': w >= n, 'max-width': w <= n, 'min-height': h >= n, 'max-height': h <= n, 'min-aspect-ratio': w / h >= n, 'max-aspect-ratio': w / h <= n }[k]; };
+  const lmedia = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const s = p.trim(); if (/^\(orientation:/.test(s)) { if (!s.includes('landscape')) no = true; return false; } const m = s.match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!lt(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
+  let lcss = null, mode = '';
   const fit = () => {
     const w = innerWidth, h = innerHeight, on = w > 0 && h > 0 && (fine.matches ? w > 760 || (w > 480 && w > h * 1.2) : w > 760 && h >= 600 && w > h), u = on ? Math.min(w / W, h / H) : 1; F.u = u;
-    if (on !== F.on) { F.on = on; st.textContent = on ? (css = css || conv(src) + own) : src; R.classList.toggle('fit', on); }
+    const land = !on && !!(window.YOKO && YOKO.on) && w > 0 && h > 0 && !fine.matches && w > h && h < 600 && Math.min(screen.width, screen.height) <= 540, md = on ? 'pc' : land ? 'ls' : '';
+    F.land = land; if (md !== mode) { mode = md; F.on = on; st.textContent = on ? (css = css || conv(src) + own) : land ? (lcss = lcss || src.replace(/@media([^{]*)\{/g, lmedia) + LS) : src; R.classList.toggle('fit', on); R.classList.toggle('ls', land); }
     if (on) { R.style.setProperty('--u', u.toFixed(5) + 'px'); R.style.setProperty('--ox', Math.max(0, (w - W * u) / 2).toFixed(1) + 'px'); R.style.setProperty('--oy', Math.max(0, (h - H * u) / 2).toFixed(1) + 'px'); }
   };
-  addEventListener('resize', fit); fit();
+  F.fit = fit; addEventListener('resize', fit); fit();
 })();
 </script><script>// スマホを横にしても、画面を縦のままにする。iPhoneのSafariでは、ページから向きを固定できないため、
 // 本体が横になった時に、画面全体を逆向きに90度回して見せる。縦に持っている間とPCでは何もしない。
@@ -880,6 +948,8 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
   // T.on: 90 は左に倒した時(縦の上が、横の画面の左に来る)、-90 は右に倒した時、0 は縦
   const toX = (x, y) => T.on > 0 ? ih() - y : y, toY = (x, y) => T.on > 0 ? x : iw() - x, back = (x, y) => T.on > 0 ? [y, ih() - x] : [iw() - y, x];
   const own = (o, k, f) => Object.defineProperty(o, k, { configurable: true, enumerable: true, get: f, set(v) { Object.defineProperty(o, k, { configurable: true, enumerable: true, writable: true, value: v }); } });
+  // 横画面を使う人かどうか。ui.js がログインの種類で決め、次に開いた時のために端末に残す
+  const Y = window.YOKO = { on: false, set(v) { v = !!v; if (v === Y.on) return; Y.on = v; try { if (v) localStorage.setItem('bf.yoko', '1'); else localStorage.removeItem('bf.yoko'); } catch (e) { } if (!v && window.FIT) FIT.fit(); go(); dispatchEvent(new Event('resize')); } }; try { Y.on = localStorage.getItem('bf.yoko') === '1'; } catch (e) { } if (Y.on && window.FIT) FIT.fit();
   own(window, 'innerWidth', () => T.on ? ih() : iw()); own(window, 'innerHeight', () => T.on ? iw() : ih()); own(window, 'scrollY', () => T.on ? box().scrollTop : sy());
   const st = window.scrollTo; window.scrollTo = function (...a) { return T.on ? box().scrollTo(...a) : st.apply(window, a); };
   const br = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function () { const q = br.call(this); return !T.on ? q : T.on > 0 ? new DOMRect(ih() - q.bottom, q.left, q.height, q.width) : new DOMRect(q.top, iw() - q.right, q.height, q.width); };
@@ -917,7 +987,7 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
   const side = () => { const o = window.orientation, a = typeof o === 'number' ? o : screen.orientation ? screen.orientation.angle : 0; return a === 90 ? 90 : a === -90 || a === 270 ? -90 : 0; };
   const hold = () => { if (T.on && (sy() || pageXOffset)) st.call(window, 0, 0); }; addEventListener('scroll', hold);
   const go = () => {
-    const w = iw(), h = ih(), a = !fine.matches && w > h && Math.min(screen.width, screen.height) <= 540 ? side() : 0, ch = a !== T.on;
+    const w = iw(), h = ih(), a = !Y.on && !fine.matches && w > h && Math.min(screen.width, screen.height) <= 540 ? side() : 0, ch = a !== T.on;
     if (ch) { const y = window.scrollY; T.on = a; R.classList.toggle('turn', !!a); if (a && !me.isConnected) document.head.append(me); if (!a) me.textContent = ''; all(); requestAnimationFrame(() => window.scrollTo(0, y)); }
     if (a) { me.textContent = `html.turn{--trn:${-a}deg;overflow:hidden!important}html.turn *{touch-action:none}html.turn body{position:absolute;left:0;top:0;box-sizing:border-box;width:${h}px;height:${w}px;min-height:0;overflow:hidden!important;transform-origin:0 0;transform:${a > 0 ? `translate(0,${h}px) rotate(-90deg)` : `translate(${w}px,0) rotate(90deg)`}}html.turn #app{height:100%;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none}html.turn:has(.battle,.ttl,.bld,#packhost) #app{overflow:hidden}`; hold(); }
     return ch;
@@ -4337,7 +4407,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   function noteAt(e) {
     e.style.left = e.style.top = e.style.bottom = e.style.width = e.style.maxWidth = e.style.transform = e.style.padding = e.style.fontSize = e.style.lineHeight = ''; const m = $('.battle') && (visEl('.hand .ctl .msg') || visEl('.pane')); if (!m) return false;
     const q = m.getBoundingClientRect(); e.style.bottom = 'auto'; e.style.transform = 'none'; e.style.maxWidth = q.width + 'px'; e.style.width = 'max-content'; let y0 = q.top + parseFloat(getComputedStyle(m).paddingTop);
-    const ov = () => y0 + e.offsetHeight > q.bottom + 4; if (innerWidth <= 760 && ov()) { // スマホは案内の文のすぐ下が手札なので、欄に収まる大きさにする。それでも長い時は、手札の下のボタン列の上に出す
+    const ov = () => y0 + e.offsetHeight > q.bottom + 4; if ((innerWidth <= 760 || (window.FIT && FIT.land)) && ov()) { // スマホは案内の文のすぐ下が手札なので、欄に収まる大きさにする。それでも長い時は、手札の下のボタン列の上に出す
       e.style.padding = '2px 10px'; e.style.fontSize = '12px'; e.style.lineHeight = '1.4'; const rw = visEl('.hand .ctl .row'); if (ov()) y0 = q.top; if (ov() && rw) y0 = rw.getBoundingClientRect().top;
     }
     const w = e.offsetWidth, h = e.offsetHeight; e.style.left = q.left + (q.width - w) / 2 + 'px'; e.style.top = Math.max(4, Math.min(innerHeight - h - 4, pcv() && m.matches('.msg') ? q.bottom - h : y0)) + 'px'; return true;
@@ -4368,9 +4438,11 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   // ---------- アカウント。ログインすると、デッキ・設定・対戦の記録をサーバーに保存し、ほかの端末と同じデータで遊べる(js/cloud.js)
   const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? esc(load('nick', '') || 'アカウント') : 'ログイン'}</button>` : '';
   // ---------- 権限は3種類。管理者(admins/{uid})、対戦テスト(testers/{uid}。第2弾のカードとカード検証テストだけ)、一般。どれも Firestore で決まる。tester() は管理者用の画面が見える人、isTst() は対戦テストの人、admOn() はそのどちらかがテストプレイ中。新しい機能は FEATS に足し、feat('名前') で出し分ける(def: サーバーに設定がない時の公開範囲、ready:false: まだ中身がない)
-  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'admin' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'admin' }, bld: { n: '新しいデッキ構築', def: 'admin' } }; let flg = load('flags', {});
+  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'admin' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'admin' }, bld: { n: '新しいデッキ構築', def: 'admin' }, yoko: { n: 'スマホの横画面', def: 'admin' } }; let flg = load('flags', {});
   const isAdm = () => !!(CL.on && CL.adm && CL.adm()), isTst = () => !!(CL.on && CL.role && CL.role() === 'test'), tester = () => !!BF.DEV || (isAdm() && !load('asu', false)), admOn = () => (tester() || isTst()) && load('ptmode', BF.DEV ? 'demo' : 'test') === 'test', stage = k => flg[k] || FEATS[k].def, feat = k => FEATS[k].ready !== false && (k === 'pt' && (tester() || admOn()) ? !admOn() : (admOn() && (tester() || k === 'set2')) || stage(k) === 'all'); // BF.DEV は、ポイントの試作版のページだけで付く印
   // 新しいデッキ構築(js/deckb.js)が見える人。s2of: 第2弾のカードをデッキ構築で見せる人(管理者と対戦テスト。切り替えには関係なく、アカウントで決まる)
+  // スマホの横画面を使う人。それ以外の人は、横にしても縦のまま(js/turn.js)。known: ログインの種類が決まった後か
+  const yokoSync = known => { const v = tester() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
   const bldOn = () => tester() || isTst() || stage('bld') === 'all', s2of = () => (tester() || isTst() || s2on()) && !!BF.INIT2; let DB = null;
   // 管理者の切り替え。demo:リリースのデモ版(一般の人と同じ制限とポイント)、test:テストプレイ(全てのデッキとカードを使え、ポイントは動かない)。選んだデッキはそれぞれで覚えておく
   const MODES = [['demo', 'リリースのデモ版', '公開後の一般の人と同じ条件で遊びます。'], ['test', 'テストプレイ', '全てのデッキと登録したデッキを使えます。ポイント・トロフィー・対戦の記録は変わりません。']], TMODES = [['demo', '通常'], ['test', '対戦テスト', '第2弾のカードとカード検証テストを使えます。CPUとの対戦は、対戦の記録に入りません。']], modes = () => isTst() ? TMODES : MODES, tagName = () => isTst() ? '対戦テスト' : '管理者モード', modeNow = () => admOn() ? 'test' : 'demo';
@@ -4390,18 +4462,18 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   async function s2sync() { // サーバーの版が新しければ受け取る
     if (!isAdm() && !isTst()) return; const d = await CL.getSet2(s2v); if (!d) return; await idb('readwrite', t => t.put(d, 'pack')).then(() => save('s2', d.v)).catch(e => console.warn(e)); const n = s2install(d); if ($('.prep')) home(); else if (n && $('.bld') && DB) DB.again(); if (n) toast('第2弾のカードを読み込みました'); else toast('第2弾のカードの新しい版は、アプリを開き直すと使えます');
   }
-  const admSync = () => { admBadge(); if (isAdm() || isTst()) s2sync().catch(e => console.warn(e)); else if (CL.role && CL.role() === '') s2drop(); if ($('.prep') && !layer.firstChild) home(); };
+  const admSync = () => { admBadge(); yokoSync(!!(CL.role && CL.role())); if (isAdm() || isTst()) s2sync().catch(e => console.warn(e)); else if (CL.role && CL.role() === '') s2drop(); if ($('.prep') && !layer.firstChild) home(); };
   const admBadge = () => { let e = $('#admb'); if (!admOn()) { if (e) e.remove(); return; } if (!e) { document.body.insertAdjacentHTML('beforeend', '<div id="admb"></div>'); e = $('#admb'); } e.textContent = tagName(); };
   function admMenu(note) {
     const v = !load('asu', false); dlg('管理者メニュー', `<div class="admw"><h3>画面の見え方</h3><div class="mts"><button data-av="0" class="${v ? 'on' : ''}">管理者モード</button><button data-av="1" class="${v ? '' : 'on'}">一般の画面で見る</button></div><p>管理者モードで始めたCPUとの対戦は、対戦の記録に入りません(リプレイは残ります)。</p><h3>機能の公開範囲</h3>${Object.keys(FEATS).map(k => { const f = FEATS[k], no = f.ready === false; return `<div class="admf"><b>${f.n}${no ? '<small>準備中</small>' : ''}</b><div class="mts">${[['admin', '管理者だけ'], ['all', '全員']].map(([s, l]) => `<button data-fk="${k}" data-fs="${s}" class="${stage(k) === s ? 'on' : ''}" ${no || (f.lock && s === 'all') ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`; }).join('')}<h3>第2弾のカードのデータ</h3><p>${BF.INIT2 ? `読み込み済みです(${Object.values(C).filter(c => isS2(c.id)).length}枚、版 ${esc(s2v)})。` : 'まだ読み込んでいません。'}データを入れ替える時は、「第2弾データ.json」を選んでください。ほかの管理者と対戦テストの人にも、次に開いた時に同じデータが届きます。</p><button id="s2up">データファイルを選ぶ</button><input type="file" id="s2f" accept=".json,application/json" hidden><h3>シリアル・プレゼント・アカウント</h3><p>シリアルコードの発行と印刷、プレゼントの配布、アカウントごとのログイン回数やポイントの確認ができます。</p><button id="adgf">管理画面を開く</button><p id="adms" class="acm ok" role="status">${esc(note || '')}</p></div>`, '<button id="admx">閉じる</button>');
     $('#admx').onclick = closeDlg; $('#adgf').onclick = () => PM.gift.admin(); $('#s2up').onclick = () => $('#s2f').click();
     $('#s2f').onchange = async e => { const fl = e.target.files[0], m = (t, bad) => { const p = $('#adms'); if (p) { p.textContent = t; p.className = bad ? 'acm' : 'acm ok'; } }; if (!fl) return; let d; try { d = JSON.parse(await fl.text()); if (!d.v || !d.js || !d.img) throw 0; } catch (er) { return m('第2弾のデータファイルではありません。', true); }
       $('#s2up').disabled = true; try { await CL.putSet2(d, n => m(`サーバーに保存しています… ${n}%`)); await s2sync(); admMenu('第2弾のデータを保存しました。'); } catch (er) { console.warn(er); $('#s2up') && ($('#s2up').disabled = false); m('保存できませんでした。インターネットとFirebaseのルールを確かめてください。', true); } };
-    layer.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { save('asu', b.dataset.av === '1'); admBadge(); if (G && $('.battle')) render(); admMenu(); });
+    layer.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { save('asu', b.dataset.av === '1'); admBadge(); yokoSync(true); if (G && $('.battle')) render(); admMenu(); });
     layer.querySelectorAll('[data-fk]').forEach(b => b.onclick = async () => {
       const k = b.dataset.fk, s = b.dataset.fs, w = s === 'all' ? '全員' : '管理者だけ'; if (stage(k) === s) return;
       if (await choose(`「${FEATS[k].n}」を${w}にしますか`, [['yes', `${w}にする`], ['no', 'やめる']], s === 'all' ? '一般の人も、次にアプリを開いた時から使えるようになります。' : '一般の人は、次にアプリを開いた時から使えなくなります。') !== 'yes') return admMenu();
-      try { await CL.setFlag(k, s); flg = { ...flg, [k]: s }; save('flags', flg); admMenu('保存しました。'); } catch (e) { console.warn(e); admMenu('保存できませんでした。Firebaseのルールとインターネットを確かめてください。'); }
+      try { await CL.setFlag(k, s); flg = { ...flg, [k]: s }; save('flags', flg); yokoSync(true); admMenu('保存しました。'); } catch (e) { console.warn(e); admMenu('保存できませんでした。Firebaseのルールとインターネットを確かめてください。'); }
     });
   }
   const acctLabel = () => { const b = $('#acct'); if (b) { b.textContent = CL.user() ? load('nick', '') || 'アカウント' : 'ログイン'; b.classList.toggle('in', !!CL.user()); } };
@@ -4421,7 +4493,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     const k = await choose('どちらのデータを使いますか', [['acc', 'アカウントのデータを使う'], ['here', 'この端末のデータを使う']], `アカウントには、デッキ${d.decks.length}個と対戦の記録${(d.recs || []).length}件が保存されています。「この端末のデータを使う」を選ぶと、アカウントのデッキと設定はこの端末の内容で上書きされます(対戦の記録は合わせます)。`);
     save('cloud', u.uid, true); if (k === 'here') { const r = d.recs; await CL.push({ decks, opt, nick: load('nick', '') }, true); applyCloud({ recs: r || [] }); } else applyCloud(d);
   }
-  if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.adm = admSync; CL.flags().then(f => { if (f) { flg = f; save('flags', f); } }).catch(() => {}); CL.hooks.change = u => { acctLabel(); admBadge(); if (!u) { save('cloud', null, true); s2drop(); } if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); }
+  if (CL.on) { CL.hooks.pull = (d, u) => cloudPull(d, u); CL.hooks.adm = admSync; CL.flags().then(f => { if (f) { flg = f; save('flags', f); yokoSync(!load('cloud', null)); } }).catch(() => {}); CL.hooks.change = u => { acctLabel(); admBadge(); yokoSync(true); if (!u) { save('cloud', null, true); s2drop(); } if ($('#acw')) account(); }; if (load('cloud', null)) CL.boot().catch(e => console.warn(e)); else yokoSync(true); }
   // オンライン対戦で使うデータ(通信の仕組み・カード画像・プレイマット・BGM)を先に読み込んでおく。初めての端末での引っかかりを減らすため
   let warmed = [], warming = false;
   // 画像を8枚ずつ読み込んで、表示できる形にしておく
@@ -5007,7 +5079,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // 選択肢やカードを押した時の音。何も起きない空きマスでは鳴らさない
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!opt.se || !b || b.disabled || b.id === 'se' || (b.matches('.cell') && !b.matches('.pick,.can,.rng') && !b.querySelector('img'))) return; BF.sound.play('tap'); }, true);
   let ME = 0, OP = 1, NET = null, RP = null; const FOE = () => NET ? NET.foe || '相手' : RP && RP.R.foe ? RP.R.foe : 'CPU'; // 対人戦(NET)では自分の席が1のこともある
-  let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const FT0 = window.FIT || { on: false, u: 1 }, wide = () => FT0.on || innerWidth > 760, pcv = () => FT0.on || innerWidth > 1080, USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose', 'pt', 'ptsum', 'rank']), snd = (k, rt) => { if (USE.has(k)) BF.sound.play(k, rt); }; // 鳴らすのは大事な場面だけ
+  let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const FT0 = window.FIT || { on: false, u: 1 }, wide = () => FT0.on || (!FT0.land && innerWidth > 760), pcv = () => FT0.on || (!FT0.land && innerWidth > 1080), USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose', 'pt', 'ptsum', 'rank']), snd = (k, rt) => { if (USE.has(k)) BF.sound.play(k, rt); }; // 鳴らすのは大事な場面だけ
   const wait = ms => new Promise(r => setTimeout(r, ms)), sp = ms => wait(opt.fast ? ms * .35 : ms);
   const music = () => { if (!G) BF.bgm.pick(6); else if (G.winner !== null) BF.bgm.pick(G.winner !== ME ? 2 : 3); else if (G && G.turn) { const a = !G.P[ME].life.length, b = !G.P[OP].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : PM ? PM.bgm() : 0); } BF.bgm.set(opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -5110,7 +5182,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const N = NET, e = $('#tmr'), now = Date.now(); let who = null, left = 0;
     if (N && G && G.winner === null && !RP && !N.over) { if (N.my) { who = 'me'; left = N.dl - now; } else if (N.fw !== null && N.fw !== undefined && N.fdl) { who = N.fw; left = N.fdl - now; } }
     const tc = $('#tmc'); if (who === null || !TL(N)) { if (e) e.hidden = true; if (tc) tc.remove(); return; }
-    if (matchMedia('(max-width:760px)').matches) { // スマホ: 盤面に重ならないよう、手札の上のボタン列(ターンを終了する/記録・設定の間)に出す
+    if (!wide()) { // スマホ: 盤面に重ならないよう、手札の上のボタン列(ターンを終了する/記録・設定の間)に出す
       const cr = $('.hand .ctl .row'), inr = !!(cr && cr.offsetParent), row = inr ? cr : visEl('.pane'), ol = inr ? cr.querySelector('#ol') : row; // ボタン列が隠れている間(選ぶ窓など)は、下の欄の一番上に出す
       if (ol) { if (e) e.hidden = true;
       const s = Math.max(0, Math.ceil(left / 1000)), me = who === 'me', nm = me ? 'あなた' : N.spec ? (G.P[who] ? G.P[who].name : '') : N.foe; let c = tc;
@@ -5607,7 +5679,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     on('#sur', async () => { if (!NET || G.winner !== null) return; const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('降参しますか', [['yes', '降参する'], ['no', '続ける']], 'あなたの負けになり、対戦が終わります。', { at: '#sur' }) !== 'yes' || !NET || G.winner !== null) return layer.append(...keep); closeDlg(); CL.room.set(NET.code, { quit: ME, sur: ME }).catch(() => {}); run++; G.log.push({ p: ME, s: 'あなたは降参しました' }); G.winner = OP; G.why = '降参しました'; record(); forget(); music(); over(); });
     on('#qt', async () => { const keep = [...layer.childNodes]; layer.innerHTML = ''; if (await choose('ゲームを終了しますか', [['yes', '終了してホームに戻る'], ['no', '続ける']], NET && NET.spec ? '観戦をやめてホームに戻ります。' : NET ? '対人戦を途中でやめると、あなたの負けになります。' : '途中の対戦は記録に残りません。', { at: '#qt' }) === 'yes') { if (NET && !NET.spec && G.winner === null) { CL.room.set(NET.code, { quit: ME }).catch(() => {}); G.winner = OP; G.why = '対戦を途中でやめました'; record(); } leave(); } else layer.append(...keep); });
   }
-  let wasPc = pcv(); addEventListener('resize', () => { if (G && $('.pop')) popAt(pend && pend.r); if (nearBy) nearBy(); if (G && wasPc !== pcv()) { wasPc = pcv(); render(); } if (G) { document.querySelectorAll('.arrow').forEach(x => x.remove()); arrow(); } });
+  const scr = () => pcv() + '' + wide() + !!FT0.land; let wasPc = scr(); addEventListener('resize', () => { if (G && $('.pop')) popAt(pend && pend.r); if (nearBy) nearBy(); if (G && wasPc !== scr()) { wasPc = scr(); render(); } if (G) { document.querySelectorAll('.arrow').forEach(x => x.remove()); arrow(); } });
   const showPile = (p, t) => { const keep = [...layer.childNodes]; layer.innerHTML = ''; pickCards({ t: 'info', view: 1, title: `${t}(${p.length}枚)`, cards: p.slice().reverse() }).then(() => layer.append(...keep)); if (!p.length) $('#layer .pg').innerHTML = 'カードはありません。'; $('#ok').textContent = '閉じる'; const m = $('#mn'); if (m) m.remove(); };
   // 伝説の結晶を選んでいる間は、置けるマスを光らせ、マスを押すとそのまま使って置く
   let cryTo = null; const cryOn = () => !!(sel && sel.x && sel.x.id === 53 && !sel.mode && !G.cantPlay(ME, sel.x));
