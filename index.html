@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="8182b473c1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="c5196b28a6"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -4442,7 +4442,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   const isAdm = () => !!(CL.on && CL.adm && CL.adm()), isTst = () => !!(CL.on && CL.role && CL.role() === 'test'), tester = () => !!BF.DEV || (isAdm() && !load('asu', false)), admOn = () => (tester() || isTst()) && load('ptmode', BF.DEV ? 'demo' : 'test') === 'test', stage = k => flg[k] || FEATS[k].def, feat = k => FEATS[k].ready !== false && (k === 'pt' && (tester() || admOn()) ? !admOn() : (admOn() && (tester() || k === 'set2')) || stage(k) === 'all'); // BF.DEV は、ポイントの試作版のページだけで付く印
   // 新しいデッキ構築(js/deckb.js)が見える人。s2of: 第2弾のカードをデッキ構築で見せる人(管理者と対戦テスト。切り替えには関係なく、アカウントで決まる)
   // スマホの横画面を使う人。それ以外の人は、横にしても縦のまま(js/turn.js)。known: ログインの種類が決まった後か
-  const yokoSync = known => { const v = tester() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
+  const yokoSync = known => { const v = tester() || isTst() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
   const bldOn = () => tester() || isTst() || stage('bld') === 'all', s2of = () => (tester() || isTst() || s2on()) && !!BF.INIT2; let DB = null;
   // 管理者の切り替え。demo:リリースのデモ版(一般の人と同じ制限とポイント)、test:テストプレイ(全てのデッキとカードを使え、ポイントは動かない)。選んだデッキはそれぞれで覚えておく
   const MODES = [['demo', 'リリースのデモ版', '公開後の一般の人と同じ条件で遊びます。'], ['test', 'テストプレイ', '全てのデッキと登録したデッキを使えます。ポイント・トロフィー・対戦の記録は変わりません。']], TMODES = [['demo', '通常'], ['test', '対戦テスト', '第2弾のカードとカード検証テストを使えます。CPUとの対戦は、対戦の記録に入りません。']], modes = () => isTst() ? TMODES : MODES, tagName = () => isTst() ? '対戦テスト' : '管理者モード', modeNow = () => admOn() ? 'test' : 'demo';
