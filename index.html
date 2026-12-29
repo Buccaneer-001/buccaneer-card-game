@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="0a05d8439e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="72b6f051be"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -869,6 +869,60 @@ html:has(.bld){overflow:hidden}body:has(.bld) #admb{display:none}.bld{display:gr
     if (on) { R.style.setProperty('--u', u.toFixed(5) + 'px'); R.style.setProperty('--ox', Math.max(0, (w - W * u) / 2).toFixed(1) + 'px'); R.style.setProperty('--oy', Math.max(0, (h - H * u) / 2).toFixed(1) + 'px'); }
   };
   addEventListener('resize', fit); fit();
+})();
+</script><script>// スマホを横にしても、画面を縦のままにする。iPhoneのSafariでは、ページから向きを固定できないため、
+// 本体が横になった時に、画面全体を逆向きに90度回して見せる。縦に持っている間とPCでは何もしない。
+// 中のプログラムが縦の画面のつもりで動けるように、画面の大きさ・要素の位置・指の位置も縦の座標に直して渡す。
+(function () {
+  const R = document.documentElement, T = window.TURN = { on: 0 }, fine = matchMedia('(pointer:fine)'), get = (o, k) => Object.getOwnPropertyDescriptor(o, k);
+  const real = k => { const d = get(window, k) || get(Window.prototype, k); return d && d.get ? () => d.get.call(window) : null; }, iw = real('innerWidth'), ih = real('innerHeight'), sy = real('scrollY'); if (!iw || !ih || !sy) return;
+  const box = () => document.getElementById('app') || document.body; // 回している間は、ページではなくこの中を上下に動かす
+  // T.on: 90 は左に倒した時(縦の上が、横の画面の左に来る)、-90 は右に倒した時、0 は縦
+  const toX = (x, y) => T.on > 0 ? ih() - y : y, toY = (x, y) => T.on > 0 ? x : iw() - x, back = (x, y) => T.on > 0 ? [y, ih() - x] : [iw() - y, x];
+  const own = (o, k, f) => Object.defineProperty(o, k, { configurable: true, enumerable: true, get: f, set(v) { Object.defineProperty(o, k, { configurable: true, enumerable: true, writable: true, value: v }); } });
+  own(window, 'innerWidth', () => T.on ? ih() : iw()); own(window, 'innerHeight', () => T.on ? iw() : ih()); own(window, 'scrollY', () => T.on ? box().scrollTop : sy());
+  const st = window.scrollTo; window.scrollTo = function (...a) { return T.on ? box().scrollTo(...a) : st.apply(window, a); };
+  const br = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function () { const q = br.call(this); return !T.on ? q : T.on > 0 ? new DOMRect(ih() - q.bottom, q.left, q.height, q.width) : new DOMRect(q.top, iw() - q.right, q.height, q.width); };
+  for (const C of [window.MouseEvent, window.Touch]) { if (!C) continue; const X = get(C.prototype, 'clientX'), Y = get(C.prototype, 'clientY'); if (!X || !Y) continue; const x = e => X.get.call(e), y = e => Y.get.call(e);
+    Object.defineProperty(C.prototype, 'clientX', { ...X, get() { return T.on ? toX(x(this), y(this)) : x(this); } }); Object.defineProperty(C.prototype, 'clientY', { ...Y, get() { return T.on ? toY(x(this), y(this)) : y(this); } }); }
+  for (const k of ['elementFromPoint', 'elementsFromPoint']) { const f = Document.prototype[k]; Document.prototype[k] = function (x, y) { return T.on ? f.apply(this, back(x, y)) : f.call(this, x, y); }; }
+  const mm = window.matchMedia; window.matchMedia = q => mm.call(window, T.on ? media(q) : q);
+
+  // 見た目の指定の、縦と横を入れかえる(幅と高さの単位、画面の大きさの条件)。指の動きは下で自前で受けるので、ブラウザには渡さない(元の指定は --ta に残す)
+  const SW = { width: 'height', height: 'width' }, media = q => q.replace(/\b((?:min|max)-)(width|height)\b/g, (_, a, b) => a + SW[b]).replace(/\b(min|max)-aspect-ratio:\s*([\d.]+)\s*(?:\/\s*([\d.]+))?/g, (_, a, n, m) => `${a === 'min' ? 'max' : 'min'}-aspect-ratio:${m || 1}/${n}`).replace(/orientation:\s*(portrait|landscape)/g, (_, o) => 'orientation:' + (o === 'portrait' ? 'landscape' : 'portrait'));
+  const U = { vw: 'dvh', dvw: 'dvh', vh: 'vw', dvh: 'vw', svh: 'vw', lvh: 'vw' };
+  const conv = t => t.split(/(@media[^{]*\{)/).map((x, i) => i % 2 ? media(x) : x.replace(/url\("[^"]*"\)|url\([^)]*\)|"[^"]*"|\/\*[\s\S]*?\*\/|(?<![\w#-])([+-]?(?:\d+\.?\d*|\.\d+))(d?vw|[dsl]?vh)\b/g, (m, n, k) => k ? n + U[k] : m).replace(/touch-action:([^;}]*)/g, '--ta:$1;touch-action:none')).join('');
+  const roots = [document], was = new WeakMap(), me = document.createElement('style');
+  const put = s => { if (s === me) return; const w = was.get(s); if (T.on) { if (w && s.textContent === w[1]) return; const a = s.textContent, b = conv(a) + (s.getRootNode() !== document ? '*{touch-action:none}dialog{rotate:var(--trn)}' : ''); was.set(s, [a, b]); s.textContent = b; } else if (w) { if (s.textContent === w[1]) s.textContent = w[0]; was.delete(s); } };
+  const all = () => { for (const r of roots) r.querySelectorAll('style').forEach(put); };
+  const see = new MutationObserver(L => { if (T.on && L.some(m => [...m.addedNodes].some(n => n.nodeName === 'STYLE'))) all(); });
+  const as = Element.prototype.attachShadow; Element.prototype.attachShadow = function (o) { const r = as.call(this, o); for (let i = roots.length; i-- > 1;) if (!roots[i].host.isConnected) roots.splice(i, 1); roots.push(r); see.observe(r, { childList: true, subtree: true }); return r; };
+  see.observe(document, { childList: true, subtree: true });
+
+  // 指のスクロール。回した中では、ブラウザのスクロールが指の向きに合わないことがあるので、横に倒している間だけ自分で動かす
+  let tp = null, pid = 1, glide = 0;
+  const path = (el, ax, d) => { for (let e = el; e && e !== document; e = e.parentNode || e.host) { if (e.nodeType !== 1) continue; const c = getComputedStyle(e), o = ax ? c.overflowY : c.overflowX, max = ax ? e.scrollHeight - e.clientHeight : e.scrollWidth - e.clientWidth, at = ax ? e.scrollTop : e.scrollLeft; if (/auto|scroll/.test(o) && max > 1 && (d > 0 ? at > 0 : at < max - 1)) return e; if (c.position === 'fixed') return null; } return null; };
+  const roll = (e, ax, v) => { if (ax) e.scrollTop = v; else e.scrollLeft = v; }, pos = (e, ax) => ax ? e.scrollTop : e.scrollLeft;
+  addEventListener('pointerdown', e => { pid = e.pointerId; }, true);
+  document.addEventListener('touchstart', e => { cancelAnimationFrame(glide); tp = null; if (!T.on || e.touches.length !== 1) return; const t = e.touches[0]; tp = { el: e.composedPath()[0], x: t.clientX, y: t.clientY, sc: null, log: [] }; }, { capture: true, passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!T.on) return; if (e.cancelable) e.preventDefault(); if (!tp || e.touches.length !== 1) return; const t = e.touches[0], dx = t.clientX - tp.x, dy = t.clientY - tp.y;
+    if (!tp.sc) { if (Math.hypot(dx, dy) < 9) return; const ax = Math.abs(dy) >= Math.abs(dx) ? 1 : 0, ta = getComputedStyle(tp.el).getPropertyValue('--ta').trim(); const sc = /none/.test(ta) || (/pan-/.test(ta) && !ta.includes(ax ? 'pan-y' : 'pan-x')) ? null : path(tp.el, ax, ax ? dy : dx); if (!sc) { tp = null; return; }
+      Object.assign(tp, { sc, ax, at: pos(sc, ax), x: t.clientX, y: t.clientY }); tp.el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true, pointerId: pid, pointerType: 'touch' })); return; }
+    const d = tp.ax ? dy : dx; roll(tp.sc, tp.ax, tp.at - d); tp.log.push([e.timeStamp, d]); if (tp.log.length > 5) tp.log.shift();
+  }, { capture: true, passive: false });
+  const lift = e => { const p = tp; tp = null; if (!p || !p.sc || p.log.length < 2) return; const a = p.log[0], b = p.log[p.log.length - 1]; if (e.timeStamp - b[0] > 80) return; let v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]), at = pos(p.sc, p.ax), t0 = performance.now(); const step = t => { const dt = Math.min(40, t - t0); t0 = t; at -= v * dt; v *= Math.pow(.996, dt); roll(p.sc, p.ax, at); if (Math.abs(v) > .03 && T.on && p.sc.isConnected) glide = requestAnimationFrame(step); }; glide = requestAnimationFrame(step); };
+  document.addEventListener('touchend', lift, true); document.addEventListener('touchcancel', () => { tp = null; }, true);
+
+  const side = () => { const o = window.orientation, a = typeof o === 'number' ? o : screen.orientation ? screen.orientation.angle : 0; return a === 90 ? 90 : a === -90 || a === 270 ? -90 : 0; };
+  const hold = () => { if (T.on && (sy() || pageXOffset)) st.call(window, 0, 0); }; addEventListener('scroll', hold);
+  const go = () => {
+    const w = iw(), h = ih(), a = !fine.matches && w > h && Math.min(screen.width, screen.height) <= 540 ? side() : 0, ch = a !== T.on;
+    if (ch) { const y = window.scrollY; T.on = a; R.classList.toggle('turn', !!a); if (a && !me.isConnected) document.head.append(me); if (!a) me.textContent = ''; all(); requestAnimationFrame(() => window.scrollTo(0, y)); }
+    if (a) { me.textContent = `html.turn{--trn:${-a}deg;overflow:hidden!important}html.turn *{touch-action:none}html.turn body{position:absolute;left:0;top:0;box-sizing:border-box;width:${h}px;height:${w}px;min-height:0;overflow:hidden!important;transform-origin:0 0;transform:${a > 0 ? `translate(0,${h}px) rotate(-90deg)` : `translate(${w}px,0) rotate(90deg)`}}html.turn #app{height:100%;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none}html.turn:has(.battle,.ttl,.bld,#packhost) #app{overflow:hidden}`; hold(); }
+    return ch;
+  };
+  addEventListener('resize', go); const late = () => { if (go()) dispatchEvent(new Event('resize')); }; addEventListener('orientationchange', () => { late(); setTimeout(late, 120); setTimeout(late, 500); }); go();
 })();
 </script></head>
 <body><div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
