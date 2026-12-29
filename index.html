@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="32ceccca16"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="9032c599a7"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -893,9 +893,9 @@ html.ls:has(.battle){overflow:hidden}
 .ls .side .info{flex:none;gap:2px 7px;width:100%}.ls .side .life{flex:1 0 100%}
 .ls .side .eqs{gap:4px}.ls .side .eq,.ls .side:has(.effs) .eq{flex:0 1 45px;width:auto;min-width:0;height:auto;aspect-ratio:536/749}.ls .side h3{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ls .hand{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:6px}
-/* 手札は横4枚・縦3行がちょうど収まる大きさ。13枚目からは上下に動かして見る */
-.ls .hand .cards{--g:4px;flex:1 1 0;container-type:size;display:grid;grid-template-columns:repeat(4,max-content);gap:var(--g);align-content:start;justify-content:center;padding:2px 0;overflow:hidden auto}
-.ls .hand .hc{height:min(calc((100cqh - 2*var(--g))/3),calc((100cqw - 3*var(--g))/4*1.3974));width:auto;aspect-ratio:536/749}.ls .hand .ctl .row button{font-size:11px;padding:2px 4px;flex:1 1 auto}
+/* 手札は横4枚・縦3行がちょうど収まる大きさ。13枚からは列を増やし、全部を収める(上への動きは、カードを使う操作のため) */
+.ls .hand .cards{--g:4px;--r:3;--c:4;flex:1 1 0;container-type:size;display:grid;grid-template-columns:repeat(var(--c),max-content);gap:var(--g);align-content:start;justify-content:center;padding:2px 0;overflow:hidden}.ls .hand .cards:has(.hc:nth-child(13)){--c:5}.ls .hand .cards:has(.hc:nth-child(16)){--c:6}.ls .hand .cards:has(.hc:nth-child(19)){--r:4}
+.ls .hand .hc{touch-action:none;min-width:0;min-height:0;height:min(calc((100cqh - (var(--r) - 1)*var(--g))/var(--r)),calc((100cqw - (var(--c) - 1)*var(--g))/var(--c)*1.3974));width:auto;aspect-ratio:536/749}.ls .hand .ctl .row button{font-size:11px;padding:2px 4px;flex:1 1 auto}
 .ls .battle:is(.shf,.mvr,.stp) .pane{display:block;grid-area:hand;height:auto;max-height:none;border:0;padding:0;overflow:auto;background:var(--bg);z-index:3}
 .ls .battle.stp .hand{display:none}
 .ls .setup{top:0;height:calc(50% - 4px);padding:4px 6px;gap:3px}.ls .setup>p{font-size:12.5px}.ls .setup>p small{font-size:10px}
@@ -5743,16 +5743,16 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   document.addEventListener('pointermove', e => { if (!dg || e.pointerId !== dg.id) return; dg.last = e; if (dg.on) return follow(e); if (Math.hypot(e.clientX - dg.x, e.clientY - dg.y) > 9) { if (e.pointerType === 'mouse') grab(e); else letGo(); } });
   document.addEventListener('pointerup', e => { if (!dg || e.pointerId !== dg.id) return; if (!dg.on) { clearTimeout(dg.t); dg = null; return; } eat = Date.now() + 120; const b = under(e), u = dg.u, q = box(dg.im); if (last) last.R.set('c' + u.g + u.c, { x: q.left, y: q.top, w: q.width, h: q.height, e: dg.b }); if (!b) return letGo(); dg.im.remove(); dg = null; askMove(u, [+b.dataset.g, +b.dataset.c]); });
   // ---------- 手札を上へドラッグ・スワイプすると、そのカードを使う(キャラは配置するマスを選ぶ状態になる)
-  let fl = null;
+  let fl = null; const flN = () => FT0.land ? 30 : 70; // 使うのに必要な、上への動き
   document.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || !isMain() || layer.firstChild || $('.fx') || (sel && sel.mode)) return; const b = e.target.closest('.hc[data-h]'); if (!b) return; fl = { b, id: e.pointerId, x: e.clientX, y: e.clientY, on: false }; });
   document.addEventListener('pointermove', e => {
     if (!fl || e.pointerId !== fl.id) return; const dx = e.clientX - fl.x, dy = e.clientY - fl.y;
     if (!fl.on) { if (Math.hypot(dx, dy) < 10) return; if (dy > -8 || Math.abs(dx) > Math.abs(dy)) { fl = null; return; } fl.on = true; const q = fl.b.getBoundingClientRect(); fl.im = fl.b.cloneNode(true); fl.im.className = 'hc flim'; fl.im.removeAttribute('data-h'); fl.im.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px`; document.body.appendChild(fl.im); fl.b.classList.add('flg'); try { fl.b.setPointerCapture(e.pointerId); } catch (er) { } }
-    const up = Math.max(0, -dy); fl.im.style.transform = `translate(${dx * .3}px,${-up}px) scale(${1 + Math.min(up, 140) / 500})`; fl.im.classList.toggle('flok', up > 70);
+    const up = Math.max(0, -dy); fl.im.style.transform = `translate(${dx * .3}px,${-up}px) scale(${1 + Math.min(up, 140) / 500})`; fl.im.classList.toggle('flok', up > flN());
   });
   const flEnd = e => {
     if (!fl || e.pointerId !== fl.id) return; const f = fl; fl = null; if (!f.on) return; const im = f.im; eat = Date.now() + 300; const up = f.y - e.clientY, b = f.b, x = G.P[ME].hand[b.dataset.h];
-    if (e.type === 'pointercancel' || up <= 70 || !x || !isMain()) { b.classList.remove('flg'); im.style.transition = 'transform .18s'; im.style.transform = ''; setTimeout(() => im.remove(), 190); return; }
+    if (e.type === 'pointercancel' || up <= flN() || !x || !isMain()) { b.classList.remove('flg'); im.style.transition = 'transform .18s'; im.style.transform = ''; setTimeout(() => im.remove(), 190); return; }
     if (BF.legend && BF.legend.prep) BF.legend.prep(x.id); sel = { x }; pvId = x.id; pvU = null; const A = selActs(), g = A && A.list.find(v => !v.no);
     if (!g) { im.remove(); snd('ng'); return render(); }
     if (g.cau) { im.remove(); return render(); }
