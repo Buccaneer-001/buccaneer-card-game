@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="a966dbb5c4"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="6d429c7d99"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -935,10 +935,10 @@ html.ls:has(.battle){overflow:hidden}
 /* 2体とも文がある時は、カードを小さくして文の幅を取る */
 .ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) img{width:66px;height:auto;align-self:center}.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) .zm1{left:12px;top:calc(50% - 44px)}
 /* --- 右の列: 上から 案内・操作のボタン・手札。記録・設定だけは一番下に固定。ボタンの場所はいつも空けておき、番が変わっても手札が動かないようにする --- */
-.ls .hand{position:relative;padding-bottom:36px}.ls .hand .mrw{order:0;min-height:29px}.ls .hand .ctl .row{order:1;min-height:72px;align-content:flex-start}.ls .hand .cards{order:2}
+.ls .hand{position:relative;padding-bottom:36px}.ls .hand .mrw{order:0;min-height:29px}.ls .hand .ctl .row{order:1;min-height:36px;align-content:flex-start}.ls .hand .cards{order:2}
 .ls .hand .ctl .row #ol{position:absolute;left:6px;right:0;bottom:0;min-height:32px;margin:0}
 .ls body:has(#rpb,#spb) .hand .ctl .row{min-height:0}
-@media(max-height:350px){.ls .hand .ctl .row{min-height:36px}.ls .hand .ctl .row #et{flex:1 1 0;font-size:12.5px;padding:2px 3px}.ls .hand .ctl .row #et~#un{flex:0 0 auto;font-size:10px;padding:2px 4px}}
+.ls .hand .ctl .row #et{flex:1 1 0;font-size:12.5px;padding:2px 3px}.ls .hand .ctl .row #et~#un{flex:0 0 auto;min-height:36px;font-size:10px;padding:2px 4px}
 @media(max-width:700px){.ls .hand .ctl .msg .re-m{display:none}.ls .hand .ctl .row #et{font-size:12px;letter-spacing:-.02em;padding:2px 1px}.ls .hand .ctl .row #et~#un{font-size:9px;padding:2px 3px}}
 .ls .hm .side .info{background:#15100db8;border-radius:8px;box-shadow:0 0 0 3px #15100db8}
 `;
