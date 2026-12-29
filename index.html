@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="a9e4eca849"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="38a4c5f8c5"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -940,8 +940,25 @@ html.ls:has(.battle){overflow:hidden}
 .ls .setup .sc .ini{position:static;flex:0 1 100px;width:100px;min-width:0;max-height:none;overflow:hidden auto;border:0;border-radius:0;padding:4px 5px;font-size:10.5px;line-height:1.3;text-align:left}.ls .setup .sc .ini i{display:none}
 .ls .setup .sc .zm1{left:26px;right:auto;transform:none}
 .ls .setup .sc .ini :is(strong,span){font-size:10.5px;line-height:1.3}
-/* 2体とも文がある時は、カードを小さくして文の幅を取る */
-.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) img{width:66px;height:auto;align-self:center}.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) .zm1{left:12px;top:calc(50% - 44px)}
+/* 盤面の上に出る時(先攻): 文はカードの下に横長で置く。2体のカードの大きさと高さはそろえる */
+.ls .battle:not(.stp) .setup .scs{display:grid;grid-template-columns:auto auto;grid-template-rows:minmax(0,1fr) auto;gap:0 14px;justify-content:center}
+.ls .battle:not(.stp) .setup .sc{display:grid;grid-row:1/3;grid-template-rows:subgrid;height:auto;min-height:0;max-width:none}
+.ls .battle:not(.stp) .setup .sc .pc1{display:grid;grid-row:1/3;grid-template-rows:subgrid;justify-items:center;height:auto;min-height:0;border-radius:7px}
+.ls .battle:not(.stp) .setup .sc .pc1:not(:has(.ini)){grid-row:1;background:none}
+.ls .battle:not(.stp) .setup .sc .pc1 img{grid-row:1;height:100%;min-height:0}
+.ls .battle:not(.stp) .setup .sc .ini{grid-row:2;width:auto;max-width:210px;padding:3px 7px 4px;overflow:visible;font-size:11px}
+.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) .ini{max-width:160px}
+.ls .battle:not(.stp) .setup .sc .ini :is(strong,span){font-size:11px;line-height:1.3}
+.ls .battle:not(.stp) .setup .sc .zm1{left:50%;transform:translateX(-50%)}
+.ls .battle:not(.stp) .setup .sc:has(.ini) .zm1{left:auto;right:4px;transform:none}
+@media(max-width:700px),(max-height:350px){.ls .battle:not(.stp) .setup .scs:has(.sc:nth-child(1) .ini):has(.sc:nth-child(2) .ini) .ini strong:before{content:none}}
+/* 右の列に出る時(後攻): こちらも文はカードの下に、列の幅で置く */
+.ls .stp .setup .sc:has(.ini):not(.put){width:100%}
+.ls .stp .setup .sc:has(.ini):not(.put) .pc1{display:flex;flex-direction:column;align-items:center;width:100%;height:100%}
+.ls .stp .setup .sc:has(.ini):not(.put) .pc1 img{flex:1 1 0;min-height:0;height:0}
+.ls .stp .setup .sc .ini{flex:none;align-self:stretch;width:auto;padding:4px 8px 5px;overflow:visible;font-size:11.5px}.ls .stp .setup .sc .ini :is(strong,span){font-size:11.5px;line-height:1.35}
+.ls .stp .setup .sc:has(.ini):not(.put) .zm1{left:auto;right:4px;transform:none}
+.ls .setup .ini :is(strong,span),.ls .setup>p{text-wrap:pretty}.ls .stp .setup>p{font-size:11.5px;text-wrap:balance}
 /* --- 右の列: 上から 案内・手札・操作のボタン。記録・設定だけは一番下に固定。ボタンの場所はいつも空けておき、番が変わっても手札が動かないようにする --- */
 .ls .hand{position:relative;padding-bottom:36px}.ls .hand .mrw{order:0;min-height:29px}.ls .hand .ctl .row{order:2;margin-top:4px;min-height:36px;align-content:flex-start}.ls .hand .cards{order:1}
 .ls .hand .ctl .row #ol{position:absolute;left:6px;right:0;bottom:0;min-height:32px;margin:0}
@@ -977,7 +994,7 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pop.phw .acts .opts button.bas:disabled>i{display:none!important}
 .ls .pop.phw .acts .opts button.bas:disabled>span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
 .ls .pop.phw .acts .opts button:has(>.abi) .why{font-size:11px}
-.ls .pop.phw .nb{white-space:nowrap}
+.ls .nb{white-space:nowrap}
 .ls .pop.phw :is(#xx,.pzs [data-pz]){width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}
 .ls .pop.phw :is(#xx,.pzs [data-pz]):after{font:700 22px/1 var(--sans)}
 .ls .pop.phw #xx:after{content:"×"}.ls .pop.phw [data-pz=min]:after{content:"−"}.ls .pop.phw [data-pz=max]:after{content:"+"}
@@ -996,6 +1013,17 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pop.phw:has(>.pzm):not(.pmin) .acts h4{height:32px;min-height:0;margin:0 0 6px;display:grid;place-items:center;font-size:14.5px;line-height:16px;overflow:hidden}
 .ls .pop.phw:has(>.pzm):not(.pmin)>.pzs [data-pz]:not(#xx){flex:none;width:calc((var(--pw) - 10px)/3)}
 .ls .pop.phw #xx:after{transform:translateY(-1px)}
+.ls .msg{text-wrap:balance}
+/* 選ぶ途中の「キャンセル」も、カードの上の × にする */
+.ls .pop.phw .pzs .pzx{flex:none;width:34px;min-width:0;height:32px;padding:0!important;font-size:0!important;line-height:1;border:1px solid #a97f3a;border-radius:7px;background:#2a1f13;color:#f1dfb4;display:grid;place-items:center}.ls .pop.phw .pzs .pzx:after{content:"×";font:700 22px/1 var(--sans);transform:translateY(-1px)}
+.ls .pop.phw:has(>.pzm):not(.pmin)>.pzs .pzx{width:calc((var(--pw) - 10px)/3)}
+.ls .pop.phw:not(.pmin):has(.pzx)>.clm{margin-right:120px!important}
+/* 効果の見出しが付く時は、題が2段になる */
+.ls .pop.phw:has(>.pzm):not(.pmin) .acts>:is(.src,.efs)+h4{height:auto}
+.ls .eq.axe::after{content:"破壊";padding:1px 6px}
+.ls .pop.phw .acts .opts:has(.aic+img){grid-template-columns:1fr}
+.ls .pop.phw .acts .opts:has(.swb){grid-template-columns:1fr}
+.ls .pop.phw .acts .opts:has(.swb) button:disabled{min-height:28px;padding:2px 10px}.ls .pop.phw .acts .opts:has(.swb) button:disabled>span{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px}.ls .pop.phw .acts .opts:has(.swb) .why{font-size:11px}
 `;
   const lt = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a), w = 740, h = 400; return { 'min-width': w >= n, 'max-width': w <= n, 'min-height': h >= n, 'max-height': h <= n, 'min-aspect-ratio': w / h >= n, 'max-aspect-ratio': w / h <= n }[k]; };
   const lmedia = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const s = p.trim(); if (/^\(orientation:/.test(s)) { if (!s.includes('landscape')) no = true; return false; } const m = s.match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!lt(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
@@ -5746,7 +5774,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   // 効果の文(横画面の小窓)
   const CFT = { 起動: '起動効果', 自動: '自動発動', 登場: '登場効果', 成功: '攻撃成功', 命中: '攻撃命中', 覚醒: '覚醒効果', 初期: '初期配置', 反応: '反応効果', 反撃: '反撃効果', 設置: '設置型' };
   const cfx = (id, on) => { const T = BF.TEXT && BF.TEXT[id], t = T && on ? T.replace(/^このカードは《[^》]+》の上に配置し覚醒できる。\//, '') : T, e = BF.ERRATA[id]; return t ? `<div class="cfx">${t.split('/').map(l => `<p>${esc(l).replace(/^\[(.+?)\]/, (_, k) => `<b data-k="${k}">${CFT[k] || k}</b>`)}</p>`).join('')}${e ? `<p class="er">エラッタ: ${esc(e)}</p>` : ''}</div>` : ''; };
-  const actsHtml = (acts, fx = '') => `<div class="acts">${acts.src || ''}<h4>${esc(acts.title)}</h4>${fx}${acts.warn ? `<p class="lxw" role="alert">${esc(acts.warn)}</p>` : ''}${acts.note ? `<p class="atn">${esc(acts.note)}</p>` : ''}${acts.hand && G && wide() ? `<p class="mlp">今の手札(${G.P[ME].hand.length}枚)。カードを押すと拡大します。</p><div class="mlh">${G.P[ME].hand.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(C[x.id].name)}を拡大"><img src="${src(x.id)}" alt=""></button>`).join('')}</div>` : ''}${acts.put1 && acts.put1.length ? `<p class="mlp">置くカード(${acts.put1.length}枚)。押すと拡大します。</p><div class="ptw"><div class="mlh pt1${acts.put1.length > 2 ? ' ptn' : ''}">${acts.put1.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(BF.full(x.id))}を拡大"><img src="${src(x.id)}" alt=""><b>${esc(BF.full(x.id))}</b></button>`).join('')}</div>` : ''}<div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''} ${a.bd ? 'bdb' : ''}${a.ab && /^(攻撃|移動)する/.test(a.l) ? ' bas' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id || a.bd ? `<img src="${src(a.id || a.bd.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.cau && !a.no ? `<small class="cau">${esc(a.cau)}</small>` : ''}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div>${acts.put1 && acts.put1.length ? '</div>' : ''}</div>`;
+  const actsHtml = (acts, fx = '') => `<div class="acts">${acts.src || ''}<h4>${esc(acts.title)}</h4>${fx}${acts.warn ? `<p class="lxw" role="alert">${esc(acts.warn)}</p>` : ''}${acts.note ? `<p class="atn">${esc(acts.note)}</p>` : ''}${acts.hand && G && wide() ? `<p class="mlp">今の手札(${G.P[ME].hand.length}枚)。カードを押すと拡大します。</p><div class="mlh">${G.P[ME].hand.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(C[x.id].name)}を拡大"><img src="${src(x.id)}" alt=""></button>`).join('')}</div>` : ''}${acts.put1 && acts.put1.length ? `<p class="mlp">置くカード(${acts.put1.length}枚)。押すと拡大します。</p><div class="ptw"><div class="mlh pt1${acts.put1.length > 2 ? ' ptn' : ''}">${acts.put1.map(x => `<button class="mlc" data-mz="${x.id}" aria-label="${esc(BF.full(x.id))}を拡大"><img src="${src(x.id)}" alt=""><b>${esc(BF.full(x.id))}</b></button>`).join('')}</div>` : ''}<div class="opts">${acts.list.map((a, i) => `<button data-a="${i}" class="${a.go ? 'pri' : ''} ${a.wk ? 'wkb' : ''} ${a.bd ? 'bdb' : ''}${a.ab && /^(攻撃|移動)する/.test(a.l) ? ' bas' : ''}${/とスイッチする$/.test(a.l) ? ' swb' : ''}" ${a.no ? 'disabled' : ''}>${a.ic ? `<i class="aic ${a.ic}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ic]}</svg></i>` : ''}${a.ab ? `<i class="abi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[a.ab]}</svg></i>` : ''}${a.id || a.bd ? `<img src="${src(a.id || a.bd.id)}" alt="">` : ''}<span>${a.ab ? `<span class="abl">${abp(a.l)}</span>${a.s ? `<small class="abs">${abp(a.s)}</small>` : ''}` : esc(a.l)}${a.cau && !a.no ? `<small class="cau">${esc(a.cau)}</small>` : ''}${a.no ? `<span class="why">${esc(a.no)}</span>` : ''}</span></button>`).join('')}${pend && pend.acts ? (canBack() ? '<button id="bk">キャラを選び直す</button>' : '') + (canCancel() ? '<button id="pc">キャンセル</button>' : '') : acts.own || (sel && sel.aim) ? '' : '<button id="xx">閉じる</button>'}</div>${acts.put1 && acts.put1.length ? '</div>' : ''}</div>`;
   // PCでは、選ぶための窓をすべて、関係するカードのすぐそばに出す
   let lastQ = null, nearBy = null; const unitEl = u => u && $(`.cell[data-uid="${u.uid}"]`), seen = e => { const q = e && e.getBoundingClientRect(); return q && q.width ? q : null; };
   const popMsg = r => wide() && G.winner === null && (isMain() ? !!sel && ['move', 'attack', 'place', 'switch'].includes(sel.mode) : !!r && (r.t === 'unit' || r.t === 'cell') && r.why !== 'setup');
@@ -5800,11 +5828,11 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const setupHtml = r => { const on = picked(r), raz = on && on.id !== 17 && !isS2(on.id) && r.cells.some(([g, c]) => setupHint(r, g, c)) && G.P[ME].units.map(u => u.base).concat(r.put.map(([x]) => x)).some(x => x.id === 17);
     const col = x => { const k = C[x.id], e = INIT[x.id] || (BF.INIT2 || {})[x.id], put = r.put.some(([y]) => y === x), cl = put ? 'put' : on === x ? 'on' : '';
       return `<div class="sc ${cl}"><button class="pc1" data-s="${x.uid}" aria-pressed="${on === x}" aria-label="${esc(k.name)}${put ? ' 配置済み。押すと置き直せます' : 'を選ぶ'}">${img(x.id)}${e ? `<span class="ini"><i>${esc(k.name)}</i><b>初期配置効果</b><strong>${e[0]}</strong><span>${e[1]}</span></span>` : ''}${put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button><button class="zm1" data-v="${x.id}" aria-label="${esc(k.name)}のカードを拡大">拡大</button></div>`; };
-    return `<div class="setup"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください${raz ? '<small>ラズリックの隣に置くと1枚ドローできます</small>' : ''}` : '先に置くキャラを選んでください'}</p><div class="scs">${G.P[ME].setup.map(col).join('')}</div></div>`; };
+    return `<div class="setup"><p>${on ? `${esc(C[on.id].name)}を<span class="nb">置くマスを</span><span class="nb">選んでください</span>${raz ? '<small>ラズリックの隣に置くと1枚ドローできます</small>' : ''}` : '先に置くキャラを選んでください'}</p><div class="scs">${G.P[ME].setup.map(col).join('')}</div></div>`; };
 
   // 置き直し: 押したキャラの配置だけを記録から抜いて、ほかのキャラは置いたまま続ける。戻したキャラは、すぐ置けるように選んでおく
   const unput = (r, uid) => { const rest = hist.slice(shiftAt).filter(t => t[2] !== uid), x = r.all.find(z => z.uid === uid); snd('undo'); boot(hist.slice(0, shiftAt).concat(rest), true); pick = uid; if (x) pvId = x.id; };
-  const shiftHtml = r => { const on = picked(r); return `<div class="sft"><p>${on ? `${esc(C[on.id].name)}を置くマスを選んでください` : '先に置くキャラを選んでください'}</p><div class="scs">${r.all.map(x => `<div class="sc ${x.put ? 'put' : on && on.uid === x.uid ? 'on' : ''}"><button class="pc1" data-s="${x.uid}" aria-label="${esc(C[x.id].name)}">${img(x.id)}${x.put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button></div>`).join('')}</div>${canCancel() ? '<button id="pc2" class="shc">キャンセル</button>' : ''}</div>`; };
+  const shiftHtml = r => { const on = picked(r); return `<div class="sft"><p>${on ? `${esc(C[on.id].name)}を<span class="nb">置くマスを</span><span class="nb">選んでください</span>` : '先に置くキャラを選んでください'}</p><div class="scs">${r.all.map(x => `<div class="sc ${x.put ? 'put' : on && on.uid === x.uid ? 'on' : ''}"><button class="pc1" data-s="${x.uid}" aria-label="${esc(C[x.id].name)}">${img(x.id)}${x.put ? '<em>配置済み<small>押すと置き直し</small></em>' : ''}</button></div>`).join('')}</div>${canCancel() ? '<button id="pc2" class="shc">キャンセル</button>' : ''}</div>`; };
   // 移動の確認中は、動かした後の盤面を見せる(ルール側の位置は確定するまで変えない)
   const ctb = n => `<em class="ctb" aria-label="カウンター ${n}">${n}</em>`, fUse = at => at === -1 || !G.turn ? [] : G.uses(ME).filter(b => b.at === at), useDot = at => fUse(at).some(b => !b.no) ? '<em class="udot">使える</em>' : ''; // カウンターの数と、起動効果が使えるしるし
   // 対戦の記録: いつも一番新しい行を見せる。上にスワイプして過去を読んでいる間(lgAt)は、記録が増えてもその場所を保つ。一番下まで戻すと、また最新に付いていく
@@ -5848,7 +5876,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const usable = x => { const k = C[x.id].kind; return k === 'base' ? !G.cantPlace(ME, x) || !G.cantSwitch(ME, x) : k === 'awk' ? !G.cantAwaken(ME, x) : k === 'equip' ? !G.cantEquip(ME, x) : !G.cantPlay(ME, x); };
     let msg = G.attack ? '攻撃しています' : `${FOE()}が考えています`, btn = ''; if (!G.attack && G.active === ME && G.turn) msg = NET && NET.wtx ? esc(NET.wtx) : '';
     if (r) {
-      msg = pend.acts ? '選んでください' : isPut(r) && picked(r) ? `${esc(C[picked(r).id].name)}を置くマスを選んでください` : srcHtml(r) + esc(ttl(r)) + (/ください|できます/.test(r.title) ? '' : 'を選んでください') + (!main && !isPut(r) && (r.t === 'unit' || r.t === 'cell') ? `<small class="re-m">${esc(howTxt(r))}</small>` : '');
+      msg = pend.acts ? '選んでください' : isPut(r) && picked(r) ? `${esc(C[picked(r).id].name)}を<span class="nb">置くマスを</span><span class="nb">選んでください</span>` : srcHtml(r) + esc(ttl(r)) + (/ください|できます/.test(r.title) ? '' : 'を選んでください') + (!main && !isPut(r) && (r.t === 'unit' || r.t === 'cell') ? `<small class="re-m">${esc(howTxt(r))}</small>` : '');
       if (main) { msg = mode ? { move: '移動先のマスを選んでください', attack: !duo() ? '攻撃する相手を選んでください' : sel.t1 ? '2回目に攻撃する相手を選んでください' : '1回目に攻撃する相手を選んでください', place: '配置するマスを選んでください', switch: '入れ替える味方を選んでください', confirm: '内容を確認して決定してください', moved: '移動を確定してください' }[mode] : '手札か自分のキャラを選んでください<small class="re-m">キャラは長押ししてドラッグすると移動できます</small>'; const n = undoLeft(); btn = mode ? (sel.t1 ? '<button id="a1">1体だけ攻撃する</button><button id="a0">1回目を選び直す</button>' : '') + '<button id="cs">キャンセル</button>' : `<button class="pri" id="et">ターンを終了する</button>${umax() ? `<button id="un" ${n > 0 && undoTo() ? '' : 'disabled'}>1つ戻す(${n === Infinity ? '無制限' : `残り${n}回`})</button>` : ''}`; }
       else { if (r.opt) btn = `<button id="sk">${r.why === 'target' ? '2回目は攻撃しない' : bkN(r) ? 'これで決定' : r.why === 'retreat' ? '戻さない' : '使わない'}</button>`; if (!pend.acts && canBack()) { btn += '<button id="bk">キャラを選び直す</button>'; msg += '<small class="re-m">点線の付いた別のキャラを押しても選び直せます</small>'; } if (!pend.acts && dgTo() !== null) btn += '<button id="dgb">1つ前の移動をやり直す</button>'; if (!pend.acts && canCancel()) btn += '<button id="pc2">キャンセル</button>'; }
     }
