@@ -6,3 +6,5 @@
   Cache-Control: public, max-age=86400
 /*.m4a
   Cache-Control: public, max-age=86400
+/proto/*
+  Cache-Control: public, max-age=86400
