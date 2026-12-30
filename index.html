@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="f25b25f719"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="2e5dff3423"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1676,7 +1676,7 @@ html.ls:has(.battle){overflow:hidden}
     const reach = u => {
       const at1 = typ(u); if (razMir(u)) return [];
       if (at1 === '近' && rules.meleeBlock && units(u.p).some(w => w !== u && w.c === u.c && (w.g - u.g) * fwd(u.p) > 0)) return [];
-      const tw = taunt(u);
+      const gd = hk('pullTo', u), tw = gd ? (inShape(u, gd) ? gd : null) : taunt(u);
       return units(1 - u.p).filter(t => {
         if (!inShape(u, t) || (tw && t !== tw)) return false;
         if (u.awk && u.awk.id === 18 && t.leader && abil(u)) return false;
@@ -1702,7 +1702,7 @@ html.ls:has(.battle){overflow:hidden}
     const cantMove = u => {
       const q = G.P[u.p]; if (q.moved) return '通常移動は1ターンに1回です'; if (q.noMove === G.turn) return 'このターンは通常移動できません'; if (has(u, 'noMove')) { const nv = u.mods.find(m => m.ks && m.ks.includes('noMove')); return `状態異常「${nv ? ST[nv.k].l : '通常移動不可'}」です`; }
       if (units(1 - u.p).some(w => bid(w) === 3 && abil(w) && adjacent(w, u))) return '隣接する相手のリリィセアの効果で通常移動できません';
-      if (!walk(u).length) return '移動できるマスがありません'; return null;
+      const xm = hk('moveNo', u); if (xm) return xm; if (!walk(u).length) return '移動できるマスがありません'; return null;
     };
 
     // ---- カードの移動
@@ -1944,7 +1944,7 @@ html.ls:has(.battle){overflow:hidden}
       if (q.placed || (!rules.sepSwitch && q.switched)) return 'このターンはもう配置できません'; if (isBan(q, x)) return `「${BF.full(q.banned.by || 46)}」で戻したキャラはこのターン配置できません`;
       const cs = placeCells(p, x); if (!cs.length) return '配置できるマスがありません'; if (to && !cs.some(c => c[0] === to[0] && c[1] === to[1])) return 'そのマスには配置できません'; return null;
     };
-    const placeCells = (p, x) => { const g = rowG(p, { 近: 0, 遠: 1, 魔: 2 }[card(x).at]); return [0, 1, 2].filter(c => rules.blockPlace ? free(g, c) : !at(g, c)).map(c => [g, c]); };
+    const placeCells = (p, x) => { const g = rowG(p, card(x).pl ? card(x).pl.r : { 近: 0, 遠: 1, 魔: 2 }[card(x).at]); return [0, 1, 2].filter(c => rules.blockPlace ? free(g, c) : !at(g, c)).map(c => [g, c]); };
     const cantSwitch = (p, x, u) => { const q = G.P[p]; if (card(x).kind !== 'base') return '基本キャラカードではありません'; if (q.switched || (!rules.sepSwitch && q.placed)) return 'このターンはもうスイッチできません'; if (isBan(q, x)) return `「${BF.full(q.banned.by || 46)}」で戻したキャラはこのターン登場できません`; if (u && u.pup) return 'キャラカードではないのでスイッチできません'; if (u ? u.leader : !q.units.some(v => !v.leader && !v.pup)) return 'リーダーはスイッチできません'; return null; };
     const cantAwaken = (p, x, u) => { if (card(x).kind !== 'awk') return '覚醒キャラカードではありません'; const w = G.P[p].units.find(v => v.base.id === ofB(x)); if (!w || (u && u !== w)) return `フィールドに${card(x).name}がいません`; if (w.awk) return 'すでに覚醒しています'; return null; };
     const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q[k.slot] ? q.eq['x' + k.slot] === G.turn : q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の${q[k.slot] ? '交換' : '装備'}は1ターンに1回です`; return null; }; // 作者の裁定(2026-12-22): 空いた枠への「装備」と、付けている装備との「交換」は別々に数える(枠ごとに1ターン1回ずつ)
@@ -1953,7 +1953,7 @@ html.ls:has(.battle){overflow:hidden}
     // ---- 攻撃
     // 今の盤面のまま進むと攻撃がどうなるか (miss:射程外 / ok:攻撃成功 / hit:防げる)
     const forecast = A => {
-      const u = A.u; let t = A.t;
+      const u = A.u; let t = A.t; const gd = !(A.far && A.gd) && hk('pullTo', u); if (gd) return { r: atk(u) >= def(gd) ? 'ok' : 'hit', t: gd, gd: 1 };
       if (!A.far) {
         if (!inShape(u, t)) return { r: 'miss', t };
         const tw = taunt(u); if (tw && tw !== t) return { r: 'miss', t, by: tw, tn: true };
@@ -1989,7 +1989,7 @@ html.ls:has(.battle){overflow:hidden}
       const m = foe.mirror; if (m && m.until >= G.turn && units(d).includes(m.u) && m.u !== A.t && (rules.redirectFar || inShape(u, m.u))) { redirect(m.u, '身代わりの鏡'); await fire(d, 50, '', G.log.length - 1); }
       // カウンターフェイズ
       for (let used = 0; ;) {
-        const f0 = forecast(A); if (f0.r !== 'miss' && f0.t !== A.t) { A.t = f0.t; A.mv = null; say(`攻撃対象が前にいる${name(A.t)}に移った`, p); await G.fx({ t: 'declare', A }); }
+        const f0 = forecast(A); if (f0.gd) A.gd = 1; if (f0.r !== 'miss' && f0.t !== A.t) { A.t = f0.t; A.mv = null; say(`攻撃対象が前にいる${name(A.t)}に移った`, p); await G.fx({ t: 'declare', A }); }
         const list = [];
         if (rules.multiCounter || !used) for (const x of foe.hand) if (card(x).counter && !card(x).late && !(card(x).kind === 'legend' && (nul(d) || cantPay(d, x)))) list.push({ k: 'card', x });
         for (const b of units(d)) {
@@ -4826,7 +4826,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   const yokoSync = known => { const v = tester() || isTst() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
   const bldOn = () => tester() || isTst() || stage('bld') === 'all', s2of = () => (tester() || isTst() || s2on()) && !!BF.INIT2; let DB = null;
   // 試作カード(管理者だけ)。作る画面と読み取りの仕組みは proto/mk.js にあり、管理者がログインした時だけ読み込む。カードの中身はサーバーの proto/ にだけ置く
-  let labIn = false, labMy = null; const labOf = m => m.lab || (m.decks.some(hasPr) ? [] : undefined); let MK = null, mkP = null; const mkGet = () => mkP || (mkP = (BF.mkui ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'proto/mk.js?v=7867a896f9'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('proto/mk.js')); }; document.head.appendChild(s); })).then(() => MK = BF.mkui(mkKit())).catch(e => { mkP = null; throw e; }));
+  let labIn = false, labMy = null; const labOf = m => m.lab || (m.decks.some(hasPr) ? [] : undefined); let MK = null, mkP = null; const mkGet = () => mkP || (mkP = (BF.mkui ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'proto/mk.js?v=cdf496483c'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('proto/mk.js')); }; document.head.appendChild(s); })).then(() => MK = BF.mkui(mkKit())).catch(e => { mkP = null; throw e; }));
   const mkKit = () => ({ $, esc, app, dlg, choose, closeDlg, toast, layer, home, src, edit, busy: () => !!G && !!$('.battle'), flag: n => { if (load('proto', null) !== n) save('proto', n); }, bases: () => Object.values(C).filter(c => c.kind === 'base' && !c.proto && (!isS2(c.id) || s2on())).map(c => c.id), decks: () => decks, saveDecks: () => save('decks', decks),
     swap: (a, b) => { let n = 0; for (const d of decks) if (d.leader === a || d.base.includes(a) || d.cards.some(c => c[0] === a)) { n++; if (d.leader === a) d.leader = b; d.base = d.base.map(i => i === a ? b : i); d.cards = d.cards.map(c => c[0] === a ? [b, c[1]] : c); } if (n) save('decks', decks); },
     img, opt: () => opt, load, save, fit: d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (isPr(id) || !isS2(id) || s2on())) && !BF.checkDeck(d).length, hasPr, grouped, brk, backLab: () => { labIn = true; labMy = opt.my; }, first: () => opt.first, testDlg: (d, go) => testDlg('my', { ...d, go }), tstOf,
@@ -5941,7 +5941,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     if (sel.f !== undefined) { const L = fUse(sel.f), id = L.length && L[0].id; return !id ? null : { title: BF.full(id), list: L.map(b => ({ l: b.l, ab: 'awk', no: b.no, f: go({ a: 'use', k: b.k }) })) }; }
     if (sel.u) { const u = sel.u; return { title: G.name(u), list: [{ l: '攻撃する', ab: 'wp', no: G.cantAttack(u), f: mode('attack') }, { l: '移動する', ab: 'mv', no: G.cantMove(u), f: mode('move') }].concat(G.abilities(u).map(b => { const d = abi(u, b.k), v = { a: 'ability', u, k: b.k }; return { l: d ? d[1] : b.l, s: d && d[2], ab: d ? d[0] : 'awk', no: b.no, f: b.k === 'ast' ? () => overHand(() => answer(v), 'このアビリティを使うと、ターンが終わります。', '使う', G.top(u).id === 16 ? 1 : 0) : go(v) }; })) }; }
     const x = sel.x, k = C[x.id], a = []; if (k.kind === 'base') a.push({ l: '配置する', no: G.cantPlace(ME, x), f: mode('place') }, { l: '場のキャラとスイッチする', no: G.cantSwitch(ME, x), f: mode('switch') }); if (k.kind === 'awk') a.push({ l: '覚醒させる', no: G.cantAwaken(ME, x), f: go({ a: 'awaken', x }) });
-    if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `交換する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: '使う', no: G.cantPlay(ME, x), cau: CAU[x.id], f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
+    if (k.kind === 'equip') { const o = G.P[ME][k.slot]; a.push({ l: o ? `交換する(${BF.full(o.id)}は手札に戻る)` : '装備する', no: G.cantEquip(ME, x), f: go({ a: 'equip', x }) }); } if (k.kind === 'item' || k.kind === 'legend') a.push({ l: k.pl ? '配置する' : '使う', no: G.cantPlay(ME, x), cau: CAU[x.id], f: go({ a: 'play', x }) }); return { title: BF.full(x.id), list: a };
   }
   // 盤面のカードを選ぶ質問で、選択肢がどのカードか。ボタンの絵と、盤面を直接タップして選ぶのに使う(plus=カウンターを増やすカード、ownequip=自分の装備)
   const onBd = (r, k) => {

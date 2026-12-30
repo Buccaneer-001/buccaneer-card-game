@@ -4,7 +4,7 @@
   const BF = root.BF = root.BF || {}, C = BF.C, BASE = 10001, isP = id => id >= BASE;
   // ---------- 札の見出し。左は文に書く印、t はきっかけ
   const HEAD = { 自動発動: 'auto', 起動効果: 'act', 登場効果: 'enter', 覚醒効果: 'awaken', 攻撃成功: 'success', 攻撃命中: 'hit', 初期配置: 'open', 反応効果: 'react', 反撃効果: 'counter', 設置型: 'set' };
-  const ELS = '火水土風光闇', TRG = { auto: 'いつも', act: '起動した時', enter: '登場した時', awaken: '覚醒した時', success: '攻撃が成功した時', hit: '攻撃が命中した時', open: '初期配置の時', react: '反応して', counter: '相手の攻撃宣言後に使う', use: '使った時', sp: 'SP効果', turnStart: '自分のターン開始時', turnEnd: '自分のターン終了時', declare: '攻撃宣言時', played: '決まったカードが使われた時', set: '設置' };
+  const ELS = '火水土風光闇', TRG = { auto: 'いつも', act: '起動した時', enter: '登場した時', awaken: '覚醒した時', success: '攻撃が成功した時', hit: '攻撃が命中した時', open: '初期配置の時', react: '反応して', counter: '相手の攻撃宣言後に使う', use: '使った時', sp: 'SP効果', turnStart: '自分のターン開始時', turnEnd: '自分のターン終了時', declare: '攻撃宣言時', played: '決まったカードが使われた時', struck: 'このカードに相手の攻撃が命中した時', set: '設置' };
   const F = { any: 'カード', item: 'アイテムカード', legend: '伝説カード', equip: '装備カード', weapon: '武器カード', armor: '防具カード', artifact: 'アーティファクトカード', wa: '武器カードまたは防具カード', base: '基本キャラカード', awk: '覚醒キャラカード', char: 'キャラカード', nobase: '基本キャラカード以外' };
   const FT = { any: () => true, char: k => k.kind === 'base' || k.kind === 'awk', wa: k => k.slot === 'weapon' || k.slot === 'armor', nobase: k => k.kind !== 'base' }; for (const k of ['item', 'legend', 'equip', 'base', 'awk']) FT[k] = c => c.kind === k; for (const k of ['weapon', 'armor', 'artifact']) FT[k] = c => c.slot === k;
   // タグ: 作者がアイテムと伝説に自由に付ける名前。「○○カード」と書くと、そのタグの付いたカードを指す。部品の中では '#名前' と書く
@@ -46,6 +46,9 @@
     lifeh: { g: '装備・キャラ・ライフ', n: 'ライフの上を手札に加える', f: [], w: () => '自分のライフの上1枚を手札に加える。', r: () => '自分のライフの上1枚を手札へ' },
     put: { g: 'フィールドに配置', n: 'タグの付いたカードを配置する', tag: 1, f: [S('f', 'カード', [], ''), N('n', '場に置ける枚数', 1, 3, 1), S('now', '配置したターンの攻撃', [[0, 'できない'], [1, 'できる']], 0)], w: o => `手札の${Fn[o.f]}を${o.n}枚までフィールドに配置し行動させることができる。${+o.now ? '\n配置したターンから攻撃できる。' : ''}`, r: o => `手札の${Fn[o.f]}を${+o.n > 1 ? o.n + '枚まで' : '1枚'}フィールドに配置する(場に${o.n}枚まで。${+o.now ? '配置したターンから攻撃できる' : '攻撃は次の自分のターンから'})` },
     ct: { g: 'フィールドに配置', n: 'このカードのカウンターを変える', me: 1, f: [S('d', '増減', [[-1, '減らす'], [1, '増やす']], -1), N('n', '数', 1, 9, 1)], w: o => `このカードのカウンターを${o.n}つ${+o.d < 0 ? '減らす' : '増やす'}。`, r: o => `このカードのカウンターを${o.n}つ${+o.d < 0 ? '減らす(0になると墓地へ)' : '増やす'}` },
+    pl: { hide: 1, st: 1, w: o => `このカードは味方フィールドに${o.nm}が配置されている時、${ROW[o.r]}に配置し効果を発動する。`, r: o => `味方フィールドに「${o.nm}」がいる時、手札から${ROW[o.r]}に配置できる` },
+    next: { st: 1, me: 1, g: 'フィールドに配置', n: '次のターンから攻撃と移動ができる', f: [], w: () => 'このカードは次のターンから攻撃と移動ができる。', r: () => '配置したターンは攻撃も通常移動もできない(次の自分のターンから)' },
+    guard: { st: 1, me: 1, g: 'フィールドに配置', n: '隣接した相手の攻撃の対象が移る', f: [S('at', '相手の攻撃タイプ', [['魔', '魔法型'], ['近', '近距離型'], ['遠', '遠距離型'], ['', 'すべて']], '魔')], w: o => `このカードに隣接した相手の${{ 魔: '魔法型', 近: '近距離型', 遠: '遠距離型' }[o.at] || ''}キャラの攻撃の対象はこのカードに移る。`, r: o => `隣接した相手の${{ 魔: '魔法型', 近: '近距離型', 遠: '遠距離型' }[o.at] || ''}キャラが攻撃すると、対象がこのカードに移る(射程の外でも)` },
     bye: { g: 'フィールドに配置', n: 'このカードを墓地に送る', me: 1, f: [], w: () => 'このカードを墓地に送る。', r: () => 'このカードを墓地に送る' },
     nat: { g: 'ターンの制限', n: 'このターン攻撃できない', f: [], w: () => 'このターン、自分は『攻撃』できない。', r: () => 'このターン、自分は攻撃できない' },
     nmv: { g: 'ターンの制限', n: 'このターン通常移動できない', f: [], w: () => 'このターン、自分は『通常移動』できない。', r: () => 'このターン、自分は通常移動できない' },
@@ -75,7 +78,7 @@
   // 部品から文を作る。b: { t, el, once, cost, c, ops }
   const HB = { auto: '自動発動', act: '起動効果', enter: '登場効果', awaken: '覚醒効果', success: '攻撃成功', hit: '攻撃命中', open: '初期配置', counter: '反撃効果' };
   const word = b => {
-    let h = b.t === 'sp' ? `【${b.el || '全'}SP】` : b.t === 'turnStart' ? '【自動発動】自ターン開始時に、' : b.t === 'turnEnd' ? '【自動発動】自ターン終了時に、' : b.t === 'declare' ? '【自動発動】攻撃宣言時に、' : b.t === 'played' ? `【自動発動】『${b.nm}』が使われた時、` : HB[b.t] ? `【${HB[b.t]}】` : '';
+    let h = b.t === 'sp' ? `【${b.el || '全'}SP】` : b.t === 'turnStart' ? '【自動発動】自ターン開始時に、' : b.t === 'turnEnd' ? '【自動発動】自ターン終了時に、' : b.t === 'declare' ? '【自動発動】攻撃宣言時に、' : b.t === 'struck' ? '【自動発動】このカードに相手の攻撃が命中した時、' : b.t === 'played' ? `【自動発動】『${b.nm}』が使われた時、` : HB[b.t] ? `【${HB[b.t]}】` : '';
     if (b.t === 'counter') h += '相手の『攻撃宣言後』にのみ使用できる。\n'; if (b.once === 'game') h += 'ゲーム中1度だけ、'; if (b.c) h += CD[b.c.k].w(b.c); if (b.cost) h += CO[b.cost][0];
     return h + b.ops.map(o => OP[o.o].w(o)).join('\n').replace(/\n(?=デッキから\d+枚ドローする。$)/, '\nその後、');
   };
@@ -112,8 +115,13 @@
     [/^(?:このカードを使用したターン|このターン|そのターン|この効果を使用したターン)、?(?:は)?(?:自分は|味方が)?、?『攻撃』(?:が)?できない$/, () => ({ o: 'nat' })], [/^(?:このカードを使用したターン|このターン|そのターン|この効果を使用したターン)、?(?:は)?(?:自分は|味方が)?、?『通常移動』(?:が)?できない$/, () => ({ o: 'nmv' })], [/^(?:自分の)?ターンを終了する$/, () => ({ o: 'end' })]
   ];
   const RS = [ // いつも効いている効果
-    [/^このキャラ[はが]『通常移動』で2マス(?:まで)?移動できる$/, () => ({ o: 'far' })], [/^このキャラはリーダーに指定できない$/, () => ({ o: 'nolead' })], [/^このキャラ[はが]『?攻撃』?(?:が|を)?できない$/, () => ({ o: 'noatk' })], [/^このキャラは自分のライフが(\d)枚以下のときのみ攻撃(?:が)?できる$/, m => ({ o: 'atklife', n: +m[1] })]
+    [/^このキャラ[はが]『通常移動』で2マス(?:まで)?移動できる$/, () => ({ o: 'far' })], [/^このキャラはリーダーに指定できない$/, () => ({ o: 'nolead' })], [/^このキャラ[はが]『?攻撃』?(?:が|を)?できない$/, () => ({ o: 'noatk' })], [/^このキャラは自分のライフが(\d)枚以下のときのみ攻撃(?:が)?できる$/, m => ({ o: 'atklife', n: +m[1] })],
+    // フィールドに配置するカードの文。キャラの名前は、カードの文に書かれた物をそのまま使う
+    [/^このカードは(?:、)?(?:味方|自分の?)フィールドに[『「]?([^『』「」、]+?)[』」]?が(?:配置されている|いる)(?:時|とき|場合)(?:に)?、(前衛|中衛|後衛)に配置(?:し、?(?:その)?効果を発動)?(?:する|できる|することができる)$/, (m, x) => x.pup ? { o: 'pl', nm: m[1], r: ROW.indexOf(m[2]) } : null],
+    [/^このカードは(?:配置した)?次の(?:自分の|自)?ターンから、?攻撃と(?:通常)?移動(?:が|を)?(?:できる|することができる)$/, (m, x) => x.pup ? { o: 'next' } : null],
+    [/^このカードに隣接した相手の(?:(魔法|近距離|遠距離)型?)?キャラの攻撃の?対象は、?このカードに移る$/, (m, x) => x.pup ? { o: 'guard', at: { 魔法: '魔', 近距離: '近', 遠距離: '遠' }[m[1]] || '' } : null]
   ];
+  const HIT = /^このカード(?:に|が)相手の攻撃(?:が命中した|を受け命中した)(?:時|とき|場合)(?:に)?、/, PS = RS.slice(-3).map(r => r[0]).concat(HIT); // PS: 札の見出しがなくても、いつも効く文として読む
   const num = s => { const o = {}; let r = s; const re = /^(?:／|\/|・|と|、)?(攻撃力|防御力)を?([+-]\d+)(?:アップ)?/; let m, any = 0; while (m = re.exec(r)) { o[m[1] === '攻撃力' ? 'atk' : 'def'] = +m[2]; r = r.slice(m[0].length); any = 1; } return any && /^(?:する|される|し|を得る)?$/.test(r) ? { atk: o.atk || 0, def: o.def || 0 } : null; };
   const CR = [[/^このキャラ[がを](前衛|中衛|後衛)に(?:(?:いる|配置されている|配置された)(?:場合|とき|時)(?:に)?|配置することで)、/, m => ({ k: 'row', v: ROW.indexOf(m[1]) })], [/^自分のライフが(\d)枚以下の(?:場合|とき|時)(?:に)?、/, m => ({ k: 'life', v: +m[1] })], [/^自分のライフが相手のライフより少ない(?:場合|とき|時)(?:に)?、/, () => ({ k: 'lifelt' })], [/^自分の手札が(\d+)枚以下の(?:場合|とき|時)(?:に)?、/, m => ({ k: 'hand', v: +m[1] })], [/^このキャラはリーダーに指定すると、?/, () => ({ k: 'lead' })], [/^自分のフィールドのキャラが1体の(?:場合|とき|時)(?:に)?、/, () => ({ k: 'one' })], [/^自分のフィールドのキャラの属性が3種類(?:以上)?の(?:場合|とき|時)(?:に)?、/, () => ({ k: 'el3' })]];
   const UR = [[/^(?:(?:次の)?相手の?ターン終了時|(?:次の)?自ターン開始時)まで、?/, 'foe'], [/^自ターン終了時まで、?/, 'turn'], [/^次の(?:味方|自)ターン終了時まで、?/, 'my']];
@@ -128,13 +136,14 @@
       if (top && (m = /^(手札の装備カードを1枚墓地に送る|墓地のカードを3枚選び除外する)ことで、/.exec(s))) { nb.cost = m[1][0] === '手' ? 'eq' : 'gx3'; s = s.slice(m[0].length); go = true; }
       if (top && b.t === 'auto' && (m = /^(自ターン開始時|自ターン終了時|攻撃宣言時)(?:に)?、/.exec(s))) { nb.t = { 自ターン開始時: 'turnStart', 自ターン終了時: 'turnEnd', 攻撃宣言時: 'declare' }[m[1]]; s = s.slice(m[0].length); go = true; }
       if (top && b.t === 'auto' && !nb.t && (m = /^(?:(?:自分|相手|お互い)(?:が|の))?[『「](.+?)[』」](?:が使われた|が使用された|を使用した|を使った|の効果が発動した)(?:時|とき|場合)(?:に)?、/.exec(s))) { nb.t = 'played'; nb.nm = m[1].replace(/[〈〉]/g, ''); s = s.slice(m[0].length); go = true; }
+      if (top && b.t === 'auto' && !nb.t && x.pup && (m = HIT.exec(s))) { nb.t = 'struck'; s = s.slice(m[0].length); go = true; }
       if (top && b.t === 'act' && (m = /^この(?:キャラ|カード)がフィールドに(?:配置されている|いる)(?:時|とき|場合)(?:のみ|だけ)?(?:に)?、/.exec(s))) { s = s.slice(m[0].length); go = true; } // 起動効果は、もともとフィールドにいる時だけ使える
       if (top) for (const [r, f] of CR) if (!nb.c && (m = r.exec(s))) { nb.c = f(m); s = s.slice(m[0].length); go = true; }
       if (!u) for (const [r, k] of UR) if (m = r.exec(s)) { u = k; s = s.slice(m[0].length); go = true; break; }
     }
     if (b.t === 'sp' && top) s = s.replace(new RegExp(`^(?:${b.el || '全'}属性)?キャラが相手に『攻撃命中時』、?`), '').replace(new RegExp(`^${b.el || '全'}属性キャラが相手の攻撃を受け命中した場合、`), '');
     const bt = nb.t || b.t, stat = bt === 'auto', done = r => { Object.assign(b, nb); return r; };
-    if (stat) { for (const [r, f] of RS) if (m = r.exec(s)) return done([f(m)]); if (nb.c && nb.c.k === 'lead' && (m = num(s))) return done([{ o: 'aura', t: 'self', ...m }]); const t = tgt(s); if (t && ['self', 'allyAll', 'foeAll'].includes(t[0]) && !u && (m = num(t[1].replace(/^の/, '')))) return done([{ o: 'aura', t: t[0], ...m }]); return null; }
+    if (stat) { for (const [r, f] of RS) if (m = r.exec(s)) { const o = f(m, x); if (o) return done([o]); } if (nb.c && nb.c.k === 'lead' && (m = num(s))) return done([{ o: 'aura', t: 'self', ...m }]); const t = tgt(s); if (t && ['self', 'allyAll', 'foeAll'].includes(t[0]) && !u && (m = num(t[1].replace(/^の/, '')))) return done([{ o: 'aura', t: t[0], ...m }]); return null; }
     for (const [r, f] of RX) if (m = r.exec(s)) { const o = f(m, { u, ...x }); if (o && ['ct', 'bye'].includes(o.o) && ['use', 'counter', 'sp'].includes(bt)) return null; if (o && !(u && o.o !== 'block')) return done([o]); }
     const t = tgt(s);
     if (t) {
@@ -155,7 +164,7 @@
   function read(card) {
     TAGS = [...new Set(known.concat(tagsOf(card)))].sort((a, b) => b.length - a.length); const text = nrm(card.text || ''), blocks = [], flags = {}, stats = {}, notes = [], dflt = ['item', 'legend'].includes(card.kind) ? 'use' : 'auto'; let b = null;
     const open = (t, el) => { b = { t, ops: [], bad: [], src: [] }; if (el) b.el = el; blocks.push(b); return b; };
-    let dice = null; const x = { kind: card.slot || card.kind };
+    let dice = null; const x = { kind: card.slot || card.kind, pup: isPup(card) };
     for (let ln of text.split('\n')) {
       if (!ln) continue; let m;
       if (dice && (m = /^【?([1-6])(?:の目)?】(.*)$/.exec(ln))) { const tb = { t: dice.t, ops: [1] }, r = []; let ok = true; for (const s of m[2].split('。').filter(Boolean)) { const z = one(tg(s), tb, x); if (z) r.push(...z); else { ok = false; r.push({ o: 'man', s }); } } dice.d.b[m[1]] = r; dice.b.src.push(ln); if (!ok) dice.b.bad.push(m[2]); continue; }
@@ -170,6 +179,8 @@
         if (/^このカードは効果発動後、?ゲームから除外する$/.test(s)) { flags.exile = 1; continue; } if (/^(?:このカードは|『.+?』は)1ターンに1[枚度](?:しか使用できない|のみ使用できる)$/.test(s)) { flags.once = 1; continue; }
         if (/^相手の『攻撃宣言後』にのみ使用できる$/.test(s)) { if (!b || b.t !== 'counter') open('counter'); flags.counter = 1; continue; }
         if (m = /^このカードは(.+)のときのみ使用できる$/.exec(s)) { let c = null; for (const [r, f] of CR) { const q = r.exec(m[1] + 'のとき、') || r.exec(m[1].replace(/少ない$/, '少ない') + 'とき、'); if (q) c = f(q); } if (c) { flags.c = c; continue; } } if (/^このカードは自分のライフが相手のライフより少ないときに手札を全て捨て効果発動$/.test(s)) { flags.c = { k: 'lifelt' }; flags.cost = 'all'; continue; }
+        // 配置するカードの決まりは、1文ずつ別の「いつも」の効果にする。見出しのない文なら、次の文は元の見出しなしに戻る
+        if (x.pup && PS.some(r => r.test(s)) && (!b || b.t === 'use' || (b.t === 'auto' && b.ops.length) || b.t === 'struck')) { const was = b; open('auto'); b.src.push(s); const r = one(s, b, x); if (r) b.ops.push(...r); else { b.bad.push(s); b.ops.push({ o: 'man', s }); } if (!was || was.t === 'use') b = was; continue; }
         if (!b) open(dflt); b.src.push(s);
         const pv = b.ops[b.ops.length - 1];
         if (/^サイコロを振り、?出た目に応じた効果を得る$/.test(s)) { const d = { o: 'dice', b: {} }; b.ops.push(d); dice = { t: b.t, d, b }; continue; }
@@ -215,7 +226,8 @@
       if (c.kind === 'equip') Object.assign(k, { slot: c.slot, atk: +c.atk || 0, def: +c.def || 0, el: c.el === '無' ? null : c.el, bonus: +c.bonus || 0 }, c.slot === 'artifact' && c.el !== '無' ? { fn: (u, w, by, G) => G.attrs(u).includes(c.el) ? +(w === 'atk' ? c.bonus : c.bonusD) || 0 : 0 } : {});
       if (c.kind === 'item' || c.kind === 'legend') { if (r.flags.cost) k.cost = r.flags.cost; if (r.flags.exile) k.exile = true; if (r.flags.once) k.once = true; if (r.flags.counter) { k.counter = k.react = true; k.cnt = () => false; } k.ai = (p, G, h) => G.prUse && G.prUse[`${p}_${G.turn}_${c.id}`] >= 6 ? -99 : worth(ops, p, G, h); }
       const tag = tagsOf(c); if (tag.length) k.tags = tag; if (isPup(c)) Object.assign(k, { pup: 1, el: '無', at: c.at || '近', atk: +c.atk || 0, def: +c.def || 0, shape: (c.shape || [[1, 0]]).map(z => z.slice()), ct: +c.ct || 0 });
-      k.fx = sure(c) ? r.blocks : manual(r.blocks); k.need = r.flags.c; C[c.id] = k; BF.TEXT[c.id] = ((k.pup ? `【${tag.join('・')}】攻撃力${k.atk} 防御力${k.def} ${{ 近: '近距離', 遠: '遠距離', 魔: '魔法型' }[k.at]}${k.ct ? ` カウンター${k.ct}` : ''}\n` : tag.length ? `【${tag.join('・')}】\n` : '') + String(c.text || '').trim()).replace(/【(?:手札|基本)\d】/g, '').replace(/【([1-6])の目】/g, '[$1]').replace(/【(.+?)】/g, (_, s) => `[${{ 自動発動: '自動', 起動効果: '起動', 登場効果: '登場', 覚醒効果: '覚醒', 攻撃成功: '成功', 攻撃命中: '命中', 初期配置: '初期', 反応効果: '反応', 反撃効果: '反撃', 設置型: '設置' }[s] || s}]`).replace(/\n/g, '/'); if (BF.IMG && c.img) BF.IMG[c.id] = c.img;
+      k.fx = sure(c) ? r.blocks : manual(r.blocks); k.need = r.flags.c; { const o = k.pup && k.fx.flatMap(b => b.ops).find(z => z.o === 'pl'); if (o) k.pl = { nm: o.nm, r: o.r }; } // pl: 手札から自分で配置できる条件と列
+      C[c.id] = k; BF.TEXT[c.id] = ((k.pup ? `【${tag.join('・')}】攻撃力${k.atk} 防御力${k.def} ${{ 近: '近距離', 遠: '遠距離', 魔: '魔法型' }[k.at]}${k.ct ? ` カウンター${k.ct}` : ''}\n` : tag.length ? `【${tag.join('・')}】\n` : '') + String(c.text || '').trim()).replace(/【(?:手札|基本)\d】/g, '').replace(/【([1-6])の目】/g, '[$1]').replace(/【(.+?)】/g, (_, s) => `[${{ 自動発動: '自動', 起動効果: '起動', 登場効果: '登場', 覚醒効果: '覚醒', 攻撃成功: '成功', 攻撃命中: '命中', 初期配置: '初期', 反応効果: '反応', 反撃効果: '反撃', 設置型: '設置' }[s] || s}]`).replace(/\n/g, '/'); if (BF.IMG && c.img) BF.IMG[c.id] = c.img;
     }
   }
   // CPUが使うかどうかの点。細かい読みはせず、部品ごとの目安を足す
@@ -223,7 +235,7 @@
   function worth(ops, p, G, h) {
     const T0 = G.turn, us = G.units(p), es = G.units(1 - p), low = G.P[p].deck.length < 9; let v = 0; const sa = (L, m) => h && h.simAll ? h.simAll(L, m) : 3;
     for (const o of ops) {
-      if (o.o === 'draw') v += o.who === 'opp' ? -10 * o.n : low ? -20 : 22 + 6 * o.n - (o.who === 'both' ? 8 : 0); if (['look', 'seek', 'awks', 'decl'].includes(o.o)) v += low ? -5 : 20; if (o.o === 'grave') v += G.P[p].grave.length ? 12 : -20; if (o.o === 'put') v += 26; if (o.o === 'peek') v += 6; if (o.o === 'disc') v += o.who === 'opp' ? 10 : -4 * o.n; if (o.o === 'rnd') v += 10 * o.n; if (o.o === 'dall') v -= 25; if (o.o === 'life') v += 24; if (o.o === 'brk') v += 12; if (o.o === 'strip') v += 14; if (o.o === 'home') v += o.t === 'foe1' ? 14 : -20; if (o.o === 'mill') v += o.who === 'opp' ? 2 : -2;
+      if (o.o === 'draw') v += o.who === 'opp' ? -10 * o.n : low ? -20 : 22 + 6 * o.n - (o.who === 'both' ? 8 : 0); if (['look', 'seek', 'awks', 'decl'].includes(o.o)) v += low ? -5 : 20; if (o.o === 'grave') v += G.P[p].grave.length ? 12 : -20; if (o.o === 'put' || o.o === 'pl') v += 26; if (o.o === 'peek') v += 6; if (o.o === 'disc') v += o.who === 'opp' ? 10 : -4 * o.n; if (o.o === 'rnd') v += 10 * o.n; if (o.o === 'dall') v -= 25; if (o.o === 'life') v += 24; if (o.o === 'brk') v += 12; if (o.o === 'strip') v += 14; if (o.o === 'home') v += o.t === 'foe1' ? 14 : -20; if (o.o === 'mill') v += o.who === 'opp' ? 2 : -2;
       if (o.o === 'stat') { const m = { atk: o.atk, def: o.def }, L = /ally|self/.test(o.t) ? us : es; v += /All/.test(o.t) ? sa(L, m) : L.reduce((a, u) => Math.max(a, sa([u], m)), -9); } if (o.o === 'stun') v += es.length ? Math.max(...es.map(u => sa([u], { k: o.k, until: T0 + 1 }))) : 0; if (['nat', 'end'].includes(o.o)) v -= 12; if (o.o === 'man') v -= 100; if (o.o === 'dice') v += 4;
     } return v;
   }
@@ -242,7 +254,12 @@
     const wn = (p, w) => w === 'both' ? [p, 1 - p] : [w === 'opp' ? 1 - p : p];
     // 配置したカード(u.pup)。キャラと同じように動くが、3体までの数には入れず、スイッチできない。相手の攻撃が通るか、カウンターが0になると墓地へ
     const toss = async (u, why) => { if (!live(u)) return; if (!u.pup) return kill(u); log(`${name(u)}は${why || ''}墓地へ`, u.p); await G.fx({ t: 'ko', u }); leave(u); toGrave(u.p, u.base); };
-    const putN = (p, f) => units(p).filter(v => v.pup && FTn[f](card(v.base))).length, putL = (p, f) => G.P[p].hand.filter(x => card(x).pup && FTn[f](card(x)) && G.placeCells(p, x).length);
+    const putN = (p, f) => units(p).filter(v => v.pup && FTn[f](card(v.base))).length, plOk = (p, x) => { const l = card(x).pl; return !l || units(p).some(v => [card(v.base).name, top(v).name, name(v)].some(n => nrm(n) === l.nm)); }, putL = (p, f) => G.P[p].hand.filter(x => card(x).pup && FTn[f](card(x)) && plOk(p, x) && G.placeCells(p, x).length);
+    // 場に置ける枚数。配置できるキャラの文に書かれた枚数のうち、一番大きい数(書かれていなければ制限なし)
+    const plMax = (p, x) => Math.max(...units(p).flatMap(v => (fxOf(top(v).id) || []).flatMap(b => b.ops)).filter(o => o.o === 'put' && FTn[o.f](card(x))).map(o => +o.n), -1), plTag = x => card(x).tags[0] + 'カード';
+    const plNo = (p, x) => { const l = card(x).pl; if (!plOk(p, x)) return `味方フィールドに「${l.nm}」がいる時だけ配置できます`; const n = plMax(p, x); if (n > 0 && units(p).filter(v => v.pup && FTn['#' + card(x).tags[0]](card(v.base))).length >= n) return `${plTag(x)}はフィールドに${n}枚までです`; return G.placeCells(p, x).length ? null : `${ROW[l.r]}に配置できるマスがありません`; };
+    const nextT = x => (fxOf(x.id) || []).some(b => b.ops.some(o => o.o === 'next'));
+    const setPup = async (p, x, c, now, fx) => { const w = newUnit(p, x, c[0], c[1]); w.pup = 1; if (card(x).ct) w.ct = card(x).ct; if (now && !nextT(x)) w.since = G.turn - 1; G.P[p].units.push(w); log(`${nm(p)}は${name(w)}をフィールドに配置`, p); if (fx) await G.fx({ t: 'play', p, x }); await enter(w); if (card(x).pl) for (const b of fxOf(x.id)) if (b.t === 'use' && live(w) && okC(b.c, p, w) && !cant(p, b)) { await pay1(p, b); await run(p, b.ops, w, null); } };
     // 部品にない効果を、対戦中に手で処理する。n: [最初の数, 最小, 最大]。答えは「draw:3」の形で、数がない時は最初の数
     const hand = async (p) => {
       const o = 1 - p, q = G.P[p], f = G.P[o], s = hand.s, D = (r, d) => { const m = r.exec(s); return m ? +m[1] : d; }, N = (k, l, d, max, no) => ({ k, l, n: [Math.max(1, Math.min(d, max)), 1, Math.max(1, max)], ...(max < 1 ? { no } : {}) });
@@ -294,7 +311,7 @@
           case 'life': for (let i = 0; i < o.n && q.deck.length; i++) q.life.push(q.deck.shift()); log(`${nm(p)}のライフが増えた(${q.life.length}枚)`, p); break; case 'lifeh': if (q.life.length) { q.hand.push(q.life.shift()); log(`${nm(p)}はライフの上1枚を手札に加えた(残り${q.life.length})`, p); } break;
           case 'put': for (let i = 0; i < 9 && putN(p, o.f) < o.n; i++) { // 2枚まで配置できる時は、続けて配置できる(2枚目からは、配置しなくてもよい)
             const L = putL(p, o.f); if (!L.length) break; const [x] = await pick(p, { why: 'search', title: i ? `続けて配置する${Fn[o.f]}(配置しない時は、選ばずに決定)` : `フィールドに配置する${Fn[o.f]}`, cards: L, min: i ? 0 : 1, max: 1 }); if (!x) break; const c = await pickCell(p, 'put', `${BF.full(x.id)}を置くマス`, G.placeCells(p, x)); if (!c) break;
-            take(q.hand, x); const w = newUnit(p, x, c[0], c[1]); w.pup = 1; if (card(x).ct) w.ct = card(x).ct; if (+o.now) w.since = G.turn - 1; q.units.push(w); log(`${nm(p)}は${name(w)}をフィールドに配置`, p); await G.fx({ t: 'play', p, x }); await enter(w); } break;
+            take(q.hand, x); await setPup(p, x, c, +o.now, true); } break;
           case 'ct': { if (!live(u)) break; const b = u.ct || 0; u.ct = Math.max(0, b + o.d * o.n); log(`${name(u)}のカウンター${o.d < 0 ? '-' : '+'}${Math.abs(u.ct - b)}(${u.ct})`, p); if (!u.ct && b && u.pup) await toss(u, 'カウンターが0になったので'); break; }
           case 'bye': await toss(u); break;
           case 'nat': q.noAttack = Math.max(q.noAttack, G.turn); q.noAttackBy = G.by; break; case 'nmv': q.noMove = G.turn; q.noMoveBy = G.by; break; case 'end': q.end = true; break;
@@ -313,27 +330,29 @@
       for (const [i, b] of L.entries()) { if (b.t !== t || !okC(b.c, p, u) || (b.nm && b.nm !== nrm(card(A.x).name))) continue; if (!live(u)) return; const key = `pr${id}_${i}`; if (b.once === 'game' && G.P[p].once[key]) continue; if (b.cost) { if (cant(p, b)) continue; if (await via(p, id, tag, () => opt(p, 'optdraw', `${name(u)}の${tag}: ${CO[b.cost][1]}と使えます。使いますか`, [['yes', '使う'], ['no', '使わない']])) !== 'yes') continue; } if (b.once === 'game') G.P[p].once[key] = 1; const n = G.log.length; G.by = id; await via(p, id, tag, async () => { await pay1(p, b); await run(p, b.ops, u, A); }); if (!['enter', 'awaken'].includes(t)) await fire(p, id, tag, n); }
     };
     const usable = (p, b, u) => { // 何も起きない使い方を止める
-      const q = G.P[p], f = G.P[1 - p], dead = o => o.o === 'put' ? (putN(p, o.f) >= o.n ? `${Fn[o.f]}はフィールドに${o.n}枚までです` : !q.hand.some(x => card(x).pup && FTn[o.f](card(x))) ? `配置できる${Fn[o.f]}が手札にありません` : putL(p, o.f).length ? '' : '配置できるマスがありません') : o.o === 'grave' ? (q.grave.some(x => FTn[o.f](card(x))) ? '' : '墓地に対象がありません') : o.o === 'back' ? (q.grave.length ? '' : '墓地にカードがありません') : o.o === 'brk' ? (SLOTS.some(s => f[s] && !guarded(1 - p, true, s)) ? '' : '墓地に送れる相手の装備がありません') : o.o === 'strip' ? (units(1 - p).some(v => v.awk) ? '' : '覚醒している相手がいません') : o.o === 'home' ? (units(o.t === 'ally1' ? p : 1 - p).some(v => !v.leader) ? '' : 'リーダー以外のキャラがいません') : o.o === 'cure' ? (units(p).some(v => v.mods.some(m => m.k && !m.self)) ? '' : '状態異常の味方がいません') : ['rnd', 'see'].includes(o.o) ? (f.hand.length ? '' : '相手の手札がありません') : o.o === 'awks' ? (q.deck.concat(q.grave).some(x => card(x).kind === 'awk') ? '' : '覚醒キャラカードがありません') : '';
+      const q = G.P[p], f = G.P[1 - p], dead = o => o.o === 'put' ? (putN(p, o.f) >= o.n ? `${Fn[o.f]}はフィールドに${o.n}枚までです` : !q.hand.some(x => card(x).pup && FTn[o.f](card(x))) ? `配置できる${Fn[o.f]}が手札にありません` : putL(p, o.f).length ? '' : (q.hand.filter(x => card(x).pl && FTn[o.f](card(x))).map(x => plNo(p, x)).find(z => z) || '配置できるマスがありません')) : o.o === 'grave' ? (q.grave.some(x => FTn[o.f](card(x))) ? '' : '墓地に対象がありません') : o.o === 'back' ? (q.grave.length ? '' : '墓地にカードがありません') : o.o === 'brk' ? (SLOTS.some(s => f[s] && !guarded(1 - p, true, s)) ? '' : '墓地に送れる相手の装備がありません') : o.o === 'strip' ? (units(1 - p).some(v => v.awk) ? '' : '覚醒している相手がいません') : o.o === 'home' ? (units(o.t === 'ally1' ? p : 1 - p).some(v => !v.leader) ? '' : 'リーダー以外のキャラがいません') : o.o === 'cure' ? (units(p).some(v => v.mods.some(m => m.k && !m.self)) ? '' : '状態異常の味方がいません') : ['rnd', 'see'].includes(o.o) ? (f.hand.length ? '' : '相手の手札がありません') : o.o === 'awks' ? (q.deck.concat(q.grave).some(x => card(x).kind === 'awk') ? '' : '覚醒キャラカードがありません') : '';
       if (b.ops[0] && b.ops[0].o === 'nmv' || b.ops.some(o => o.o === 'nmv')) if (q.moved) return '通常移動した後は使えません'; const D = b.ops.map(dead); return b.ops.length && D[0] ? D[0] : null;
     };
     H.abilities = (u, push, cost) => { const id = top(u).id, L = fxOf(id); if (L) L.forEach((b, i) => { if (b.t !== 'act' && !(isMan(b) && ['auto', 'react', 'set', 'use'].includes(b.t))) return; const q = G.P[u.p]; push(`pr${i}`, b.ops.map(say).join('、').slice(0, 60), (b.once === 'game' && q.once[`pr${id}_${i}`] ? 'ゲーム中1度だけの効果です' : null) || cant(u.p, b) || (okC(b.c, u.p, u) ? null : `${CD[b.c.k].r(b.c)}だけ使えます`) || usable(u.p, b, u)); }); };
     H.useAbility = async (u, k) => { const id = top(u).id, L = fxOf(id); if (!L || !/^pr\d/.test(k)) return; const i = +k.slice(2), b = L[i]; if (b.once === 'game') G.P[u.p].once[`pr${id}_${i}`] = 1; await pay1(u.p, b); await run(u.p, b.ops, u); };
     H.enter = u => trig(u, 'enter', '登場効果'); H.awakened = u => trig(u, 'awaken', '覚醒効果'); H.open = (p, u) => trig(u, 'open', '初期配置効果'); H.turnStart = async p => { for (const u of units(p).slice()) await trig(u, 'turnStart', '自動効果'); }; H.turnEnd = async p => { for (const u of units(p).slice()) await trig(u, 'turnEnd', '自動効果'); };
     H.played = async (p, x) => { for (const u of units().slice()) await trig(u, 'played', '自動効果', { x }); }; H.damage = (A, o) => { if (A.t.pup) o.splice(0, o.length, ['ko', '墓地に送られる(ライフと装備では受けられません)']); };
+    // 隣接した相手の攻撃の対象が移る先。cantMove: 配置したターンは通常移動できない
+    H.pullTo = u => { const L = units(1 - u.p).filter(w => { const o = w.pup && st(w, 'guard'); return o && (!o.at || o.at === G.typ(u)) && G.adjacent(w, u); }); return L[0]; }; H.moveNo = u => u.pup && u.since === G.turn && nextT(u.base) ? 'このカードは次のターンから移動できます' : undefined;
     H.stuck = u => st(u, 'noatk') ? 'キャラの効果' : st(u, 'atklife') ? 'ライフの条件' : null;
     H.declare = async (A, first) => { if (first) await trig(A.u, 'declare', '自動効果', A); }; H.success = A => units(A.u.p).includes(A.u) ? trig(A.u, 'success', '攻撃成功時の効果', A) : null;
     const gearSp = async (p, x, A, u, want) => { const L = x && fxOf(x.id); if (!L || nul(p) || eqOff(p)) return; for (const b of L) if ((b.t === 'sp' || b.t === 'hit') && (!b.el || want.includes(b.el)) && okC(b.c, p, u)) { const n = G.log.length; G.by = x.id; await G.fx({ t: 'sp', p, x }); await via(p, x.id, 'SP効果', async () => { await pay1(p, b); await run(p, b.ops, u, A); }); await fire(p, x.id, 'SP効果', n); } };
-    H.landed = async (A, weaponX, armorX, elT) => { const u = A.u, p = u.p; if (units(p).includes(u)) { if (!A.neg) await trig(u, 'hit', '攻撃命中時の効果', A); if (weaponX && G.P[p].weapon === weaponX) await gearSp(p, weaponX, A, u, attrs(u)); } if (armorX) await gearSp(1 - p, armorX, A, null, elT); };
+    H.landed = async (A, weaponX, armorX, elT) => { const u = A.u, p = u.p; if (units(p).includes(u)) { if (!A.neg) await trig(u, 'hit', '攻撃命中時の効果', A); if (weaponX && G.P[p].weapon === weaponX) await gearSp(p, weaponX, A, u, attrs(u)); } if (armorX) await gearSp(1 - p, armorX, A, null, elT); if (A.t && live(A.t)) await trig(A.t, 'struck', '自動効果', A); };
     H.stat = (u, k) => { let v = 0; for (const w of units()) { const L = fxOf(top(w).id); if (!L || !abil(w)) continue; for (const b of L) if (b.t === 'auto') for (const o of b.ops) if (o.o === 'aura' && o[k] && (o.t === 'self' ? w === u : o.t === 'allyAll' ? w.p === u.p : w.p !== u.p) && okC(b.c, w.p, w)) v += o[k]; } return v; };
     const st = (u, n) => { const L = fxOf(top(u).id); return L && abil(u) ? L.flatMap(b => b.t === 'auto' ? b.ops : []).find(o => o.o === n) : null; };
     H.far = u => !!st(u, 'far'); H.cantAttack = u => { if (st(u, 'noatk')) return 'このキャラは攻撃できません(キャラの効果)'; const o = st(u, 'atklife'); return o && G.P[u.p].life.length > o.n ? `ライフが${o.n}枚以下の時だけ攻撃できます` : undefined; };
-    H.no = (p, x) => { const k = card(x); if (!k.fx || !k.proto) return undefined; if (k.need && !okC(k.need, p)) return `${CD[k.need.k].r(k.need)}だけ使えます`; const b = k.pup ? k.fx.find(z => ['use', 'counter'].includes(z.t)) : k.fx[0]; if (!b && k.pup) return `使うカードではありません。${k.tags[0]}カードを配置できる効果で、フィールドに配置します`; if (!b) return '効果がまだ書かれていません'; return cant(p, b) || usable(p, b) || null; };
+    H.no = (p, x) => { const k = card(x); if (!k.fx || !k.proto) return undefined; if (k.need && !okC(k.need, p)) return `${CD[k.need.k].r(k.need)}だけ使えます`; if (k.pl) return plNo(p, x); const b = k.pup ? k.fx.find(z => ['use', 'counter'].includes(z.t)) : k.fx[0]; if (!b && k.pup) return `使うカードではありません。${k.tags[0]}カードを配置できる効果で、フィールドに配置します`; if (!b) return '効果がまだ書かれていません'; return cant(p, b) || usable(p, b) || null; };
     H.react = async (d, x) => { for (const b of fxOf(x.id) || []) if (!card(x).pup || b.t === 'counter') await run(d, b.ops, null, null); };
     H.uses = (p, push) => { for (const s of SLOTS) { const x = G.P[p][s], L = x && fxOf(x.id); if (L && !nul(p) && !eqOff(p)) L.forEach((b, i) => { if (['sp', 'hit'].includes(b.t) || !(b.t === 'act' || isMan(b))) return; push(`pg${s}_${i}`, x.id, b.ops.map(say).join('、').slice(0, 60), (b.once === 'game' && G.P[p].once[`pr${x.id}_${i}`] ? 'ゲーム中1度だけの効果です' : null) || cant(p, b) || usable(p, b)); }); } };
     H.use = async (p, k) => { const m = /^pg(\w+?)_(\d+)$/.exec(k); if (!m) return; const x = G.P[p][m[1]], b = fxOf(x.id)[+m[2]]; if (b.once === 'game') G.P[p].once[`pr${x.id}_${m[2]}`] = 1; await pay1(p, b); await run(p, b.ops, null, null); };
     // 第2弾の処理と、場面ごとに合わせる。第2弾が何か返した時は、それを使う
     const out = { ...old }; for (const k in H) { const a = old[k], b = H[k]; out[k] = !a ? b : k === 'stat' ? (...z) => (a(...z) || 0) + b(...z) : ['far', 'no', 'cantAttack'].includes(k) ? (...z) => { const r = b(...z); return r ? r : a(...z); } : k === 'react' ? (d, x, A) => isP(x.id) ? b(d, x, A) : a(d, x, A) : async (...z) => { const r = await a(...z); await b(...z); return r; }; if (a && ['abilities', 'uses', 'damage'].includes(k)) out[k] = (...z) => { a(...z); b(...z); }; }
-    out.FX = new Proxy(old.FX || {}, { get: (o, id) => isP(+id) ? async (p, x) => { const uk = `${p}_${G.turn}_${+id}`; U[uk] = (U[uk] || 0) + 1; for (const b of fxOf(+id) || []) if ((!card(x).pup || b.t === 'use') && okC(b.c, p) && !cant(p, b)) { await pay1(p, b); await run(p, b.ops, null, null); } } : o[id] });
+    out.FX = new Proxy(old.FX || {}, { get: (o, id) => isP(+id) ? async (p, x) => { const uk = `${p}_${G.turn}_${+id}`; U[uk] = (U[uk] || 0) + 1; if (card(x).pl) { const c = await pickCell(p, 'put', `${BF.full(x.id)}を置くマス`, G.placeCells(p, x)); if (!c) return; await setPup(p, x, c); return 'stay'; } for (const b of fxOf(+id) || []) if ((!card(x).pup || b.t === 'use') && okC(b.c, p) && !cant(p, b)) { await pay1(p, b); await run(p, b.ops, null, null); } } : o[id] });
     const pa = G.abilAi; G.abilAi = (u, k, me, lose1, h) => { const L = fxOf(top(u).id); if (L && /^pr\d/.test(k)) { const b = L[+k.slice(2)]; return worth(b.ops, u.p, G, h) - (b.cost ? Math.max(0, lose1()) : 0); } return (G._pa || pa) ? (G._pa || pa)(u, k, me, lose1, h) : -1; };
     // 試験中のルール。処理(js)は X(engine.js の道具)と hit(働いた回数を数える)を受け取り、場面ごとの関数を返す
     G.labHit = {}; return lab.reduce((o, id) => { const r = BF.labRule && BF.labRule(id); if (!r || !r.js) return o; G.labHit[id] = 0; return mix(o, new Function('X', 'hit', r.js)(X, () => { G.labHit[id]++; })); }, out);
@@ -657,7 +676,7 @@ ${['item', 'legend'].includes(c.kind) ? `<div class="mkpu"><div class="mktgs"></
     function marks(M) { app.querySelectorAll('[data-mt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mt === String(mtab))); const L = mtab === 'w' ? WORDS : (M[mtab] || M[0])[1], e = app.querySelector('.mkic'); e.innerHTML = L.map(m => mtab === 'w' ? `<button data-w="${esc(m)}">${esc(m)}</button>` : `<button data-m="${m}" aria-label="${m}のアイコンを入れる"><img src="${IC[m]}" alt=""></button>`).join(''); e.querySelectorAll('button').forEach(b => { b.onpointerdown = x => x.preventDefault(); b.onclick = () => put(b.dataset.w || `【${b.dataset.m}】`); }); }
 
     // ---------- 部品から文を作る
-    const trgs = c => isCh(c) ? ['auto', 'act', ...(c.kind === 'awk' ? ['awaken'] : ['enter', 'open']), 'success', 'hit', 'turnStart', 'turnEnd', 'declare'] : c.kind === 'equip' ? (c.slot === 'artifact' ? ['act'] : ['sp', 'hit', 'act']) : P.isPup(c) ? ['use', 'counter', 'auto', 'act', 'enter', 'success', 'hit', 'turnStart', 'turnEnd', 'declare'] : ['use', 'counter'];
+    const trgs = c => isCh(c) ? ['auto', 'act', ...(c.kind === 'awk' ? ['awaken'] : ['enter', 'open']), 'success', 'hit', 'turnStart', 'turnEnd', 'declare'] : c.kind === 'equip' ? (c.slot === 'artifact' ? ['act'] : ['sp', 'hit', 'act']) : P.isPup(c) ? ['use', 'counter', 'auto', 'act', 'enter', 'success', 'hit', 'struck', 'turnStart', 'turnEnd', 'declare'] : ['use', 'counter'];
     const tgOk = (c, t, z) => !((['self'].includes(z) && !isCh(c) && !P.isPup(c)) || (z === 'tgt' && (c.slot === 'armor' || !['success', 'hit', 'sp'].includes(t))) || (['vic', 'atkr'].includes(z) && !(c.slot === 'armor' && t === 'sp')) || (z === 'prev' && !pick.add));
     function picker() {
       const c = ed.c, e = app.querySelector('.mkpk'), T = trgs(c), tags = [...new Set(P.tags().concat(P.tagsOf(c)))].map(t => ['#' + t, t + 'カード']); if (!T.includes(pick.t)) pick.t = T[0]; if (!pick.open) { e.innerHTML = '<button id="pko" class="mkbig">部品から文を作る</button><small>選んだ部品は、第1弾の言い方で文になります。</small>'; $('#pko').onclick = () => { pick.open = true; picker(); }; return; }
