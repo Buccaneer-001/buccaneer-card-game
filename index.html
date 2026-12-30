@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="2e5dff3423"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="38fac4a50e"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1584,6 +1584,7 @@ html.ls:has(.battle){overflow:hidden}
     const rowG = (p, r) => p === 0 ? 3 + r : 2 - r; // r: 0前衛 1中衛 2後衛
     const rowOf = u => u.p === 0 ? u.g - 3 : 2 - u.g;
     const units = p => p === undefined ? G.P[0].units.concat(G.P[1].units) : G.P[p].units;
+    const chars = p => units(p).filter(u => !u.pup);
     const at = (g, c) => units().find(u => u.g === g && u.c === c) || null;
     const isBlocked = (g, c) => G.blocked.some(b => b.g === g && b.c === c);
     const nul = p => G.P[p].nulFrom <= G.turn && G.turn <= G.P[p].nulTo;
@@ -1854,7 +1855,7 @@ html.ls:has(.battle){overflow:hidden}
         case 38: return q.grave.some(y => ei(y) && y.id !== 38) ? null : '墓地に対象がありません';
         case 39: return !q.hand.some(y => card(y).kind === 'equip') ? '手札に装備カードがありません' : null;
         case 42: return units(p).some(u => u.mods.some(m => m.k && !m.self)) ? null : '状態異常の味方がいません';
-        case 43: return units(p).length === 1 ? (steps(units(p)[0]).length ? null : '移動できる味方がいません') : twoMoves(p).length ? null : '2体を1マスずつ動かせる配置ではありません';
+        case 43: return chars(p).length === 1 ? (units(p).some(v => steps(v).length) ? null : '移動できる味方がいません') : twoMoves(p).length ? null : '2体を1マスずつ動かせる配置ではありません';
         case 44: return units(1 - p).some(u => steps(u).length) ? null : '移動できる相手がいません';
         case 58: return allMoves(units(1 - p)).length ? null : '相手のキャラ全員を1マスずつ動かせる配置ではありません';
         case 46: return units(p).length > 1 ? null : 'リーダー以外の味方がいません';
@@ -1868,7 +1869,7 @@ html.ls:has(.battle){overflow:hidden}
         case 62: return q.deck.concat(q.grave).some(y => card(y).kind === 'awk') ? null : '覚醒キャラカードがありません';
         case 64: return q.deck.length ? null : 'デッキがありません';
         case 65: return q.grave.some(y => card(y).kind !== 'base') ? null : '墓地に対象がありません';
-        case 66: return units(p).length === 1 ? null : '自分のキャラが1体の時だけ使えます';
+        case 66: return chars(p).length === 1 ? null : '自分のキャラが1体の時だけ使えます';
         case 68: return new Set(units(p).flatMap(attrs)).size >= 3 ? null : '属性が3種類以上必要です';
         case 70: return q.deck.length ? null : 'デッキがありません';
         case 71: return foe.hand.length ? null : '相手の手札がありません';
@@ -1887,11 +1888,11 @@ html.ls:has(.battle){overflow:hidden}
       37: async p => { const q = G.P[p], cs = q.deck.splice(0, 5); await reveal(p, `デッキの上${cs.length}枚`, cs); const to = await opt(p, 'topbot', `見た${cs.length}枚を、デッキの上と下のどちらに置きますか`, [['top', 'デッキの上'], ['bot', 'デッキの下']]), s = await order(p, cs, to); if (to === 'top') q.deck.unshift(...s); else q.deck.push(...s); },
       38: async p => { const q = G.P[p]; for (const x of await pick(p, { why: 'recycle', title: 'デッキに戻すカードを2枚', cards: q.grave.filter(y => ['item', 'equip'].includes(card(y).kind) && y.id !== 38), max: 2 })) q.deck.push(take(q.grave, x)); shuffle(q.deck); },
       39: async p => { const q = G.P[p]; const [a] = await pick(p, { why: 'discard', title: '墓地に送る装備カード', cards: q.hand.filter(y => card(y).kind === 'equip') }); await discard(p, [a]); await graveToHand(p, await pick(p, { why: 'search', title: '手札に加える装備カード', cards: q.grave.filter(y => card(y).kind === 'equip') })); },
-      40: async p => { const u = await pickUnit(p, 'attr', '属性を変える味方', units(p)); const e = await opt(p, 'attrel', '変更後の属性', ['火', '水', '土', '風', '光', '闇'].map(x => [x, x])); add(u, { attr: e }, G.turn + 1); say(`${name(u)}は${e}属性になった`, p); },
+      40: async p => { const u = await pickUnit(p, 'attr', '属性を変える味方', chars(p)); const e = await opt(p, 'attrel', '変更後の属性', ['火', '水', '土', '風', '光', '闇'].map(x => [x, x])); add(u, { attr: e }, G.turn + 1); say(`${name(u)}は${e}属性になった`, p); },
       41: p => reveal(p, `${nm(1 - p)}の手札`, G.P[1 - p].hand.slice()),
       42: async p => { const u = await pickUnit(p, 'cure', '状態異常を取り除く味方', units(p).filter(v => v.mods.some(m => m.k && !m.self))); const ks = [...new Set(u.mods.filter(m => m.k && !m.self).map(m => m.k))]; const k = sole(ks) ? ks[0] : await opt(p, 'cure', '取り除く状態異常', ks.map(x => [x, ST[x].l])); u.mods = u.mods.filter(m => m.k !== k || m.self); say(`${name(u)}の${ST[k].l}を取り除いた`, p); },
       43: async p => { // 1体だけなら2マスまで。2体以上なら、2体を選んで必ず1マスずつ動かす
-        if (units(p).length === 1) { await hop(p, units(p)[0], 2, 'helpmove'); return; }
+        if (chars(p).length === 1) { const L = units(p); await hop(p, L.length === 1 ? L[0] : await pickUnit(p, 'helpmove', '2マスまで移動する味方', L.filter(v => steps(v).length)), 2, 'helpmove'); return; }
         const T = twoMoves(p), u = await pickUnit(p, 'helpmove', '1マス移動する味方(1体目)', T.map(z => z[0])); await put(u, await pickCell(p, 'helpmove', `${name(u)}の移動先(1体目)`, T.find(z => z[0] === u)[1], u));
         const w = await pickUnit(p, 'helpmove', '1マス移動する味方(2体目)', units(p).filter(v => v !== u && steps(v).length)); await hop(p, w, 1, 'helpmove', `${name(w)}の移動先(2体目)`);
       },
@@ -2178,7 +2179,7 @@ html.ls:has(.battle){overflow:hidden}
       // ---- 手札の価値
       const worth = x => {
         const k = card(x), n = me.hand.filter(y => y.id === x.id).length; let v = 5;
-        if (x.id === 33) return -5; if (k.kind === 'base') v = me.units.length < 3 ? 9 : 3.5;
+        if (x.id === 33) return -5; if (k.kind === 'base') v = me.units.filter(v => !v.pup).length < 3 ? 9 : 3.5;
         if (k.kind === 'awk') { const u = me.units.find(w => w.base.id === G.ofB(x)); v = u ? (u.awk ? 1 : 11) : me.hand.some(y => y.id === G.ofB(x)) ? 5 : 3; }
         if (k.kind === 'legend') v = [64, 62, 70, 72].includes(x.id) ? 8 : 6.5;
         if (k.kind === 'equip') { const L = me.units.filter(u => G.attrs(u).includes(k.el)).length; v = 4 + (k.el ? L * 1.5 : 1) - (me[k.slot] ? 2 : 0); } return v - (n - 1) * .7;
@@ -2209,7 +2210,7 @@ html.ls:has(.battle){overflow:hidden}
           case 51: return buff(us, { atk: 2 }) - 4; case 53: return me.hand.some(y => card(y).cost === 'any') ? 14 : 3; case 54: return -1; case 55: return buff(us, { atk: 5, def: 5 }) - 4;
           case 56: { const b0 = foe.beetle; return brief(() => sim(() => { foe.beetle = T + 1; }, () => { foe.beetle = b0; })) - 3; }
           case 59: return buff(us, { def: 30 }) - 5; case 60: { let b = -1; for (const s of G.SLOTS) if (foe[s]) { const o = foe[s]; b = Math.max(b, sim(() => { foe[s] = null; }, () => { foe[s] = o; }) + 7); } return b; }
-          case 61: return me.hand.some(y => card(y).kind === 'base') ? (me.units.length < 3 ? -1 : 2) : me.units.length < 3 ? 14 : 3; case 62: return me.hand.some(y => card(y).kind === 'awk' && me.units.some(u => u.base.id === G.ofB(y) && !u.awk)) || !awkLeft() ? -1 : 18;
+          case 61: return me.hand.some(y => card(y).kind === 'base') ? (me.units.filter(v => !v.pup).length < 3 ? -1 : 2) : me.units.filter(v => !v.pup).length < 3 ? 14 : 3; case 62: return me.hand.some(y => card(y).kind === 'awk' && me.units.some(u => u.base.id === G.ofB(y) && !u.awk)) || !awkLeft() ? -1 : 18;
           case 64: return 26; case 65: return 10; case 66: return me.hand.length < 4 ? 15 : -1; case 67: return me.hand.length < 2 ? 5 : -1; case 68: return now < 40 ? th * .2 : -1; case 70: return low ? -1 : 20; case 71: return 11; case 72: return 34; case 73: return me.hand.length < 3 ? 8 : -1;
         } return -1;
       };
@@ -2298,7 +2299,7 @@ html.ls:has(.battle){overflow:hidden}
       if (r.t === 'opt') {
         const ks = r.opts.map(o => o.k), has = k => ks.includes(k); if (ks.length === 1) return ks[0];
         switch (r.why) {
-          case 'damage': { const n = me.life.length, L = me.units.find(u => u.leader); let life = [0, 15, 7, 4, 3][Math.min(n, 4)]; if (L && G.bid(L) === 7 && (n === 3 || (n === 4 && L.awk))) life = 1; const t = G.attack.t, v = { life, equip: 8, ko: 6 + (t.awk ? 5 : 0) + (me.units.length < 3 ? 2 : 0) }; return best(ks, k => -v[k]); }
+          case 'damage': { const n = me.life.length, L = me.units.find(u => u.leader); let life = [0, 15, 7, 4, 3][Math.min(n, 4)]; if (L && G.bid(L) === 7 && (n === 3 || (n === 4 && L.awk))) life = 1; const t = G.attack.t, v = { life, equip: 8, ko: 6 + (t.awk ? 5 : 0) + (me.units.filter(v => !v.pup).length < 3 ? 2 : 0) }; return best(ks, k => -v[k]); }
           case 'declare': { const m = {}; me.deck.forEach(x => { const k = card(x).kind; m[k] = (m[k] || 0) + 1; }); return best(ks, k => m[k] || 0); }
           case 'ferro': return plan.t && G.atk(plan.ua) - 3 >= G.def(plan.t) && me.hand.some(x => worth(x) < 6) ? 'yes' : 'no'; case 'attrel': return plan.el || ks[0]; case 'optdraw': case 'bury': return thin > 3 ? 'yes' : 'no';
           case 'mulligan': return me.hand.reduce((a, x) => a + worth(x), 0) / 7 < 4 && thin > 20 ? 'yes' : 'no'; case 'coin': return thin < 20 ? 'yes' : 'no'; case 'topbotopp': return 'bot'; case 'breakeq': case 'axe': return has('weapon') && foe.weapon ? 'weapon' : ks[0];
@@ -4826,7 +4827,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   const yokoSync = known => { const v = tester() || isTst() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
   const bldOn = () => tester() || isTst() || stage('bld') === 'all', s2of = () => (tester() || isTst() || s2on()) && !!BF.INIT2; let DB = null;
   // 試作カード(管理者だけ)。作る画面と読み取りの仕組みは proto/mk.js にあり、管理者がログインした時だけ読み込む。カードの中身はサーバーの proto/ にだけ置く
-  let labIn = false, labMy = null; const labOf = m => m.lab || (m.decks.some(hasPr) ? [] : undefined); let MK = null, mkP = null; const mkGet = () => mkP || (mkP = (BF.mkui ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'proto/mk.js?v=cdf496483c'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('proto/mk.js')); }; document.head.appendChild(s); })).then(() => MK = BF.mkui(mkKit())).catch(e => { mkP = null; throw e; }));
+  let labIn = false, labMy = null; const labOf = m => m.lab || (m.decks.some(hasPr) ? [] : undefined); let MK = null, mkP = null; const mkGet = () => mkP || (mkP = (BF.mkui ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'proto/mk.js?v=403dfaa7fa'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('proto/mk.js')); }; document.head.appendChild(s); })).then(() => MK = BF.mkui(mkKit())).catch(e => { mkP = null; throw e; }));
   const mkKit = () => ({ $, esc, app, dlg, choose, closeDlg, toast, layer, home, src, edit, busy: () => !!G && !!$('.battle'), flag: n => { if (load('proto', null) !== n) save('proto', n); }, bases: () => Object.values(C).filter(c => c.kind === 'base' && !c.proto && (!isS2(c.id) || s2on())).map(c => c.id), decks: () => decks, saveDecks: () => save('decks', decks),
     swap: (a, b) => { let n = 0; for (const d of decks) if (d.leader === a || d.base.includes(a) || d.cards.some(c => c[0] === a)) { n++; if (d.leader === a) d.leader = b; d.base = d.base.map(i => i === a ? b : i); d.cards = d.cards.map(c => c[0] === a ? [b, c[1]] : c); } if (n) save('decks', decks); },
     img, opt: () => opt, load, save, fit: d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (isPr(id) || !isS2(id) || s2on())) && !BF.checkDeck(d).length, hasPr, grouped, brk, backLab: () => { labIn = true; labMy = opt.my; }, first: () => opt.first, testDlg: (d, go) => testDlg('my', { ...d, go }), tstOf,
