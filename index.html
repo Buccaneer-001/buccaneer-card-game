@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="84310d3078"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="d618dca632"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1694,7 +1694,7 @@ html.ls:has(.battle){overflow:hidden}
     };
     const stuck = u => { // 画面に「攻撃不可」と出す理由。攻撃済みと、射程内に相手がいない場合は含めない
       const q = G.P[u.p], T = G.turn, now = G.active === u.p; if (!T) return null; if (now && T <= 2) return '1ターン目'; if (now && u.since === T) return '登場したターン'; if (has(u, 'noAtk') || q.noAttack >= T) return 'カードの効果';
-      if (q.beetle >= T && atk(u) >= 13) return '虫の囁き'; if (necro(u)) return `ライフ${u.awk ? 3 : 2}枚以下で可`; if (razMir(u)) return '身代わりの鏡'; return hk('cantAttack', u) ? '防具の効果' : null;
+      if (q.beetle >= T && atk(u) >= 13) return '虫の囁き'; if (necro(u)) return `ライフ${u.awk ? 3 : 2}枚以下で可`; if (razMir(u)) return '身代わりの鏡'; return hk('cantAttack', u) ? hk('stuck', u) || '防具の効果' : null;
     };
     const moveRange = u => (bid(u) === 11 && abil(u)) || u.move2 === G.turn || hk('far', u) ? 2 : 1;
     const line = (u, dirs, n, walk) => { const r = []; if (!walk && fixed(u)) return r; for (const [a, b] of dirs) for (let k = 1; k <= n; k++) { const q = [u.g + a * k, u.c + b * k]; if (!half(u.p, q[0]) || !free(...q)) break; r.push(q); } return r; }; // まっすぐ n マスまで
@@ -1934,18 +1934,18 @@ html.ls:has(.battle){overflow:hidden}
     const play = async (p, x) => {
       const q = G.P[p]; take(q.hand, x); G.limbo.push(x); if (card(x).once) q.once[x.id] = G.turn;
       say(`${nm(p)}は「${card(x).name}」を使用`, p); await G.fx({ t: 'play', p, x }); await via(p, x.id, 'コスト', () => pay(p, x)); G.by = x.id; const n = G.log.length;
-      const stay = await via(p, x.id, '', () => ((X.FX && X.FX[x.id]) || FX[x.id])(p, x)); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true) && stay !== 'stay') finish(p, x); await fire(p, x.id, '', n, true);
+      const stay = await via(p, x.id, '', () => ((X.FX && X.FX[x.id]) || FX[x.id])(p, x)); G.limbo.splice(G.limbo.indexOf(x), 1); if (!(x.id === 53 && stay === true) && stay !== 'stay') finish(p, x); await fire(p, x.id, '', n, true); await hk('played', p, x);
     };
 
     // ---- 配置・装備
     const isBan = (q, x) => !!q.banned && q.banned.t === G.turn && (q.banned.l || [q.banned.uid]).includes(x.uid); // 「戦線離脱」で戻したキャラ(同じターンに2体以上戻した時も全員)
     const cantPlace = (p, x, to) => {
-      const q = G.P[p], k = card(x); if (k.kind !== 'base') return '基本キャラカードではありません'; if (q.units.length >= 3) return 'フィールドのキャラは3体までです';
+      const q = G.P[p], k = card(x); if (k.kind !== 'base') return '基本キャラカードではありません'; if (q.units.filter(v => !v.pup).length >= 3) return 'フィールドのキャラは3体までです';
       if (q.placed || (!rules.sepSwitch && q.switched)) return 'このターンはもう配置できません'; if (isBan(q, x)) return `「${BF.full(q.banned.by || 46)}」で戻したキャラはこのターン配置できません`;
       const cs = placeCells(p, x); if (!cs.length) return '配置できるマスがありません'; if (to && !cs.some(c => c[0] === to[0] && c[1] === to[1])) return 'そのマスには配置できません'; return null;
     };
     const placeCells = (p, x) => { const g = rowG(p, { 近: 0, 遠: 1, 魔: 2 }[card(x).at]); return [0, 1, 2].filter(c => rules.blockPlace ? free(g, c) : !at(g, c)).map(c => [g, c]); };
-    const cantSwitch = (p, x, u) => { const q = G.P[p]; if (card(x).kind !== 'base') return '基本キャラカードではありません'; if (q.switched || (!rules.sepSwitch && q.placed)) return 'このターンはもうスイッチできません'; if (isBan(q, x)) return `「${BF.full(q.banned.by || 46)}」で戻したキャラはこのターン登場できません`; if (u ? u.leader : !q.units.some(v => !v.leader)) return 'リーダーはスイッチできません'; return null; };
+    const cantSwitch = (p, x, u) => { const q = G.P[p]; if (card(x).kind !== 'base') return '基本キャラカードではありません'; if (q.switched || (!rules.sepSwitch && q.placed)) return 'このターンはもうスイッチできません'; if (isBan(q, x)) return `「${BF.full(q.banned.by || 46)}」で戻したキャラはこのターン登場できません`; if (u && u.pup) return 'キャラカードではないのでスイッチできません'; if (u ? u.leader : !q.units.some(v => !v.leader && !v.pup)) return 'リーダーはスイッチできません'; return null; };
     const cantAwaken = (p, x, u) => { if (card(x).kind !== 'awk') return '覚醒キャラカードではありません'; const w = G.P[p].units.find(v => v.base.id === ofB(x)); if (!w || (u && u !== w)) return `フィールドに${card(x).name}がいません`; if (w.awk) return 'すでに覚醒しています'; return null; };
     const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q[k.slot] ? q.eq['x' + k.slot] === G.turn : q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の${q[k.slot] ? '交換' : '装備'}は1ターンに1回です`; return null; }; // 作者の裁定(2026-12-22): 空いた枠への「装備」と、付けている装備との「交換」は別々に数える(枠ごとに1ターン1回ずつ)
     const newUnit = (p, x, g, c, leader) => ({ uid: x.uid, p, base: x, awk: null, g, c, leader: !!leader, since: G.turn, mods: [], used: {} });
@@ -2237,7 +2237,7 @@ html.ls:has(.battle){overflow:hidden}
           if (k.kind === 'awk' && !G.cantAwaken(p, x)) push(x.id !== 18 || razNow ? 25 : NO, { a: 'awaken', x });
           else if (k.kind === 'base') {
             if (!G.cantPlace(p, x)) for (const to of G.placeCells(p, x)) { const u = { uid: -1, p, base: x, awk: null, g: to[0], c: to[1], leader: false, since: T, mods: [], used: {} }; push(sim(() => me.units.push(u), () => me.units.pop()) + (me.hand.some(y => G.pair(x.id, y)) ? 3 : 0), { a: 'place', x, to }); }
-            if (!G.cantSwitch(p, x)) for (const u of me.units) if (!u.leader && !u.awk && me.hand.some(y => G.pair(x.id, y)) && !me.hand.some(y => G.pair(u.base.id, y))) push(3, { a: 'switch', x, u });
+            if (!G.cantSwitch(p, x)) for (const u of me.units) if (!u.leader && !u.pup && !u.awk && me.hand.some(y => G.pair(x.id, y)) && !me.hand.some(y => G.pair(u.base.id, y))) push(3, { a: 'switch', x, u });
           } else if (k.kind === 'equip' && !G.cantEquip(p, x)) { if (SHORT[x.id]) { push(shortEq(x), { a: 'equip', x }); continue; } const s = k.slot, o = me[s]; const pow = y => (y ? ((card(y).pow || 0) + card(y).atk + card(y).def + (card(y).sp ? 1.5 : 0) + (card(y).el ? me.units.filter(u => G.attrs(u).includes(card(y).el)).length * card(y).bonus * .6 : 0)) : 0); push(sim(() => { me[s] = x; }, () => { me[s] = o; }) + (pow(x) - pow(o)) * 1.2 - (o ? 2 : 0), { a: 'equip', x }); }
           else if (!G.cantPlay(p, x)) { const s = itemScore(x); if (s > 0) push(s - cost(x), { a: 'play', x }); }
         }
@@ -4826,7 +4826,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   const yokoSync = known => { const v = tester() || isTst() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
   const bldOn = () => tester() || isTst() || stage('bld') === 'all', s2of = () => (tester() || isTst() || s2on()) && !!BF.INIT2; let DB = null;
   // 試作カード(管理者だけ)。作る画面と読み取りの仕組みは proto/mk.js にあり、管理者がログインした時だけ読み込む。カードの中身はサーバーの proto/ にだけ置く
-  let labIn = false, labMy = null; const labOf = m => m.lab || (m.decks.some(hasPr) ? [] : undefined); let MK = null, mkP = null; const mkGet = () => mkP || (mkP = (BF.mkui ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'proto/mk.js?v=40c707a99b'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('proto/mk.js')); }; document.head.appendChild(s); })).then(() => MK = BF.mkui(mkKit())).catch(e => { mkP = null; throw e; }));
+  let labIn = false, labMy = null; const labOf = m => m.lab || (m.decks.some(hasPr) ? [] : undefined); let MK = null, mkP = null; const mkGet = () => mkP || (mkP = (BF.mkui ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'proto/mk.js?v=79c01581cb'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('proto/mk.js')); }; document.head.appendChild(s); })).then(() => MK = BF.mkui(mkKit())).catch(e => { mkP = null; throw e; }));
   const mkKit = () => ({ $, esc, app, dlg, choose, closeDlg, toast, layer, home, src, edit, busy: () => !!G && !!$('.battle'), flag: n => { if (load('proto', null) !== n) save('proto', n); }, bases: () => Object.values(C).filter(c => c.kind === 'base' && !c.proto && (!isS2(c.id) || s2on())).map(c => c.id), decks: () => decks, saveDecks: () => save('decks', decks),
     swap: (a, b) => { let n = 0; for (const d of decks) if (d.leader === a || d.base.includes(a) || d.cards.some(c => c[0] === a)) { n++; if (d.leader === a) d.leader = b; d.base = d.base.map(i => i === a ? b : i); d.cards = d.cards.map(c => c[0] === a ? [b, c[1]] : c); } if (n) save('decks', decks); },
     img, opt: () => opt, load, save, fit: d => d.base.concat(d.cards.map(c => c[0])).every(id => C[id] && (isPr(id) || !isS2(id) || s2on())) && !BF.checkDeck(d).length, hasPr, grouped, brk, backLab: () => { labIn = true; labMy = opt.my; }, first: () => opt.first, testDlg: (d, go) => testDlg('my', { ...d, go }), tstOf,
