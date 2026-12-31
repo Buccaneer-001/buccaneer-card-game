@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="38fac4a50e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="aee6e982c8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -694,7 +694,7 @@ body:has(.battle) #layer .dlg h2:before{content:"";display:block;width:44px;heig
 /* 対人戦で足りないカード */
 .ent [data-b],.ent [data-c]{position:relative}.ent.lkc img{filter:brightness(.42) saturate(.5)}.entl{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:700 14px/1.7 var(--serif);color:#ffcf9a;background:#0d0906cc;pointer-events:none}em.lkm{font-style:normal;color:#ffb978;font-size:.92em;margin:0 6px}.warn.lkw{border-color:#8a6a34;color:#f3d9ae}
 @media(prefers-reduced-motion:reduce){.bdg .li,.pwov,.rkb *,.rvb *{animation:none!important;opacity:1!important}}
-.fst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.fst button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;line-height:1.4;text-align:center}.fst img{width:100%;max-width:190px;border-radius:5px}.fst b{font-family:var(--serif);color:#ffe9bd}.fst small{color:#bfae8c}
+.fst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.fst button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;line-height:1.4;text-align:center}.fst img{width:100%;max-width:190px;border-radius:5px}.bcn{min-width:0}.bcn>span{display:block;margin-top:3px;font-size:11px;line-height:1.35;text-align:center;color:#e6d6b4;overflow-wrap:anywhere;word-break:auto-phrase}.bvd .bgr:has(.bcn){grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:9px 6px}@media(min-width:700px){.bvd .bgr:has(.bcn){grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.bcn>span{font-size:12px}}.ls .fst img{width:auto;height:120px}.ls .fst button{padding:6px}.ls .tdk .tdb{flex-wrap:wrap;gap:4px 8px}.ls .tdk .tdb{padding:4px}.ls .tdk .tdb img{height:46px}.ls .tdk .lkc{margin:0}.lkc{margin-top:auto;padding:2px 10px;border:1px solid #b98a3e;border-radius:99px;font:400 12px/1.5 var(--sans);color:#ffcf7d;white-space:nowrap}@media(max-width:480px){.lkc{padding:2px 7px;font-size:11px}}.fst b{font-family:var(--serif);color:#ffe9bd}.fst small{color:#bfae8c}
 @media(max-width:480px){.fst{gap:8px}.fst button{padding:6px 4px}.fst b{font-size:13px}.fst small{font-size:11px}}
 .stl{list-style:none;margin:8px 0;padding:0;font-size:14px}.stl li{display:grid;grid-template-columns:1fr 70px 70px;padding:4px 2px;border-bottom:1px solid #33291b}.stl li>:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.stl b{color:#ffe3a0}
 .shz.set{max-height:20vh}
@@ -4333,8 +4333,8 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     // 初めての人は、スターターを1つ選ぶ。選ぶまで、準備ページを開くたびに出る
     async function first() {
       const s = st(); if (!s.tk.starter || layer.firstChild) return; const L = P.starters();
-      dlg('最初のデッキを1つ選んでください', `<p class="pnote">デッキを押すと、中身を見てから決められます。残りの2つも、CPU戦ではそのまま使えます。</p><div class="fst">${L.map((d, i) => `<button data-fs="${i}"><img src="${src(d.leader)}" alt=""><b>${esc(d.name)}</b><small>${d.base.map(full).join('、')}</small></button>`).join('')}</div>`, ''); layer.querySelector('.dlg').classList.add('ptd');
-      layer.querySelectorAll('[data-fs]').forEach(b => b.onclick = async () => { const d = L[+b.dataset.fs]; if (await ask(d.name, `${deckInfo(d)}<p class="bln">選ぶと、このデッキのカードが手持ちに加わります。</p>`, [['y', 'このデッキにする', 'pri'], ['n', '選び直す']]) !== 'y') return first(); if (P.buy(s, 'starter:' + d.id, { ticket: true, name: `最初のデッキ(${d.name})` })) return; opt.my = d.id; save('opt', opt); keep(); await reveal(src(d.leader), d.name, 'カードが手持ちに加わりました'); sweep(); K.home(); });
+      dlg('最初のデッキを1つ選んでください', `<p class="pnote">デッキを押すと、入っているカードを全部見てから決められます。残りの2つも、CPU戦ではそのまま使えます。</p><div class="fst">${L.map((d, i) => `<button data-fs="${i}"><img src="${src(d.leader)}" alt=""><b>${esc(d.name)}</b><small>${d.base.map(full).join('、')}</small><i class="lkc">中身を見る</i></button>`).join('')}</div>`, ''); layer.querySelector('.dlg').classList.add('ptd');
+      layer.querySelectorAll('[data-fs]').forEach(b => b.onclick = async () => { const d = L[+b.dataset.fs]; if (!await K.look(d, '選ぶと、このデッキのカードが手持ちに加わります。', 'このデッキにする')) return first(); if (P.buy(s, 'starter:' + d.id, { ticket: true, name: `最初のデッキ(${d.name})` })) return; opt.my = d.id; save('opt', opt); keep(); await reveal(src(d.leader), d.name, 'カードが手持ちに加わりました'); sweep(); K.home(); });
     }
     const barOn = () => { setTimeout(() => { if (app.querySelector('.ptb')) first(); }, 0); app.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => page(b.dataset.pt)); };
     // 開いた時。アカウントを作った人へのデッキは、ここで配る。1日1回の無料パックは、ショップの「無料でもらえる」から受け取る(ログインした人だけ。試作版では全員)
@@ -4360,7 +4360,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       $('#ptx').onclick = () => K.home(); d.querySelectorAll('[data-tb],[data-go]').forEach(x => x.onclick = () => page(x.dataset.tb || x.dataset.go)); if (V.f) V.f(b); b.scrollTop = y; const a = n.querySelector('[aria-selected=true]') || $('#ptx'); a.focus({ preventScroll: true });
     }
     // 確認の窓。ボタンは下に固定する。opts: [[番号, 文字, クラス]]
-    const ask = (title, html, opts) => new Promise(ok => { dlg(title, html, opts.map(([k, l, c]) => `<button data-k="${k}" class="${c || ''}">${esc(l)}</button>`).join('')); layer.querySelector('.dlg').classList.add('ptd', 'pta'); layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { BF.special.cut(); closeDlg(); ok(b.dataset.k); }); const b = layer.querySelector('.foot button'); if (b) b.focus({ preventScroll: true }); });
+    const ask = (title, html, opts, d) => new Promise(ok => { dlg(title, html, opts.map(([k, l, c]) => `<button data-k="${k}" class="${c || ''}">${esc(l)}</button>`).join('')); layer.querySelector('.dlg').classList.add('ptd', 'pta'); if (d) { layer.querySelector('.dlg').classList.add('bvd'); K.wire(d); } layer.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { BF.special.cut(); closeDlg(); ok(b.dataset.k); }); const b = layer.querySelector('.foot button'); if (b) b.focus({ preventScroll: true }); });
 
     // ---- マイページ(階級・トロフィー・記録)
     function my() { const V = { rank, trophy, log }[sub.my](); return { h: seg('data-tb', MY, sub.my) + V.h, f: V.f }; }
@@ -4403,14 +4403,15 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     }
     const KN = { base: '基本キャラ', awk: '覚醒キャラ', item: 'アイテム', legend: '伝説', equip: '装備' };
     const setInfo = z => { const s = st(), b = P.setBack(s, z), neu = z.cards.filter(x => !P.own(s, x[0])).length; return `<p class="shd">第1弾のカード ${z.cards.length}種類・${z.cards.reduce((a, x) => a + x[1], 0)}枚の詰め合わせです。ルミナカードとアニマカードは入っていません。</p><ul class="stl">${Object.entries(KN).map(([k, n]) => { const L = z.cards.filter(x => C[x[0]].kind === k); return `<li><span>${n}</span><span>${L.length}種類</span><b>${L.reduce((a, x) => a + x[1], 0)}枚</b></li>`; }).join('')}</ul><p class="shd">まだ持っていないカードが${neu}種類入っています。${b ? `5枚目以降になる分は、${nfm(b)}ptになって戻ります。` : ''}</p>`; };
-    // デッキの紹介。キャラの絵と、入っているカードの一覧
-    const deckInfo = d => { const g = {}; for (const [i, n] of d.cards) (g[C[i].kind] = g[C[i].kind] || []).push([i, n]); return `${d.desc ? `<p class="shd">${esc(d.desc).replace(/\n/g, '<br>')}</p>` : ''}<div class="dkf">${d.base.map(i => `<figure><img src="${src(i)}" alt=""><figcaption>${full(i)}${i === d.leader ? '<em>リーダー</em>' : ''}</figcaption></figure>`).join('')}</div><details class="pdt"><summary>入っているカードを見る(${d.base.length + d.cards.reduce((a, x) => a + x[1], 0)}枚)</summary>${Object.entries(KN).filter(([k]) => g[k]).map(([k, n]) => `<h4>${n}<small>${g[k].reduce((a, x) => a + x[1], 0)}枚</small></h4><ul class="dkc">${g[k].map(([i, c]) => `<li><span>${full(i)}</span><b>×${c}</b></li>`).join('')}</ul>`).join('')}</details>`; };
+    // デッキの紹介。説明、mid(値段など)、入っているカードの一覧(絵と名前)。一覧が長いので、値段は上に置く
+    const deckInfo = (d, mid) => `${d.desc ? `<p class="shd">${esc(d.desc).replace(/\n/g, '<br>')}</p>` : ''}${mid}<p class="pnote">全部で${d.base.length + d.cards.reduce((a, x) => a + x[1], 0)}枚。カードを押すと、拡大して読めます。</p>${K.cards(d)}`;
     async function buy(key, back = 'shop') {
       const s = st(), [k, v] = key.split(':'), c = P.price(key), tk = !!tkOf(k) && s.tk[tkOf(k)] > 0, y = layer.querySelector('.ptw .body') ? layer.querySelector('.ptw .body').scrollTop : 0, re = () => { page(back); const b = layer.querySelector('.ptw .body'); if (b) b.scrollTop = y; };
-      const z = k === 'set' && P.SETS.find(x => x.id === v), d = (k === 'deck' || k === 'starter') && BF.DECKS.find(x => x.id === v), ph = d ? deckInfo(d) : z ? `<img class="shz set" src="${pic(key)}" alt="">${setInfo(z)}` : k === 'pack' ? `<img class="shz pack" src="${pic(key)}" alt=""><p class="shd">${v === '1' ? '' : `${v}個セットです。1個`}${PACKT}。</p>` : pic(key) ? `<img class="shz ${k}" src="${pic(key)}" alt="">` : '';
-      if (P.got(s, key)) { if (k === 'title') { s.title = s.title === v ? '' : v; keep(); return page(back, 1); } if (k === 'bgm') { s.bgSel = s.bgSel === +v ? 0 : +v; keep(); return page(back, 1); } if (k === 'mat') { opt.mat = (opt.mat | 0) === +v ? 0 : +v; save('opt', opt); toast(opt.mat ? `${label(key)}を使います` : 'いつもの盤面に戻しました'); return page(back, 1); } await ask(label(key), `${ph}<p class="bln">入手済みです。</p>`, [['n', '閉じる']]); return re(); }
+      const z = k === 'set' && P.SETS.find(x => x.id === v), d = (k === 'deck' || k === 'starter') && BF.DECKS.find(x => x.id === v), ph = z ? `<img class="shz set" src="${pic(key)}" alt="">${setInfo(z)}` : k === 'pack' ? `<img class="shz pack" src="${pic(key)}" alt=""><p class="shd">${v === '1' ? '' : `${v}個セットです。1個`}${PACKT}。</p>` : pic(key) ? `<img class="shz ${k}" src="${pic(key)}" alt="">` : '';
+      const say = m => d ? deckInfo(d, m) : ph + m;
+      if (P.got(s, key)) { if (k === 'title') { s.title = s.title === v ? '' : v; keep(); return page(back, 1); } if (k === 'bgm') { s.bgSel = s.bgSel === +v ? 0 : +v; keep(); return page(back, 1); } if (k === 'mat') { opt.mat = (opt.mat | 0) === +v ? 0 : +v; save('opt', opt); toast(opt.mat ? `${label(key)}を使います` : 'いつもの盤面に戻しました'); return page(back, 1); } await ask(label(key), say('<p class="bln">入手済みです。</p>'), [['n', '閉じる']], d); return re(); }
       const o = (tk ? [['t', '無料で入手する', 'pri']] : []).concat(s.pt >= c && !tk ? [['y', `${nfm(c)}ptで買う`, 'pri']] : [], [['n', 'やめる']]);
-      const r = await ask(label(key), `${ph}<p class="bln">${tk ? `無料で入手できます<span class="nb">(残り${s.tk[tkOf(k)]}回)</span>。ポイントは減りません。` : s.pt >= c ? `使えるポイント　<b>${nfm(s.pt)}</b> → <b>${nfm(s.pt - c)}pt</b>` : `<b>${nfm(c)}pt</b>必要です。あと<b class="sh">${nfm(c - s.pt)}pt</b>足りません。`}</p>`, o);
+      const r = await ask(label(key), say(`<p class="bln">${tk ? `無料で入手できます<span class="nb">(残り${s.tk[tkOf(k)]}回)</span>。ポイントは減りません。` : s.pt >= c ? `使えるポイント　<b>${nfm(s.pt)}</b> → <b>${nfm(s.pt - c)}pt</b>` : `<b>${nfm(c)}pt</b>必要です。あと<b class="sh">${nfm(c - s.pt)}pt</b>足りません。`}</p>`), o, d);
       if (r === 'n') return re(); const no = P.buy(s, key, { ticket: r === 't', name: label(key) }); if (no) { toast(no); return re(); } keep(); K.push(); snd('ptsum'); if (k === 'mat' || d || z) { if (k === 'mat') { opt.mat = +v; save('opt', opt); } closeDlg(); await reveal(pic(key), label(key), z ? `${z.cards.reduce((a, x) => a + x[1], 0)}枚のカードが手持ちに加わりました` : d ? 'カードも手持ちに加わりました' : '次の対戦から、この盤面になります'); } else if (k === 'pack' && +v === TEN) { page(back); if (await ask(`パックを${TEN}個買いました`, `<img class="shz pack" src="${src('pack')}" alt=""><p class="bln">持っているパック　<b>${s.packs}個</b></p>`, [['y', `${TEN}パックまとめて開ける`, 'pri'], ['n', 'あとで開ける']]) === 'y') return openPack(undefined, TEN); } else toast(k === 'pack' ? `パックを${v === '1' ? '1つ' : v + '個'}買いました` : `${label(key)}を手に入れました`); sweep(); re();
     }
 
@@ -4648,6 +4649,18 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       layer.querySelector('.dlg').classList.add('bvd'); layer.querySelectorAll('[data-v]').forEach(b => b.onclick = () => zoom(ids, +b.dataset.v)); $('#bvx').onclick = closeDlg; $('#bvs').onclick = () => share(d, () => view(d, edit)); $('#bvh').onclick = () => hand(d, () => view(d, edit)); if (edit) $('#bve').onclick = () => { closeDlg(); edit(); };
     }
 
+    // デッキのカードを、絵と名前で並べる(スターター選びとショップ)。wire は、押した時の拡大を付ける
+    const deckCards = d => { const ids = deckIds(d).sort(order); return `<div class="bvw">${treeHtml(ids, ids.some(setOf), id => `<div class="bcn"><button class="bc ${id === d.leader ? 'ld' : ''}" data-v="${id}">${pic(id, 1)}${shown(d, id)}</button><span>${esc(full(id))}</span></div>`, id => nOf(d, id), '枚')}</div>`; };
+    const wire = d => { const ids = deckIds(d).sort(order); layer.querySelectorAll('[data-v]').forEach(b => b.onclick = () => zoom(ids, +b.dataset.v)); };
+    // スターターを選ぶ時の中身の一覧。決めたら true、選び直すなら false を返す
+    function pick(d, note, yes) {
+      return new Promise(ok => {
+        dlg(d.name, `<p class="lp">${note}カードを押すと、拡大して読めます。</p>${deckCards(d)}`, `<button class="pri" data-ok="1">${yes}</button><button data-ok="">選び直す</button>`);
+        layer.querySelector('.dlg').classList.add('bvd'); wire(d); layer.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { closeDlg(); ok(!!b.dataset.ok); });
+        const b = layer.querySelector('[data-ok]'); if (b) b.focus({ preventScroll: true });
+      });
+    }
+
     // ---------- 初手シミュレーション。対戦の始め方と同じ: 場にリーダーと2体、ライフは残りの基本キャラ2枚とデッキ2枚、手札7枚
     function hand(d, back) {
       const out = back || closeDlg, all = d.cards.flatMap(([id, n]) => Array(n).fill(id));
@@ -4772,7 +4785,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
       let qt; $('#bq').oninput = e => { fl.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => root.isConnected && paintList(), 120); }; $('#bcl').onclick = () => { fl.set = -1; fl.k = ''; fl.q = ''; fl.el.clear(); paintList(); };
       again = () => root.isConnected && edit(d, isNew, null, st, { undo, first }); paintTop(); paintDeck(); paintList(); scrollTo(0, 0); if (warn && warn.length) why(BF.checkDeck(d), 0);
     }
-    return { edit, again: () => again && again(), view, hand, share, draw, tree };
+    return { edit, again: () => again && again(), view, pick, deckCards, wire, hand, share, draw, tree };
   };
 })();
 </script><script>// 画面。ルール処理(engine.js)からの要求をPromiseで受けて、操作の結果を返す。
@@ -5043,12 +5056,12 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     ['フィールド', '<p>キャラは縦3×横3のマスに、最大3体まで置けます。相手に近い列から<b>前衛・中衛・後衛</b>です。</p><p>武器と防具は1枚ずつ装備でき、置いたキャラ全員の攻撃力・防御力が上がります。</p><p>サポートキャラ2枚とデッキの2枚、合わせて4枚が<b>ライフ</b>になります。</p>'],
     ['ターンの流れ', '<p><b>ドロー</b> → <b>メイン</b> → <b>アタック</b> → <b>ターンエンド</b> の順に進みます(先攻の1ターン目はドローなし)。</p><p>メインでは、キャラの通常移動(縦か横に1マス、1回)、カードの使用、アビリティ、キャラのスイッチか配置(1回)、武器と防具の装備(各1回)と交換(各1回)が、好きな順にできます。</p><p>攻撃は1ターンに1回。お互い1ターン目は攻撃できません。</p>'],
     ['攻撃のしかた', '<p>カードの図の色のついたマスが<b>射程</b>です。射程にいる相手1体を攻撃できます。</p><p>攻撃力が相手の防御力<b>以上</b>なら<b>攻撃成功</b>、<b>未満</b>なら<b>攻撃命中</b>(命中時の効果だけ起きる)です。</p><p><b>近距離</b>はキャラを飛び越して攻撃できません。<b>遠距離</b>は味方なら飛び越せます。<b>魔法型</b>は敵も味方も飛び越せます。</p>'],
-    ['練習の対戦', '<p>このあとCPUと練習の対戦をします。初めての場面になると、画面の上に説明が出ます。カードを選ぶと、左の欄に大きく表示されて、できることが並びます。迷ったら「1つ戻す」で戻せます。</p><p><b>使うスターターデッキを選んでください。</b>相手は残りの2つから選ばれます。</p>%DECKS%']
+    ['練習の対戦', '<p>このあとCPUと練習の対戦をします。初めての場面になると、画面の上に説明が出ます。カードを選ぶと、左の欄に大きく表示されて、できることが並びます。迷ったら「1つ戻す」で戻せます。</p><p><b>使うスターターデッキを選んでください。</b>押すと、入っているカードを見てから決められます。相手は残りの2つから選ばれます。</p>%DECKS%']
   ];
   function tutorial(p) {
-    const ST = BF.DECKS.filter(d => /スターター$/.test(d.name)), [h, b0] = TUT[p], last = p === TUT.length - 1, b = (wide() ? b0 : b0.replace('カードを選ぶと、左の欄に大きく表示されて、できることが並びます。', 'カードを押すと、そばに小窓が出て、できることが並びます。').replace('迷ったら「1つ戻す」で', FT0.land ? '迷ったら丸い矢印のボタンで1つ前に' : '迷ったら「1つ戻す」で')).replace('%DECKS%', `<div class="tdk">${ST.map((d, i) => `<button class="tdb" data-td="${i}">${img(d.leader)}<b>${esc(d.name)}</b></button>`).join('')}</div>`);
+    const ST = BF.DECKS.filter(d => /スターター$/.test(d.name)), [h, b0] = TUT[p], last = p === TUT.length - 1, b = (wide() ? b0 : b0.replace('カードを選ぶと、左の欄に大きく表示されて、できることが並びます。', 'カードを押すと、そばに小窓が出て、できることが並びます。').replace('迷ったら「1つ戻す」で', FT0.land ? '迷ったら丸い矢印のボタンで1つ前に' : '迷ったら「1つ戻す」で')).replace('%DECKS%', `<div class="tdk">${ST.map((d, i) => `<button class="tdb" data-td="${i}">${img(d.leader)}<b>${esc(d.name)}</b><i class="lkc">中身を見る</i></button>`).join('')}</div>`);
     dlg(`チュートリアル ${p + 1} / ${TUT.length}`, `<h3 class="tuh">${h}</h3><div class="tub">${b}</div>`, `${p ? '<button id="tub">戻る</button>' : ''}${last ? '' : '<button class="pri" id="tun">次へ</button>'}<button class="txt" id="tux">やめる</button>`);
-    layer.querySelectorAll('[data-td]').forEach(x => x.onclick = () => { const md = ST[+x.dataset.td], rest = ST.filter(d => d !== md); tutStart(md, rest[Math.floor(Math.random() * rest.length)]); });
+    layer.querySelectorAll('[data-td]').forEach(x => x.onclick = async () => { const md = ST[+x.dataset.td]; if (!await DB.pick(md, '', 'このデッキで始める')) return tutorial(p); const rest = ST.filter(d => d !== md); tutStart(md, rest[Math.floor(Math.random() * rest.length)]); });
     layer.querySelector('.dlg').classList.add('tud'); if ($('#tub')) $('#tub').onclick = () => tutorial(p - 1); $('#tux').onclick = closeDlg;
     if ($('#tun')) $('#tun').onclick = () => tutorial(p + 1);
   }
@@ -6203,7 +6216,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   if (BUILD) { setTimeout(upCheck, 4000); setInterval(upCheck, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) upCheck(); }); }
   if (navigator.standalone && screen.height >= 780 && /iPhone/.test(navigator.userAgent)) document.documentElement.classList.add('hsa'); // ホーム画面から開いたiPhone(ホームボタンなし): 下端のスワイプはiOSの操作になるので、対戦画面の下を空ける
-  PM = BF.meta({ $, esc, load, save, dlg, choose, closeDlg, toast, img, src, snd, layer, app, opt, CL, dkCat, wait, edit, home, deckSum, feat, stage, tester, cut: CUT, decks: () => decks, isS2d: hasS2, dbl: () => flg.dbl, push: () => {}, login: account });
+  PM = BF.meta({ $, esc, load, save, dlg, choose, closeDlg, toast, img, src, snd, layer, app, opt, CL, dkCat, wait, edit, home, deckSum, feat, stage, tester, look: (...a) => DB.pick(...a), cards: d => DB.deckCards(d), wire: d => DB.wire(d), cut: CUT, decks: () => decks, isS2d: hasS2, dbl: () => flg.dbl, push: () => {}, login: account });
   DB = BF.deckb({ $, esc, dlg, choose, closeDlg, toast, src, layer, app, hold, cpy, same, num, noLead, home, saveAs, store, dflt, s2of, prOn: () => tester() && labIn, built: BUILT, pm: () => PM, testing: () => admOn() && tester(), owned: d => fvOn(d) });
   BF.ui = { pm: PM, src, s2install, title, importImg, human: () => pend, home, debug: () => ({ hist, point, undo, canCancel: canCancel(), undoTo: undoTo() }) }; if (!opt.se) BF.sound.on(false); const go = () => { if (!resume()) title(); }, L0 = [];
   if (load('s2', null)) L0.push(Promise.race([idb('readonly', t => t.get('pack')).then(d => d && s2install(d)).catch(e => console.warn(e)), wait(4000)]));
