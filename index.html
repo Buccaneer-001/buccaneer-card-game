@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="aee6e982c8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ee0427d8be"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -3241,7 +3241,10 @@ window.BF = window.BF || {}; BF.DECKS = [
     ['E27', 2, '生命力の塊', 'ライフを5枚にする', 's', F(e => e.maxLife >= 5)], ['E28', 2, '降参したっていいんだぜ？', 'ライフを6枚にする', 'g', F(e => e.maxLife >= 6)], ['E29', 2, '完全勝利', 'ライフ4枚以上を残して10勝', 'g', N('full', 10)], ['E30', 2, '電光石火', '13ターン以内に勝つ', 's', F(e => e.win && e.turn <= 13)], ['E31', 2, '丸腰の勇者', '装備カードを1枚も使わずに勝つ', 's', F(e => e.win && !e.equip)], ['E32', 2, '十二の覚者', '第1弾の覚醒できるキャラ12人を、それぞれリーダーにして勝つ', 'p', S => [AW.filter(i => S.ld[i]).length, 12]],
     ['E33', 3, '自分らしさ', '自分のデッキを1つ登録する', 'b', (S, e, X) => [X.decks, 1]], ['E34', 3, '戦闘準備完了！', '自分のデッキを3つ登録する', 's', (S, e, X) => [X.decks, 3]], ['E35', 3, '精霊の森の足音', 'チュートリアルを終える', 'b', S => [S.tut, 1]], ['E36', 3, '詰めの見習い', '詰めバトルを8問解く', 's', S => [cnt(S.pz), 8]], ['E37', 3, '詰めの名人', '詰めバトルを全24問解く', 'g', S => [cnt(S.pz), 24]],
     ['E38', 3, 'ハイデルリスの宝物', '初めてパックを開ける', 'b', S => [S.opened, 1]], ['E39', 3, '魔石鉱の主', 'パックを30個開ける', 'g', S => [S.opened, 30]], ['E40', 3, '模様替え', 'プレイマットを5枚集める', 's', S => [cnt(S.mt), 5]], ['E41', 3, 'ガリアピス全図', '第1弾のカードをすべて集める', 'p', S => [S1().filter(i => use(S, i)).length, S1().length]],
-    ['E42', 4, '九死に一生', 'ライフ0枚で勝つ', 's', F(e => e.win && !e.life)], ['E43', 4, '枯れた魔石', '相手のデッキ切れで勝つ', 'g', F(e => e.win && e.out)], ['E45', 4, '七転び八起き', '累計50回負ける', 'g', N('loss', 50)], ['E46', 4, '月夜のケットシー', '夜0時〜4時に勝つ', 'b', F(e => e.win && e.hour < 4)]
+    ['E42', 4, '九死に一生', 'ライフ0枚で勝つ', 's', F(e => e.win && !e.life)], ['E43', 4, '枯れた魔石', '相手のデッキ切れで勝つ', 'g', F(e => e.win && e.out)], ['E45', 4, '七転び八起き', '累計50回負ける', 'g', N('loss', 50)], ['E46', 4, '月夜のケットシー', '夜0時〜4時に勝つ', 'b', F(e => e.win && e.hour < 4)],
+    ['E47', 4, '孤高の戦い', '自分の盤面のキャラが1体のみで5ターン以上回す', 's', F(e => e.solo >= 5)], ['E48', 4, 'ライフシーカー', '1ターンに相手ライフを2枚以上破壊する', 'g', F(e => e.lifeT >= 2)], ['E49', 4, 'ステゴロの戦い', '装備カードが入っていないデッキを使用し勝利する', 's', F(e => e.win && e.bare)], ['E50', 4, 'ハイランダー', 'デッキ5体のキャラの属性をバラバラにしたデッキで勝利', 's', F(e => e.win && e.mix)], // E51は確認中
+    ['E52', 4, 'ルミナカードコンプリート！', '第１弾のルミナカードを全て集める', 'g', S => [vpool('h').filter(i => ex(S, 'h', i)).length, vpool('h').length]], ['E53', 4, 'アニマコンプリート！', '第１弾のアニマカードを全て集める', 'p', S => [vpool('m').filter(i => ex(S, 'm', i)).length, vpool('m').length]],
+    ['E54', 4, '累計1000ptを使用した！', '累計1000ptを消費する', 'b', S => [spentOf(S), 1000]], ['E55', 4, '累計3000ptを使用した！', '累計3000ptを消費する', 's', S => [spentOf(S), 3000]], ['E56', 4, '累計5000ptを使用した！', '累計5000ptを消費する', 'g', S => [spentOf(S), 5000]], ['E57', 4, '累計8000ptを使用した！', '累計8000ptを消費する', 'p', S => [spentOf(S), 8000]]
   ].map(([id, k, n, c, g, f]) => ({ id, k, n, c, g, pt: GRADE[g][1], f }));
 
   // ---------- もらう。out に起きたことを足す
@@ -3295,9 +3298,11 @@ window.BF = window.BF || {}; BF.DECKS = [
   const weekly = now => { const k = weekOf(now); let h = 7; for (const c of k) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; const nx = n => { h = Math.imul(h ^ h >>> 15, 2246822519) + 1 | 0; return (h >>> 0) % n; }; const L = SHOPMATS.map(n => 'mat:' + n).concat(builts().map(d => 'deck:' + d.id), STAMPS.filter(s => !s[2]).map(s => 'stamp:' + s[0]), TITLES.map(t => 'title:' + t[0]), BGMS.map(b => 'bgm:' + b[0])), out = []; while (out.length < 3) { const i = nx(L.length); if (out.every(x => x.split(':')[0] !== L[i].split(':')[0])) out.push(L[i]); } return out; };
   const got = (S, key) => { const [k, v] = key.split(':'); return k === 'mat' ? !!S.mt[v] : k === 'deck' || k === 'starter' ? !!S.dk[v] : k === 'set' ? !!(S.sets && S.sets[v]) : k === 'stamp' ? !!S.st[v] : k === 'title' ? !!S.ti[v] : k === 'bgm' ? !!S.bg[v] : k === 'card' ? own(S, +v) >= MAXOWN : false; };
   const price = (key, now = Date.now()) => { const [k, v] = key.split(':'); return k === 'card' ? PRICE.card[rar(+v)] : k === 'pack' ? PRICE.pack * v : Math.round(PRICE[k] * (weekly(now).includes(key) ? OFF : 1)); };
+  // 今までに使ったポイントの合計。記録(S.spent)を付け始める前の分は、貯めた合計と残りの差か、ポイントの出入りの記録から出す(どちらも実際より多くはならない)
+  function spentOf(S) { return Math.max(S.spent || 0, S.life - S.pt, (S.log || []).reduce((a, x) => a + Math.max(0, -x.n || 0), 0)); }
   function buy(S, key, o = {}, now = Date.now()) {
     const [k, v] = key.split(':'); if (got(S, key)) return k === 'card' ? `同じカードは${MAXOWN}枚までです` : 'もう持っています'; const t = o.ticket ? k === 'starter' ? (S.tk.starter ? k : 'sta') : (k === 'mat' || k === 'deck') && k : null, c = t ? 0 : price(key, now);
-    if (t ? !S.tk[t] : S.pt < c) return t ? '引換券がありません' : `あと${c - S.pt}pt足りません`; if (t) S.tk[t]--; else S.pt -= c;
+    if (t ? !S.tk[t] : S.pt < c) return t ? '引換券がありません' : `あと${c - S.pt}pt足りません`; if (t) S.tk[t]--; else { S.spent = spentOf(S) + c; S.pt -= c; }
     if (k === 'set') addSet(S, v, now); if (k === 'pack') S.packs += +v; if (k === 'mat') S.mt[v] = 1; if (k === 'deck' || k === 'starter') addDeck(S, BF.DECKS.find(d => d.id === v)); if (k === 'stamp') S.st[v] = 1; if (k === 'title') S.ti[v] = 1; if (k === 'bgm') S.bg[v] = 1; if (k === 'card') addCard(S, +v);
     S.log.unshift({ at: now, s: o.name || '買い物', n: c ? -c : 0 }); S.log = S.log.slice(0, 200); return null;
   }
@@ -3326,22 +3331,23 @@ window.BF = window.BF || {}; BF.DECKS = [
   function merge(L, R, uid) { // L:この端末 R:サーバー(なければ null)
     if (L.uid === uid) return R && (R.life > L.life || (R.life === L.life && R.rev > L.rev)) ? R : L;
     if (L.uid) return R || Object.assign(fresh(), { uid }); // ほかの人の記録は混ぜない
-    if (!R) { if (L.life > PT.guestMax) { const S = Object.assign(fresh(), { uid }), o = newOut(); for (const k of ['own', 'ex', 'dk', 'mt', 'st', 'ti', 'bg', 'pd', 'opened', 'pz', 'tut', 'card', 'dw', 'bw', 'ld', 'sets']) if (L[k]) S[k] = L[k]; S.tk.starter = L.tk.starter; gain(S, PT.guestMax, o); S.pt = Math.min(L.pt, PT.guestMax); S.packs = Math.min(L.packs, S.packs); S.g = 1; return S; } return Object.assign(L, { uid, g: 1 }); }
-    if (L.life && !R.g) { const o = newOut(); R.g = 1; const n = Math.min(PT.guestMax, L.life), p = R.pt; gain(R, n, o); R.pt = p + Math.min(n, L.pt); for (const i in L.own) R.own[i] = Math.max(own(R, i), L.own[i]); for (const v in VER) for (const i in exs(L, v)) exs(R, v)[i] = Math.max(ex(R, v, i), ex(L, v, i)); for (const k of ['dk', 'mt', 'st', 'ti', 'bg']) Object.assign(R[k], L[k]); if (L.sets) R.sets = Object.assign(R.sets || {}, L.sets); R.tk.starter = Math.min(R.tk.starter || 0, L.tk.starter || 0); } return R; // 引き継ぎは1つのアカウントに1回だけ
+    if (!R) { if (L.life > PT.guestMax) { const S = Object.assign(fresh(), { uid }), o = newOut(); for (const k of ['own', 'ex', 'dk', 'mt', 'st', 'ti', 'bg', 'pd', 'opened', 'pz', 'tut', 'card', 'dw', 'bw', 'ld', 'sets']) if (L[k]) S[k] = L[k]; S.spent = spentOf(L); S.tk.starter = L.tk.starter; gain(S, PT.guestMax, o); S.pt = Math.min(L.pt, PT.guestMax); S.packs = Math.min(L.packs, S.packs); S.g = 1; return S; } return Object.assign(L, { uid, g: 1 }); }
+    if (L.life && !R.g) { const o = newOut(); R.g = 1; const n = Math.min(PT.guestMax, L.life), p = R.pt, sp = spentOf(R) + spentOf(L); gain(R, n, o); R.spent = sp; R.pt = p + Math.min(n, L.pt); for (const i in L.own) R.own[i] = Math.max(own(R, i), L.own[i]); for (const v in VER) for (const i in exs(L, v)) exs(R, v)[i] = Math.max(ex(R, v, i), ex(L, v, i)); for (const k of ['dk', 'mt', 'st', 'ti', 'bg']) Object.assign(R[k], L[k]); if (L.sets) R.sets = Object.assign(R.sets || {}, L.sets); R.tk.starter = Math.min(R.tk.starter || 0, L.tk.starter || 0); } return R; // 引き継ぎは1つのアカウントに1回だけ
   }
 
   // ---------- 対戦の中身を調べる。乱数の種と選択の記録から、画面なしで最初から計算し直す。だから、やり直しや再開をしても数え間違えない
   // m: match, H: hist, me: 自分の番号, K: {dec, thaw, rng}
   async function stat(m, H, me, K) {
-    const f = H.slice(), R = { used: new Set(), legT: 0, cardT: 0, maxLife: 0, minFoe: 9, awk: false, strip: false, equip: 0 }, END = {}; let g = null, tn = -1, lg = 0, cd = 0;
-    const look = () => { if (!g || !g.P.length || !g.turn) return; const a = g.P[me], b = g.P[1 - me]; R.maxLife = Math.max(R.maxLife, a.life.length); R.minFoe = Math.min(R.minFoe, b.life.length); if (g.turn !== tn) { tn = g.turn; lg = cd = 0; } };
+    const f = H.slice(), R = { used: new Set(), legT: 0, cardT: 0, maxLife: 0, minFoe: 9, awk: false, strip: false, equip: 0, lifeT: 0, solo: 0 }, END = {}; let g = null, tn = -1, lg = 0, cd = 0, own = false, um = 0, ls = 0, fl = 0, run = 0;
+    const turnEnd = () => { if (own) { run = um === 1 ? run + 1 : 0; R.solo = Math.max(R.solo, run); } own = false; };
+    const look = () => { if (!g || !g.P.length || !g.turn) return; const a = g.P[me], b = g.P[1 - me]; R.maxLife = Math.max(R.maxLife, a.life.length); R.minFoe = Math.min(R.minFoe, b.life.length); if (own) { um = Math.max(um, a.units.length); ls += Math.max(0, fl - b.life.length); R.lifeT = Math.max(R.lifeT, ls); } fl = b.life.length; if (g.turn !== tn) { turnEnd(); tn = g.turn; lg = cd = 0; own = g.active === me; um = a.units.length; ls = 0; } };
     const ctl = async (r, G) => { look(); if (!f.length) throw END; return K.dec(f.shift(), r, G); };
     const fx = async e => {
       look(); if (e.t === 'play' && e.p === me) { const c = C[e.x.id]; R.used.add(c.id); R.cardT = Math.max(R.cardT, ++cd); if (c.kind === 'legend') R.legT = Math.max(R.legT, ++lg); if (c.kind === 'awk') R.awk = true; if (c.kind === 'equip') R.equip++; }
       if (e.t === 'strip' && e.u.p !== me && g.by === 6) R.strip = true;
     };
     g = BF.create({ decks: m.decks, lab: m.lab, pre: m.test, state: m.state ? K.thaw(m.state) : undefined, names: ['A', 'B'], first: m.first, random: K.rng(m.seed), silent: true, ctrl: [ctl, ctl], fx });
-    try { await g.run(); } catch (e) { if (e !== END) { console.warn(e); R.ng = 1; } } look(); return { ...R, used: [...R.used], end: g };
+    try { await g.run(); } catch (e) { if (e !== END) { console.warn(e); R.ng = 1; } } look(); turnEnd(); return { ...R, used: [...R.used], end: g };
   }
 
   BF.pts = { SIGN, SIGNS, PT, OPEN, PRICE, DUP, MAXOWN, RATE, RANKS, SHOPMATS, STAMPS, TITLES, BGMS, SETS, setBack, VER, VALL, vpool, ex, use, GRADE, KIND, TROPHY, POOL, PACK_EVERY, lvOf, rar, S1, fresh, own, has, miss, builts, starters, rankOf, starsOf, match, puzzle, spec, other, weekly, got, price, buy, PRIZES, prize, grant, open, openN, daily, account, merge, stat, dayOf, weekOf, addDeck, gain, newOut, roll };
@@ -4297,7 +4303,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     async function matchEnd(m, H, G, me, x) {
       res = null; if (!on() || m.test || m.puz !== undefined) return; const op = 1 - me, my = m.decks[me], foe = m.decks[op], net = !!m.net || m.lv === 'pvp', win = G.winner === me;
       const z = await P.stat(m, H, me, x), d0 = d => dkCat(d) === 0, s = st(), from = [s.pt, s.life];
-      const o = P.match(s, { ...z, win, lv: net ? 'pvp' : m.lv === 'hard' ? 'hard' : 'normal', net, life: G.P[me].life.length, minFoe: Math.min(z.minFoe, G.P[op].life.length), turn: G.turn, leader: my.leader, deck: my.id, starter: dkCat(my) === 2, built: built(my), mine: d0(my), foeMine: d0(foe), foe: net ? 'n:' + ((m.net && (m.net.fid || m.net.foe)) || '相手') : `c:${m.lv}:${foe.id}`, vs: net ? `${m.net && m.net.foe || '相手'}(オンライン)` : `CPU ${foe.name}`, out: /デッキが0枚/.test(G.why), hour: new Date().getHours(), tut: !!m.tut, foeQuit: win && /降参しました|対戦をやめました/.test(G.why), leave: !win && /途中でやめました/.test(G.why) }, X());
+      const o = P.match(s, { ...z, win, lv: net ? 'pvp' : m.lv === 'hard' ? 'hard' : 'normal', net, life: G.P[me].life.length, minFoe: Math.min(z.minFoe, G.P[op].life.length), turn: G.turn, leader: my.leader, deck: my.id, starter: dkCat(my) === 2, built: built(my), mine: d0(my), foeMine: d0(foe), bare: !my.cards.some(c => BF.C[c[0]].kind === 'equip'), mix: my.base.length === 5 && new Set(my.base.map(i => BF.C[i].el)).size === 5, foe: net ? 'n:' + ((m.net && (m.net.fid || m.net.foe)) || '相手') : `c:${m.lv}:${foe.id}`, vs: net ? `${m.net && m.net.foe || '相手'}(オンライン)` : `CPU ${foe.name}`, out: /デッキが0枚/.test(G.why), hour: new Date().getHours(), tut: !!m.tut, foeQuit: win && /降参しました|対戦をやめました/.test(G.why), leave: !win && /途中でやめました/.test(G.why) }, X());
       if (!o.why) keep(); res = { o, from, streak: s.win, done: false };
     }
     const grade = t => `<em class="gd ${t.g}">${P.GRADE[t.g][0]}</em>`, OPENT = { build: 'デッキを自由に組めるようになりました', pvp: '対人戦の条件を満たしました' };
