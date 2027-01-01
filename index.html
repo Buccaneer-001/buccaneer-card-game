@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="803bdf304e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="8c93f0389e"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1304,7 +1304,7 @@ html.ls:has(.battle){overflow:hidden}
     26: '「通常移動」で2マスまで移動できるのは、登場したターンだけ。',
     10: '起動効果の攻撃力+5は、1マス前に味方キャラがいる間だけ。前の味方がいなくなると+5もなくなる。',
     47: '効果が続く間に配置やスイッチで出た味方キャラも、攻撃力+5になる。', 48: '効果が続く間に配置やスイッチで出た味方キャラも、防御力+5になる。',
-    42: '取り除けるのは状態異常『移動不可』『攻撃不可』『キャラアビリティ使用不可』だけ。瞬間移動や覚醒フクロウの「そのターン攻撃できない」は取り除けない。',
+    42: '取り除けるのは状態異常『通常移動不可』『攻撃不可』『キャラアビリティ使用不可』だけ。瞬間移動や覚醒フクロウの「そのターン攻撃できない」は取り除けない。',
     45: '「そのターン攻撃ができない」は状態異常ではないため、精霊の丸薬で取り除けない。',
     91: '相手ターン終了時の破壊は、リリィセアの登場効果や防陣展開で装備が守られていても防げない。',
     17: '初期配置効果の「隣接しているキャラ」は、味方と相手の両方を数える。',
@@ -1355,7 +1355,7 @@ html.ls:has(.battle){overflow:hidden}
     39: '手札の装備カードを1枚墓地に送ることで、墓地にある装備カード1枚を選び手札に加える。',
     40: '味方フィールドに配置されたキャラ1体を選択し、次の相手ターン終了時まで、火／水／土／風／光／闇属性の中から任意の属性に変更できる。',
     41: '相手の手札を見ることができる。',
-    42: '味方キャラ1体の状態異常『移動不可』『攻撃不可』『キャラアビリティ使用不可』の中から1つを取り除く。',
+    42: '味方キャラ1体の状態異常『通常移動不可』『攻撃不可』『キャラアビリティ使用不可』の中から1つを取り除く。',
     43: 'フィールドに配置された味方キャラ2体を選び1マスずつ移動できる。/フィールドに配置された味方キャラが1体の場合、そのキャラを2マスまで移動できる。',
     44: 'フィールドに配置された相手キャラ1体を指定し1マス移動させる。',
     45: 'フィールドに配置された味方キャラ1体を指定し、空いているマスに移動させる。/指定したキャラはそのターン攻撃ができない。',
@@ -1549,7 +1549,7 @@ html.ls:has(.battle){overflow:hidden}
   // この設定ができる前の版のリプレイは、前の動きで再生する
   const OLD = { finAll: false, astaAll: false, weakOff: false, shieldSp: false, balOnce: false };
   // 状態異常 s:短い名前 l:長い名前 text:説明 i:しるし。後から足すカードの状態異常も、ここに足す。1つで何種類もの「できない」になる物は、付ける時に ks で並べる
-  const ST = { noAtk: { s: '攻撃不可', l: '攻撃不可', text: '攻撃できない' }, noMove: { s: '移動不可', l: '移動不可', text: '通常移動できない' }, noAbil: { s: '能力不可', l: 'アビリティ使用不可', text: 'アビリティを使えない' } };
+  const ST = { noAtk: { s: '攻撃不可', l: '攻撃不可', text: '攻撃できない' }, noMove: { s: '通常移動不可', l: '通常移動不可', text: '通常移動できない' }, noAbil: { s: '能力不可', l: 'アビリティ使用不可', text: 'アビリティを使えない' } };
   const card = x => C[x.id], SLOTS = ['weapon', 'armor', 'artifact'], SLN = { weapon: '武器', armor: '防具', artifact: 'アーティファクト' };
   const KN = BF.KIND;
 
@@ -1687,13 +1687,18 @@ html.ls:has(.battle){overflow:hidden}
       });
     };
     const necro = u => bid(u) === 7 && (abil(u) || !rules.weakOff) && G.P[u.p].life.length > (u.awk ? 3 : 2); // ネクロシルがライフの枚数で攻撃できないか
+    const blockedBy = u => { // 射程に相手がいるのに攻撃できない時の理由(表示用)。邪魔なキャラがいなくても攻撃できないなら null
+      const ts = units(1 - u.p).filter(t => inShape(u, t) && !(u.awk && u.awk.id === 18 && t.leader && abil(u)));
+      if (typ(u) === '近' && rules.meleeBlock && units(u.p).some(w => w !== u && w.c === u.c && (w.g - u.g) * fwd(u.p) > 0) && ts.some(t => !between(u, t).some(w => w.p !== u.p))) return '前に味方がいるため攻撃できません';
+      return taunt(u) && ts.length ? '正面に相手の近距離キャラがいるため攻撃できません' : null;
+    };
     const cantAttack = u => {
       const q = G.P[u.p];
       if (G.turn <= 2) return '1ターン目は攻撃できません'; if (q.attacked) return 'このターンはもう攻撃しました'; if (q.noAttack >= G.turn) return 'このターンは攻撃できません';
       if (u.since === G.turn) return '登場したターンは攻撃できません'; const na = u.mods.find(m => !m.self && (m.k === 'noAtk' || (m.ks && m.ks.includes('noAtk')))); if (na) return `状態異常「${ST[na.k].l}」です`; if (has(u, 'noAtk')) return 'カードの効果で、このターンは攻撃できません';
       if (q.beetle >= G.turn && atk(u) >= 13) return '「虫の囁き」で攻撃できません';
       if (necro(u)) return `ライフが${u.awk ? 3 : 2}枚以下の時だけ攻撃できます`;
-      const xa = hk('cantAttack', u); if (xa) return xa; if (razMir(u)) return '相手のリーダーに「身代わりの鏡」が効いているため攻撃できません'; if (!reach(u).length) return '射程内に攻撃できる相手がいません'; return null;
+      const xa = hk('cantAttack', u); if (xa) return xa; if (razMir(u)) return '相手のリーダーに「身代わりの鏡」が効いているため攻撃できません'; if (!reach(u).length) return blockedBy(u) || '射程内に攻撃できる相手がいません'; return null;
     };
     const stuck = u => { // 画面に「攻撃不可」と出す理由。攻撃済みと、射程内に相手がいない場合は含めない
       const q = G.P[u.p], T = G.turn, now = G.active === u.p; if (!T) return null; if (now && T <= 2) return '1ターン目'; if (now && u.since === T) return '登場したターン'; if (has(u, 'noAtk') || q.noAttack >= T) return 'カードの効果';
@@ -5169,10 +5174,28 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   // 説明を出し、読み終わるまで対戦を止める。閉じたら true を返す(出すものがなければ、すぐ false)
   let tutRes = null;
   function tutShow(k) {
-    if (!match || !match.tut || opt.tutOff || (match.tutSeen = match.tutSeen || {})[k]) return false; match.tutSeen[k] = 1; const [h, s] = TIP[k]; tutOff(); render();
+    if (!match || !match.tut || opt.tutOff || (match.tutSeen = match.tutSeen || {})[k]) return false; match.tutSeen[k] = 1; return tutPop(TIP[k]);
+  }
+  function tutPop([h, s]) {
+    tutOff(); render();
     document.body.insertAdjacentHTML('beforeend', `<div class="tutw"><div id="tut" role="dialog" aria-modal="true" aria-labelledby="tuh"><b id="tuh">${h}</b><p>${wide() ? s : s.replace('左の欄にできることが出ます', 'そばの小窓にできることが出ます')}</p><p class="tuq">読んでいる間、対戦は止まっています。</p><div class="row"><button class="txt" id="tuo">説明を出さない</button><button class="pri" id="tuk">わかった</button></div></div></div>`);
     const v = new Promise(f => { tutRes = f; }); $('#tuk').onclick = tutOff; $('#tuk').focus({ preventScroll: true }); $('#tuo').onclick = () => { opt.tutOff = true; save('opt', opt); tutOff(); toast('説明を出さないようにしました(チュートリアルを始め直すと、また出ます)'); }; return v;
   }
+  // 初めてその場面になった時に、この端末で1回だけ出す説明(CPUとの対戦とチュートリアル)。対人戦は持ち時間があるので出さない
+  const ONCE = {
+    life: ['ライフが0枚になりました', 'ライフが0枚でも、武器と防具が両方あれば、装備破壊で耐えられます。'],
+    hit: ['攻撃命中', '防がれても「攻撃命中」の効果は発動します。'],
+    gear: ['武器と防具', '武器と防具の効果は、自分のキャラ全員に付きます。'],
+    deck: ['デッキの残り', 'デッキが0枚でドローできないと負けです。残り枚数に注意しましょう。']
+  };
+  function onceShow(ks) {
+    if (!match || NET || RP || match.puz !== undefined || match.test || BF.autoMe || opt.tutOff) return false; const seen = load('tips', {}), k = ks.find(x => !seen[x]); if (!k) return false; seen[k] = 1; save('tips', seen); return tutPop(ONCE[k]);
+  }
+  function onceHint(r) {
+    if (!G.turn || !(r.t === 'main' || r.t === 'counter' || (r.t === 'opt' && r.why === 'damage'))) return false; const q = G.P[ME], m = r.t === 'main';
+    return onceShow([!q.life.length && 'life', m && (q.weapon || q.armor) && 'gear', m && q.deck.length <= 10 && 'deck'].filter(Boolean));
+  }
+  function onceFx(e) { return e.t === 'result' && e.r === 'hit' ? onceShow(['hit']) : false; }
   function tutOff() { const e = $('.tutw'), f = tutRes; tutRes = null; if (e) e.remove(); if (f) f(true); }
   // ---------- 観戦。部屋の操作の記録を読むだけで、自分からは何も書かない。手札は両方とも隠す
   async function specBegin(rm, code) {
@@ -5577,7 +5600,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       if (my === run) askR = { r, g };
       if (r.t === 'opt') r.put1 = toPut(r);
       if (dgOn(r)) { if (r.t === 'unit') { if (!dgM) { if (NET && !NET.spec && !replay.length) NET.flush(); dgM = { g, at: [] }; } dgM.at.push(hist.length); } } else if (dgM && r.t !== 'info') { if (replay.length || BF.autoMe) { dgM = null; if (NET && !replay.length) NET.flush(); } else { mute = false; if (!await dgAsk(my)) return never(); if (my === run) askR = { r, g }; } }
-      if (my !== run) return never(); if (RP && !replay.length) { rpEnd(); return never(); } if (NET && NET.spec && !replay.length) { if (r.t !== 'info') mute = NET.top() > hist.length + NET.off + 2; const v = await NET.wait(r, hist.length); if (my !== run) return never(); hist.push(enc(v, r)); return v; } if (match.tut && r.p === ME && !replay.length && await tutHint(r) && my !== run) return never(); // 説明を読む間は進めない
+      if (my !== run) return never(); if (RP && !replay.length) { rpEnd(); return never(); } if (NET && NET.spec && !replay.length) { if (r.t !== 'info') mute = NET.top() > hist.length + NET.off + 2; const v = await NET.wait(r, hist.length); if (my !== run) return never(); hist.push(enc(v, r)); return v; } if (r.p === ME && !replay.length && ((match.tut && await tutHint(r)) || await onceHint(r)) && my !== run) return never(); // 説明を読む間は進めない
       if (r.p === ME && (r.t === 'main' || r.t === 'counter' || (r.t === 'opt' && (GQ[r.why] || GPT.includes(r.why))) || (r.why === 'setup' && !r.put.length))) point = { len: hist.length, clean: true, tops: tops() }; else if (point && (hidden(r) || (G.turn && point.tops !== tops()) || (!G.turn && r.why !== 'setup'))) point.clean = false; // 相手のキャラが表になった後は、配置をやり直せない
       if (re && !replay.length) { re = false; gvH = !!NET && !NET.spec && !!canCancel(); } // 効果の途中から再開した時は、続きも待つ
       if (gvH && (!point || !point.clean || r.p !== ME)) { gvH = false; if (NET && !NET.spec && !replay.length) NET.flush(); } // 隠れた情報を見て戻れなくなったら、待たせていた操作を送る
@@ -5593,7 +5616,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       // キャラを生贄にする伝説カード: 捨てるキャラを選んだ直後に、捧げる場面を見せる
       if (!mute && BF.legend && r.why === 'discard' && r.src && r.src.tag === 'コスト' && BF.legend.has(r.src.id) && v && v[0] && !vf.calm()) { await offer(r, v[0]); if (my !== run) return never(); } return v;
     };
-    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ auto1: !!RP && !RP.R.ask, pre2: !!RP && !RP.R.v2, rules: RP && !RP.R.v3 ? BF.OLD : undefined, decks: match.decks, lab: labOf(match), pre: match.test, state: st, names: NET && NET.spec ? match.names : NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : RP && RP.R.foe ? (ME ? [RP.R.foe, 'あなた'] : ['あなた', RP.R.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), maxTurns: match.puz !== undefined ? 5 : undefined, ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; if (e.t === 'fire') gvH = false; if (dgM && e.t !== 'move' && e.t !== 'ng') { if (BF.autoMe) dgM = null; else if (!await dgAsk(my)) return never(); } if (NET && e.t !== 'ng' && !dgHold() && !(gvH && point && point.clean)) { NET.flush(); if (point) point.clean = false; } await fx(e); if (my !== run) return never(); if (match.tut && await tutFx(e) && my !== run) return never(); } });
+    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ auto1: !!RP && !RP.R.ask, pre2: !!RP && !RP.R.v2, rules: RP && !RP.R.v3 ? BF.OLD : undefined, decks: match.decks, lab: labOf(match), pre: match.test, state: st, names: NET && NET.spec ? match.names : NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : RP && RP.R.foe ? (ME ? [RP.R.foe, 'あなた'] : ['あなた', RP.R.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), maxTurns: match.puz !== undefined ? 5 : undefined, ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; if (e.t === 'fire') gvH = false; if (dgM && e.t !== 'move' && e.t !== 'ng') { if (BF.autoMe) dgM = null; else if (!await dgAsk(my)) return never(); } if (NET && e.t !== 'ng' && !dgHold() && !(gvH && point && point.clean)) { NET.flush(); if (point) point.clean = false; } await fx(e); if (my !== run) return never(); if (((match.tut && await tutFx(e)) || await onceFx(e)) && my !== run) return never(); } });
     if (st) G.log.push(...st.log); if (ptUi()) FV.ready(match.decks, src);
     G.run().then(() => { if (my === run && (mute || (match.puz !== undefined && G.winner === null))) { forget(); over(); } }).catch(e => { if (my !== run) return; console.error(e); if (RP) return choose('ここから先は再生できません', [['home', 'リプレイを終わる']], '前の版のアプリで遊んだ対戦のため、続きを再生できません。').then(leave); if (saved && (saved.snap || saved.match.state)) return fromSnap(saved); forget(); choose('エラーで対戦が止まりました', [['copy', '記録をコピーする'], ['home', 'ホームに戻る']], '「記録をコピーする」で内容をスレッドに貼ってもらえれば直します。').then(async k => { if (k === 'copy') await copyLog(String(e.stack || e)); leave(); }); });
   }
