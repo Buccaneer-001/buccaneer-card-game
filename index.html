@@ -960,16 +960,46 @@ html:not(.ls) .dlg.dmw.nr .dmg :is(.im,.im img){height:84px}
 .bsp{display:none}
 @media(max-width:760px) and (max-aspect-ratio:9999/10000){.bld{grid-template-rows:auto auto minmax(0,42fr) auto minmax(0,58fr)}.bsp{display:block;position:relative;z-index:2;height:18px;border-top:2px solid #a97f3a;background:#1a130c;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bsp:before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-4px}.bsp:after{content:"";position:absolute;left:50%;top:6px;width:56px;height:5px;margin-left:-28px;border-radius:3px;background:#a97f3a}.bsp.on:after{background:#ffe3a0}.bls{border-top:0}.bct{padding-top:0}.bco{touch-action:none;-webkit-user-select:none;user-select:none}}
 @media(max-height:480px){.bco{min-height:34px}.bco #bfo,.bco .lnk{height:32px;min-height:32px}}
+/* iPadなどのタブレットの縦向き */
+@media(min-width:761px) and (max-width:1080px){
+.cell:has(.inf){display:block;container-type:size;overflow:visible}
+.cell .pic{position:absolute;left:50%;top:2px;height:calc(100% - 4px);transform:translateX(-50%)}
+.cell .inf{display:contents}
+.cell .nm{position:absolute;z-index:2;left:50%;bottom:2px;transform:translateX(-50%);width:calc((100cqh - 4px)*.7156);padding:1px 2px;background:#0f0b08e6;border-radius:0 0 4px 4px;font-size:12px;letter-spacing:-.04em;line-height:17px;text-align:center;white-space:nowrap;overflow:hidden}
+.cell .ty{display:none}
+.cell .ad,.cell .inf.has .ad{position:absolute;z-index:2;top:3px;width:38px;max-width:none;flex-direction:column;align-items:center;gap:2px}
+.cell .ad.atk{left:1px}.cell .ad.def{right:1px}
+.cell .ad b,.cell .ad:has(i:nth-of-type(3)) b{min-width:0;width:38px;padding:0;text-align:center;font-size:20px;line-height:23px;box-shadow:0 1px 4px #000c}
+.cell .ad b u{display:block;margin:0;font-size:10px;line-height:12px;background:#0005;border-radius:3px 3px 0 0}
+.cell .ad i,.cell .ad:has(i:nth-of-type(3)) i{font-size:11.5px;line-height:15px;padding:0 3px;background:#0f0b08e6;border-radius:3px}
+.cell .crown{z-index:2;left:30px;right:30px;width:auto}.cell .crown span{display:none}
+.cell .sts{display:contents}
+.cell .sts .na{position:absolute;z-index:2;left:1px;right:auto;top:auto;bottom:34px;width:38px;padding:1px 0;font-size:12px;line-height:13px;text-align:center;background:#000d}
+.cell .sts .tg{position:absolute;z-index:2;right:1px;left:auto;top:auto;bottom:22px;width:38px;justify-content:center}
+.cell.can:after{right:auto;left:50%;bottom:21px;transform:translateX(-50%);z-index:3;white-space:nowrap}
+.cell .guard{z-index:3}
+.hand .cards::before{display:none}
+.hand{flex-direction:column;gap:6px}.hand .ctl{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:6px 14px;align-items:center}.hand .ctl .msg{grid-row:1/3;min-height:0}.hand .ctl .row{grid-column:2;margin:0}
+.prep h1{margin-top:6px}
+.ptb{grid-template-columns:minmax(0,1fr)}
+.ptb .ptbs button{min-width:0}
+.pduel{grid-template-columns:minmax(0,1fr) minmax(190px,250px) minmax(0,1fr);gap:0 22px}.pduel .pgo,.pduel .pgo2s{width:100%}.pduel .pgo{font-size:20px}.pduel .pcard{width:min(100%,240px)}
+}
+@media(min-width:600px) and (max-width:760px) and (min-height:700px){.cell .pic,.cell.u .pic{max-width:none}.cell{gap:10px}.cell .nm{font-size:15px;line-height:19px}.cell .ad b{font-size:18px;line-height:22px;min-width:34px;text-align:center}.cell .ad i{font-size:13px;line-height:18px}}
+.tab .pcm .sts .na{font-size:10px;line-height:10px;padding:0;border-width:1px}.tab .pcm .abb{width:18px;height:18px;left:4px;bottom:2px}.tab .pcm .cell:has(.abb) .sts .na{bottom:18px}
+.tab .pcm .ad{gap:0}
+.tab .pcm .ctl .re-m{display:none}.tab .pcm .ctl .msg{font-size:12.5px;line-height:1.25}.tab .pcm .ctl .row button{flex:1 1 auto;min-height:27px;padding:1px 6px;font-size:13px}
+.tab .pcm .ctl .row:has(#un){flex-wrap:nowrap}.tab .pcm .ctl .row:has(#un) button{min-width:0;padding:1px 4px;white-space:nowrap;letter-spacing:-.02em}.tab .pcm .ctl .row #un{font-size:10.5px}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
-  const W = 1280, H = 720, st = [...document.querySelectorAll('style')].find(s => s.textContent.includes('.battle')), R = document.documentElement, F = window.FIT = { on: false, u: 1, land: false }; if (!st) return;
+  const W = 1280; let H = 720; const st = [...document.querySelectorAll('style')].find(s => s.textContent.includes('.battle')), R = document.documentElement, F = window.FIT = { on: false, u: 1, land: false }; if (!st) return;
   const src = st.textContent, fine = matchMedia('(pointer:fine)');
   const test = (k, v) => { const [a, b] = v.split('/'), n = b ? a / b : parseFloat(a); return { 'min-width': W >= n, 'max-width': W <= n, 'min-height': H >= n, 'max-height': H <= n, 'min-aspect-ratio': W / H >= n, 'max-aspect-ratio': W / H <= n }[k]; };
   const media = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const m = p.trim().match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!test(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
-  const K = { px: 1, vw: W / 100, vh: H / 100, dvh: H / 100, svh: H / 100 };
-  const conv = t => t.split(/(@media[^{]*\{)/).map((x, i) => i % 2 ? x.replace(/@media([^{]*)\{/, media) : x.replace(/url\("[^"]*"\)|url\([^)]*\)|"[^"]*"|\/\*[\s\S]*?\*\/|(?<![\w#-])([+-]?(?:\d+\.?\d*|\.\d+))(px|vw|vh|dvh|svh)\b/g, (m, n, k) => k ? (+n ? `calc(${+(n * K[k]).toFixed(3)}*var(--u))` : '0px') : m)).join('');
-  const own = `html.fit{overflow-x:hidden}html.fit #app{width:calc(${W}*var(--u));max-width:100%;margin:0 auto}html.fit #app:has(>.battle),html.fit #app:has(>.ttl),html.fit #app:has(>.bld){max-width:none;margin:var(--oy) 0 0 var(--ox);height:calc(${H}*var(--u));position:relative}html.fit:has(.battle),html.fit:has(.ttl),html.fit:has(.bld){overflow:hidden}`;
+  const K = { px: 1, vw: W / 100 };
+  const conv = t => t.split(/(@media[^{]*\{)/).map((x, i) => i % 2 ? x.replace(/@media([^{]*)\{/, media) : x.replace(/url\("[^"]*"\)|url\([^)]*\)|"[^"]*"|\/\*[\s\S]*?\*\/|(?<![\w#-])([+-]?(?:\d+\.?\d*|\.\d+))(px|vw|vh|dvh|svh)\b/g, (m, n, k) => k ? (+n ? `calc(${+(n * (K[k] || H / 100)).toFixed(3)}*var(--u))` : '0px') : m)).join('');
+  const own = () => `html.fit{overflow-x:hidden}html.fit #app{width:calc(${W}*var(--u));max-width:100%;margin:0 auto}html.fit #app:has(>.battle),html.fit #app:has(>.ttl),html.fit #app:has(>.bld){max-width:none;margin:var(--oy) 0 0 var(--ox);height:calc(${H}*var(--u));position:relative}html.fit:has(.battle),html.fit:has(.ttl),html.fit:has(.bld){overflow:hidden}`;
   let css = null;
   // スマホの横画面: @mediaを「幅740・高さ400のスマホ」として判定し、その上に横画面用の並び(LS)を重ねる。長さは変えない。
   const LS = `/* ===== スマホの横画面(html.ls)。左=情報、中央=盤面、右=手札と操作 ===== */
@@ -1178,9 +1208,9 @@ html.ls:has(.battle){overflow:hidden}
   const lmedia = (_, q) => { let no = false; const rest = q.split(/\s+and\s+/).filter(p => { const s = p.trim(); if (/^\(orientation:/.test(s)) { if (!s.includes('landscape')) no = true; return false; } const m = s.match(/^\((m(?:in|ax)-(?:width|height|aspect-ratio)):\s*([^)]+)\)$/); if (!m) return true; if (!lt(m[1], m[2])) no = true; return false; }); return `@media ${no ? 'not all' : rest.join(' and ') || 'all'}{`; };
   let lcss = null, mode = '';
   const fit = () => {
-    const w = innerWidth, h = innerHeight, on = w > 0 && h > 0 && (fine.matches ? w > 760 || (w > 480 && w > h * 1.2) : w > 760 && h >= 600 && w > h), u = on ? Math.min(w / W, h / H) : 1; F.u = u;
+    const w = innerWidth, h = innerHeight, tab = navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(navigator.userAgent), on = w > 0 && h > 0 && (fine.matches && !(tab && h > w) ? w > 760 || (w > 480 && w > h * 1.2) : w > 760 && h >= 600 && w > h), bh = on && tab ? Math.max(720, Math.min(856, Math.round(W * h / w / 8) * 8)) : 720; R.classList.toggle('tab', tab); if (bh !== H) { H = bh; css = null; if (mode === 'pc') mode = '?'; } const u = on ? Math.min(w / W, h / H) : 1; F.u = u;
     const land = !on && !!(window.YOKO && YOKO.on) && w > 0 && h > 0 && !fine.matches && w > h && h < 600 && Math.min(screen.width, screen.height) <= 540, md = on ? 'pc' : land ? 'ls' : '';
-    F.land = land; if (md !== mode) { mode = md; F.on = on; st.textContent = on ? (css = css || conv(src) + own) : land ? (lcss = lcss || src.replace(/@media([^{]*)\{/g, lmedia) + LS) : src; R.classList.toggle('fit', on); R.classList.toggle('ls', land); }
+    F.land = land; if (md !== mode) { mode = md; F.on = on; st.textContent = on ? (css = css || conv(src) + own()) : land ? (lcss = lcss || src.replace(/@media([^{]*)\{/g, lmedia) + LS) : src; R.classList.toggle('fit', on); R.classList.toggle('ls', land); }
     if (on) { R.style.setProperty('--u', u.toFixed(5) + 'px'); R.style.setProperty('--ox', Math.max(0, (w - W * u) / 2).toFixed(1) + 'px'); R.style.setProperty('--oy', Math.max(0, (h - H * u) / 2).toFixed(1) + 'px'); }
   };
   F.fit = fit; addEventListener('resize', fit); fit();
