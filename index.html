@@ -2501,7 +2501,7 @@ html.ls:has(.battle){overflow:hidden}
 })();
 </script><script>// 対戦中のBGM。曲は bgm.m4a、自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a、タイトル画面と最初のページは bgm7.m4a(1ファイル版では BF.BGM、BF.BGM2〜BF.BGM7 に埋め込み)。終わりまで流れたら最初に戻る。
 (function () {
-  let el = null, want = false, fade = 0, no = 0, vv = 1, lv = 1, g = null, ctx = null; const pos = [0, 0, 0, 0, 0, 0, 0], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a`; };
+  let el = null, want = false, fade = 0, no = 0, vv = 1, lv = 1, g = null, ctx = null; const pos = [0, 0, 0, 0, 0, 0, 0], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a${n === 6 ? '?v=2' : ''}`; };
   const ap = () => { if (!el) return; const x = Math.max(0, Math.min(1, vv * lv)); if (g) g.gain.value = x; else el.volume = x; };
   // iPhoneは再生機の音量を変えられないので、その時だけ Web Audio を通して音量を変える
   const get = () => { if (!el) { el = new Audio(); el.loop = true; el.preload = 'auto'; el.src = src(no); el.volume = .5; const A = window.AudioContext || window.webkitAudioContext; if (el.volume === 1 && A) { try { ctx = new A(); g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g); g.connect(ctx.destination); } catch (e) { g = null; } } ap(); } return el; };
@@ -4953,7 +4953,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     const ims = [...ks].filter(k => !/^(how|title)/.test(k)), all = ims.length + 8; let n = 0, ng = 0; const tick = () => msg(`キャッシュを準備しています… ${Math.min(99, Math.floor(++n / all * 100))}%`, true);
     msg('キャッシュを準備しています… 0%', true);
     try { if (CL.on) await CL.boot(); } catch (e) { ng++; } tick();
-    await Promise.all([0, 1, 2, 3, 4, 5, 6].map(i => { const k = i ? i + 1 : '', u = BF['BGM' + k] || `bgm${k}.m4a`; return (/^(blob|data):/.test(u) ? Promise.resolve() : i < 6 && !PREP.p ? bgmGet(i, () => {}) : fetch(u, { cache: 'force-cache' }).then(r => r.ok ? r.blob() : null)).catch(() => {}).then(tick); }));
+    await Promise.all([0, 1, 2, 3, 4, 5, 6].map(i => { const k = i ? i + 1 : '', u = BF['BGM' + k] || `bgm${k}.m4a${i === 6 ? '?v=2' : ''}`; return (/^(blob|data):/.test(u) ? Promise.resolve() : i < 6 && !PREP.p ? bgmGet(i, () => {}) : fetch(u, { cache: 'force-cache' }).then(r => r.ok ? r.blob() : null)).catch(() => {}).then(tick); }));
     const keep = await preImg(ims, tick);
     warmed = keep; warming = false; save('warm', Date.now()); busy(false); if ($('#acwm')) $('#acwm').disabled = false; msg(ng ? 'カード画像とBGMの準備ができました。通信の仕組みは読み込めなかったので、インターネットにつながっているか確かめてください。' : '準備ができました。この端末でオンライン対戦をすぐ始められます。', !ng);
   }
