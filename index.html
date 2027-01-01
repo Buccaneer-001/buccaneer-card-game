@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="3bb5fc49aa"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="79e6860ca7"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2499,29 +2499,29 @@ html.ls:has(.battle){overflow:hidden}
     play: (k, rt, v) => { try { if (!on || document.hidden || !SND[k] || !boot()) return; window.BF.sound.last = k; if (buf[k]) return start(k, rt, v); const t = Date.now(); load(k).then(() => { if (on && !document.hidden && buf[k] && Date.now() - t < 250) start(k, rt, v); }); } catch (e) { console.warn(e); } }
   };
 })();
-</script><script>// 対戦中のBGM。曲は bgm.m4a、自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a、タイトル画面と最初のページは bgm7.m4a、パックを開けている間は bgm8.m4a、対人戦の部屋で対戦が始まるのを待つ間は bgm9.m4a(bgm2 とこの2つは、つなぎ目が目立たないよう、同じ曲を3〜4回つないである)。1ファイル版では BF.BGM、BF.BGM2〜BF.BGM9 に埋め込み。終わりまで流れたら最初に戻る。
+</script><script>// 対戦中のBGM。曲は bgm.m4a、bgm10.m4a、bgm11.m4a の3曲から、対戦ごとに決まる乱数(seed)で1曲選ぶ(main)。同じ対戦の間は、ほかの曲に替わって戻っても、画面を読み込み直しても、オンラインの相手の画面でも同じ曲になる。自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a、タイトル画面と最初のページは bgm7.m4a、パックを開けている間は bgm8.m4a、対人戦の部屋で対戦が始まるのを待つ間は bgm9.m4a(bgm2 とこの2つは、つなぎ目が目立たないよう、同じ曲を3〜4回つないである)。1ファイル版では BF.BGM、BF.BGM2〜BF.BGM11 に埋め込み。終わりまで流れたら最初に戻る。
 (function () {
-  let el = null, want = false, fade = 0, inn = true, hold = false, due = 0, tm = 0, from = 0, no = 0, vv = 1, lv = 1, g = null, ctx = null; const pos = [0, 0, 0, 0, 0, 0, 0, 0, 0], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a${[1, 2, 3, 4, 5, 6, 7].includes(n) ? '?v=2' : ''}`; };
+  let el = null, want = false, fade = 0, inn = true, hold = false, due = 0, tm = 0, from = 0, no = 0, vv = 1, lv = 1, g = null, ctx = null; const pos = Array(11).fill(0), MAIN = [0, 9, 10], main = s => MAIN[Math.abs(Math.floor(+s || 0)) % 3], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a${[1, 2, 3, 4, 5, 6, 7].includes(n) ? '?v=2' : ''}`; };
   const ap = () => { if (!el) return; const x = Math.max(0, Math.min(1, vv * lv)); if (g) g.gain.value = x; else el.volume = x; };
   // iPhoneは再生機の音量を変えられないので、その時だけ Web Audio を通して音量を変える
   const get = () => { if (!el) { el = new Audio(); el.loop = true; el.preload = 'auto'; el.src = src(no); el.addEventListener('playing', go2); el.addEventListener('seeked', open); el.volume = .5; const A = window.AudioContext || window.webkitAudioContext; if (el.volume === 1 && A) { try { ctx = new A(); g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g); g.connect(ctx.destination); } catch (e) { g = null; } } ap(); } return el; };
-  // 曲が替わった時は、WAIT ミリ秒おいてから曲に入る。iPhoneは触った時でないと再生を始められないので、先に音を消して再生し、時間が来たら始める所へ戻して音を出す。タイトル曲は頭の0.5秒の無音を飛ばす
-  const WAIT = 800, arm = () => { clearTimeout(tm); lv = 0; ap(); due = performance.now() + WAIT; tm = setTimeout(go2, WAIT); };
+  // 曲が替わった時は、0.8秒おいてから曲に入る。iPhoneは触った時でないと再生を始められないので、先に音を消して再生し、時間が来たら始める所へ戻して音を出す。タイトル曲は頭の0.5秒の無音を飛ばし、1.2秒おいてから0.5秒かけて大きくする(曲の進みで数える)
+  let fi = 0; const arm = () => { const w = no === 6 ? 1200 : 800; clearTimeout(tm); lv = 0; ap(); due = performance.now() + w; tm = setTimeout(go2, w); };
   const go2 = () => { if (!inn || !el || el.paused || el.readyState < 3 || performance.now() < due - 5) return; inn = false; hold = true; el.currentTime = no === 6 ? Math.max(.5, from) : from; setTimeout(open, 400); }; // まだ読み込み中の時は、playing が来てから入る
-  const open = () => { if (hold) { hold = false; lv = 1; ap(); } };
-  const halt = () => { clearInterval(fade); clearTimeout(tm); fade = 0; hold = false; if (el) { el.pause(); lv = 1; ap(); } };
-  // 曲を替える。スマホは触らずに2つ目の再生を始められないので、同じ再生機の中身を入れ替える。1曲目と、パックを開けた後や部屋を出た後のタイトル曲は続きから、ほかは毎回頭から
+  const open = () => { if (!hold) return; hold = false; if (no !== 6) { lv = 1; return ap(); } const t = el.currentTime; clearInterval(fi); fi = setInterval(() => { lv = Math.max(0, Math.min(1, (el.currentTime - t) / .5)); if (lv === 1 || el.currentTime < t) { lv = 1; clearInterval(fi); } ap(); }, 20); };
+  const halt = () => { clearInterval(fade); clearInterval(fi); clearTimeout(tm); fade = 0; hold = false; if (el) { el.pause(); lv = 1; ap(); } };
+  // 曲を替える。スマホは触らずに2つ目の再生を始められないので、同じ再生機の中身を入れ替える。対戦中の曲と、パックを開けた後や部屋を出た後のタイトル曲は続きから、ほかは毎回頭から
   const pick = n => {
-    n = +n; if (n === no) return; const was = no; no = n; if (!el) return; const go = !el.paused && !fade; pos[was] = was && !(was === 6 && n > 6) ? 0 : inn ? from : el.currentTime; halt(); inn = true; from = pos[n]; if (n) pos[n] = 0; el.src = src(n); if (go) set(true);
+    n = +n; if (n === no) return; const was = no; no = n; if (!el) return; const go = !el.paused && !fade; pos[was] = !MAIN.includes(was) && !(was === 6 && (n === 7 || n === 8)) ? 0 : inn ? from : el.currentTime; halt(); inn = true; from = pos[n]; if (n) pos[n] = 0; el.src = src(n); if (go) set(true);
   };
   // v:流すかどうか soft:だんだん小さくして止める
   const set = (v, soft) => {
     v = !!v; if (v && !document.hidden) { want = true; if (fade) { clearInterval(fade); fade = 0; lv = 1; ap(); if (inn) arm(); } get(); if (ctx && ctx.state !== 'running') ctx.resume(); if (el.paused) { if (inn) arm(); const p = el.play(); if (p) p.catch(() => {}); } return; } // 画面に触る前は再生を断られることがある。次に触った時にまた試す
-    if (!v) want = false; if (!el || el.paused) return; if (!soft || document.hidden) return halt(); if (fade) return; clearTimeout(tm); fade = setInterval(() => { lv -= .05; if (lv <= 0) halt(); else ap(); }, 60);
+    if (!v) want = false; if (!el || el.paused) return; if (!soft || document.hidden) return halt(); if (fade) return; clearTimeout(tm); clearInterval(fi); fade = setInterval(() => { lv -= .05; if (lv <= 0) halt(); else ap(); }, 60);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else if (want) set(true); }); // 画面を見ていない間は止め、戻ったら続きから
   addEventListener('pagehide', halt); for (const k of ['click', 'touchend']) document.addEventListener(k, () => { if (want) set(true); }); // iPhoneは絵の部分を触っても click が来ないので touchend も見る
-  window.BF.bgm = { vol: v => { vv = v; ap(); }, set, pick, top: () => { pos[0] = 0; if (el) { halt(); inn = true; from = 0; if (no) { no = 0; el.src = src(0); } else el.currentTime = 0; } else no = 0; }, el: get, no: () => no };
+  window.BF.bgm = { vol: v => { vv = v; ap(); }, set, pick, top: s => { const m = main(s); for (const i of MAIN) pos[i] = 0; if (el) { halt(); inn = true; from = 0; if (no !== m) { no = m; el.src = src(m); } else el.currentTime = 0; } else no = m; }, main, el: get, no: () => no };
 })();
 </script><script>// 光・煙・火の粉の演出。画面全体に重ねた1枚の canvas に描き、動くものがない時は止まる。
 (function () {
@@ -5159,7 +5159,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   async function puzStart(i) {
     const z = PUZ[i]; closeDlg(); scrollTo(0, 0); BF.sound.on(opt.se); if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const ST = BF.DECKS.filter(d => /スターター$/.test(d.name));
     match = { decks: [JSON.parse(JSON.stringify(ST[0] || BF.DECKS[0])), JSON.parse(JSON.stringify(ST[1] || BF.DECKS[0]))], state: puzState(z), seed: Math.floor(Math.random() * 2 ** 31), first: 0, undoMax: 99, lv: opt.level, ms: 0, how: '詰めバトル', puz: i, rec: 1 };
-    tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music();
+    tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(match.seed); boot([], false); music();
     await choose(`問題${i + 1}(${z.lv}) ${z.t}`, [['go', '始める']], z.goal);
   }
   async function puzOver() {
@@ -5215,7 +5215,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     closeDlg(); if (NET) NET.stop(); const nm = [rm.hostName || 'Unknown', rm.guestName || 'Unknown']; NET = mkNet(code, 0, nm[1]); NET.spec = true; NET.tl = rm.tl; NET.xm = rm.xm; ME = 0; OP = 1;
     match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '観戦', names: nm }; tstRoom(rm);
     document.body.classList.add('spec'); document.body.style.setProperty('--bk', `url("${src('back')}")`); scrollTo(0, 0); BF.sound.on(opt.se); undo = { turn: 0, n: 0 };
-    toast('観戦の準備をしています…'); await wait(1500); if (!NET || !NET.spec) return; opt.fast = true; BF.bgm.top(); boot([], true); music();
+    toast('観戦の準備をしています…'); await wait(1500); if (!NET || !NET.spec) return; opt.fast = true; BF.bgm.top(match.seed); boot([], true); music();
     const b = $('#spb'); if (b) b.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="spb" role="status"><b>観戦中</b><span>${esc(nm[0])} 対 ${esc(nm[1])}</span><button id="spx">観戦をやめる</button></div>`); $('#spx').onclick = () => leave();
   }
   function specQuit(q, sur) { if (!G || G.winner !== null) return; run++; G.winner = 1 - q; G.why = `${G.P[q].name}が${sur ? '降参しました' : '対戦をやめました'}`; G.log.push({ p: q, s: G.why }); over(); }
@@ -5233,7 +5233,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     closeDlg(); const foe = (seat ? rm.hostName : rm.guestName) || 'Unknown'; if (NET) NET.stop();
     NET = mkNet(code, seat, foe); NET.tl = rm.tl; NET.xm = rm.xm; ME = seat; OP = 1 - seat; if (preNet) { const f = preNet; preNet = null; setTimeout(f, 4000); }
     match = { decks: [JSON.parse(rm.hostDeck), JSON.parse(rm.guestDeck)], seed: rm.seed, first: undefined, undoMax: 0, lv: 'pvp', ms: 0, how: '対人戦', net: { code, seat, foe, fid: (seat ? rm.host : rm.guest) || undefined, tl: rm.tl, xm: rm.xm } }; tstRoom(rm);
-    opt.fast = true; save('opt', opt); scrollTo(0, 0); BF.sound.on(opt.se); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music();
+    opt.fast = true; save('opt', opt); scrollTo(0, 0); BF.sound.on(opt.se); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(match.seed); boot([], false); music();
   }
   // 2人がそろったら「準備完了」を出し、お互いに「対戦を開始する」を押してから始める
   function leaveBtn(skip) { // 部屋に入った後は「閉じる」を「退出する」にして、押したら確認を出す
@@ -5544,7 +5544,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   let ME = 0, OP = 1, NET = null, RP = null; const FOE = () => NET ? NET.foe || '相手' : RP && RP.R.foe ? RP.R.foe : 'CPU'; // 対人戦(NET)では自分の席が1のこともある
   let G, pend, sel, match, hist, mains, point, undo, run = 0, pvId = null, pvU = null; const FT0 = window.FIT || { on: false, u: 1 }, wide = () => FT0.on || (!FT0.land && innerWidth > 760), pcv = () => FT0.on || (!FT0.land && innerWidth > 1080), USE = new Set(['turn', 'play', 'awaken', 'ok', 'hit', 'miss', 'win', 'lose', 'pt', 'ptsum', 'rank']), snd = (k, rt) => { if (USE.has(k)) BF.sound.play(k, rt); }; // 鳴らすのは大事な場面だけ
   const wait = ms => new Promise(r => setTimeout(r, ms)), sp = ms => wait(opt.fast ? ms * .35 : ms);
-  const music = () => { if (!G) BF.bgm.pick(layer.querySelector('.onl .onk,.onl .nrh') ? 8 : 6); else if (G.winner !== null) BF.bgm.pick(G.winner !== ME ? 2 : 3); else if (G && G.turn) { const a = !G.P[ME].life.length, b = !G.P[OP].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : PM ? PM.bgm() : 0); } BF.bgm.set(opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
+  const music = () => { if (!G) BF.bgm.pick(layer.querySelector('.onl .onk,.onl .nrh') ? 8 : 6); else if (G.winner !== null) BF.bgm.pick(G.winner !== ME ? 2 : 3); else { const a = G.turn && !G.P[ME].life.length, b = G.turn && !G.P[OP].life.length; BF.bgm.pick(a && b ? 5 : a ? 1 : b ? 4 : PM && PM.bgm() || BF.bgm.main(match && match.seed)); } BF.bgm.set(opt.bgm); }; // 対戦中、自分・相手・お互いのライフ0枚、負け、勝ちで曲を替える
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const enc = (v, r) => {
     if (v === null || v === undefined) return null; if (r.t === 'cards' || r.t === 'order') return v.map(x => x.uid); if (r.t === 'unit') return v.uid; if (r.t === 'counter') return r.list.indexOf(v); if (r.t !== 'main') return v;
@@ -5583,7 +5583,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     const b = $('#zm'), v = b && fvSee(pvId, pvU); if (v) L.push({ k: 'zm' + pvId, id: pvId, v, host: b, im: b.querySelector('img'), pad: v === 'm' ? .08 : .05 });
     FV.put(L, { cut: CUT() });
   }
-  function start(cd, how, md, test, lab) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [md ? JSON.parse(JSON.stringify(md)) : P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '', adm: admOn() ? 1 : undefined, test, lab }; if (lab) match.adm = 1; fvOn(match.decks[0]); if (admOn() && match.decks[1].tv) fvOn(match.decks[1]); else delete match.decks[1].tv; if (fvAll()) fvOn(match.decks[1]); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(); boot([], false); music(); }
+  function start(cd, how, md, test, lab) { if (NET) NET.stop(); NET = null; ME = 0; OP = 1; const P = k => JSON.parse(JSON.stringify(decks.find(x => x.id === opt[k]))); match = { decks: [md ? JSON.parse(JSON.stringify(md)) : P('my'), cd ? JSON.parse(JSON.stringify(cd)) : P('cpu')], seed: Math.floor(Math.random() * 2 ** 31), first: opt.first === 'r' ? undefined : +opt.first, undoMax: +opt.undo, lv: opt.level, ms: 0, how: how || '', adm: admOn() ? 1 : undefined, test, lab }; if (lab) match.adm = 1; fvOn(match.decks[0]); if (admOn() && match.decks[1].tv) fvOn(match.decks[1]); else delete match.decks[1].tv; if (fvAll()) fvOn(match.decks[1]); tk = Date.now(); undo = { turn: 0, n: 0 }; BF.bgm.top(match.seed); boot([], false); music(); }
   // 対人戦では、使った後に選ぶ場面がある操作は、取り消せなくなるか選び終わるまで相手に送らずに待つ(gvH)。どの窓からもキャンセルできるようにするため
   // asks: 盤面の写しで先に動かして、最初の質問が取り消せるものかを調べる。選ぶ場面がなければ、今までどおりすぐ送る
   const GPT = ['coffin', 'alchemy']; let gvH = false;

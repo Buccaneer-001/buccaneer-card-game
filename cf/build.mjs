@@ -13,7 +13,7 @@ for (const t of tags) {
 }
 const js = `(function(m){window.BF=window.BF||{};BF.IMG=Object.assign(BF.IMG||{},m)})(${JSON.stringify(map)});\n`; wr(out + '/cards.js', js);
 html = once(html, tags.join(''), `<script src="cards.js?v=${hash(js)}"></script>`);
-const go = 'BF.bgm.top(); boot([], false); music(); }'; html = once(html, go, 'deckImg(match.decks).then(k => { warmed = k; }); ' + go);
+const go = 'BF.bgm.top(match.seed); boot([], false); music(); }'; html = once(html, go, 'deckImg(match.decks).then(k => { warmed = k; }); ' + go);
 html = once(html, '<meta name="viewport"', `<script>${rd('cf/move.js', 'utf8')}</script><meta name="viewport"`);
 wr(out + '/index.html', html); cpSync('cf/_headers', out + '/_headers');
 for (const f of readdirSync('.')) if (f === 'live' || f === 'proto' || /\.(m4a|png|webp|jpg|ico|webmanifest)$/.test(f)) cpSync(f, `${out}/${f}`, { recursive: true });
