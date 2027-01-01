@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="b02a0ba5b4"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="6223bcde80"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -986,15 +986,24 @@ html:not(.ls) .dlg.dmw.nr .dmg :is(.im,.im img){height:84px}
 .pduel{grid-template-columns:minmax(0,1fr) minmax(190px,250px) minmax(0,1fr);gap:0 22px}.pduel .pgo,.pduel .pgo2s{width:100%}.pduel .pgo{font-size:20px}.pduel .pcard{width:min(100%,240px)}
 }
 @media(min-width:600px) and (max-width:760px) and (min-height:700px){.cell .pic,.cell.u .pic{max-width:none}.cell{gap:10px}.cell .nm{font-size:15px;line-height:19px}.cell .ad b{font-size:18px;line-height:22px;min-width:34px;text-align:center}.cell .ad i{font-size:13px;line-height:18px}}
-.tab .pcm .sts .na{top:auto;font-size:10px;line-height:10px;padding:0;border-width:1px}.tab .pcm .abb{width:18px;height:18px;left:4px;bottom:2px}.tab .pcm .cell:has(.na) .abb{z-index:3;left:calc((100% - (100cqh - 4px)*.7156)/2 + 1px);bottom:19px}
+.tab .pcm .sts .na{top:auto;font-size:10px;line-height:10px;padding:0;border-width:1px}.tab .pcm .abb{width:18px;height:18px;left:4px;bottom:2px}.tab .pcm .cell:has(.na,.atk .s2) .abb{z-index:3;left:calc((100% - (100cqh - 4px)*.7156)/2 + 1px);bottom:19px}
 .tab .pcm .ad{gap:0}
-.tab .pcm .ctl .re-m{display:none}.tab .pcm .ctl .msg{font-size:12.5px;line-height:1.25}.tab .pcm .ctl .row button{flex:1 1 auto;min-height:27px;padding:1px 6px;font-size:13px}
+.tab .pcm .ctl .re-m{display:none}.tab .pcm .ctl .msg{font-size:12.5px;line-height:1.25}.tab .pcm .ctl .row button{flex:1 1 auto;min-height:40px;padding:1px 6px;font-size:13px}
 .tab .pcm .ctl .row:has(#un){flex-wrap:nowrap}.tab .pcm .ctl .row:has(#un) button{min-width:0;padding:1px 4px;white-space:nowrap;letter-spacing:-.02em}.tab .pcm .ctl .row #un{font-size:10.5px}
 .tab .pcm .sts .tg{right:calc((100% - (100cqh - 4px)*.7156)/2 + 1px);bottom:19px;width:auto;max-width:40px;flex-flow:row wrap-reverse;justify-content:flex-end;gap:1px}
 .tab .pcm .nm{width:max-content;min-width:calc((100cqh - 4px)*.7156);max-width:calc((100cqh - 4px)*.7156 + 8px);letter-spacing:-.07em}
 .tab .pcm .ctl .msg{text-wrap:balance}
 .tab .pcm .hand .cards:has(.hc:nth-child(12)){--n:14;gap:5px}.tab .pcm .hand .cards:has(.hc:nth-child(15)){--n:17}.tab .pcm .hand .cards:has(.hc:nth-child(18)){--n:21}
 .tab .pcm .hand .cards:has(.hc:nth-child(12))::before{display:none}.tab .pcm .hand .cards:has(.hc:nth-child(12)) .hc{height:auto;width:calc((100% - (var(--n) - 1)*5px)/var(--n));flex:none}
+/* iPad: 補正が2つ以上で「攻撃不可」もある時は、攻撃力の補正を合計だけにして重ねない(内訳はキャラを押すと左に出る)。縦向きは防御力と状態の印も同じ */
+.tab .cell:has(.na) .ad.atk:has(.s2) i:not(.sum),.tab .battle:not(.pcm) .cell:has(.tg .ic) .ad.def:has(.s2) i:not(.sum){display:none}.tab .cell:has(.na) .ad.atk .s2,.tab .battle:not(.pcm) .cell:has(.tg .ic) .ad.def .s2{display:inline-block}
+.tab .pcm .cell:has(.tg .ic:nth-of-type(2)) .abb{z-index:3;left:calc((100% - (100cqh - 4px)*.7156)/2 + 1px);bottom:37px}
+.tab .pcm .log .row button{min-height:34px}
+/* iPadの横向き: 縦に長い画面(13インチなど)でも、装備のカードを置き場の幅に収めてマスの下に潜らせない */
+.tab .pcm .zs-a{container-type:size;grid-template-columns:repeat(2,minmax(0,1fr))}.tab .pcm .zs-a>.eq,.tab .pcm .zs-a>.zn{width:min(100%,(100cqh - 10px)/3*.7156)!important;height:auto!important}
+.tab .pg:not(:has(*)){display:block}
+/* iPadのカード拡大: 下の文が長くてもカードを中央に置き、文まで画面に収める */
+.tab .ov.zoom>div{display:flex;flex-direction:column;align-items:center;max-width:min(760px,100%);max-height:100%}.tab .ov.zoom>div:has(p)>img,.tab .ov.zoom>div:has(p) .lvz img{max-height:calc(100dvh - 210px);width:auto}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
