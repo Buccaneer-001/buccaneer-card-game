@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="8c93f0389e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="6f776558c8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1544,10 +1544,18 @@ html.ls:has(.battle){overflow:hidden}
     secAwk: { no: 12, text: 'セクレアのサイコロは、覚醒キャラカードを墓地から手札に戻す時も対象', v: false },
     weakOff: { no: 22, text: 'アビリティが使えない間は、ネクロシルの「ライフの枚数で攻撃できない」も消える', v: true },
     shieldSp: { no: 27, text: '精霊盾のSPは、攻撃されたキャラが撃破されても、その攻撃で盾が壊れても発動する', v: true },
-    balOnce: { no: 31, text: '覚醒バルガの「防御力+2」は、かばった攻撃の間だけ(オフ=ターンの終わりまで)', v: true }
+    balOnce: { no: 31, text: '覚醒バルガの「防御力+2」は、かばった攻撃の間だけ(オフ=ターンの終わりまで)', v: true },
+    allyBlock: { no: 41, text: '反撃で、近距離型の攻撃者と対象の間に攻撃側の味方が入った時も、攻撃は失敗する', v: true },
+    awkHand: { no: 42, text: '「能力覚醒」は、覚醒キャラカードが手札にしかない時も、それをコストで捨てて使える', v: true },
+    iceZero: { no: 43, text: '「砕氷の精霊盾」の水SPは、デッキが0枚でも手札があれば使える', v: true },
+    mustTake: { no: 44, text: '「伝説の断片」「緊急装備」「秘密の道具袋」は、条件に合うカードがあれば必ず1枚取る', v: true },
+    needAll: { no: 45, text: '「悪魔の角」「召喚の儀」「冥府の銀貨」「悪魔の取引」「竜の指輪」は、カードに書かれた枚数を選べない時は使えない', v: true },
+    fix5: { no: 46, text: '装備の効果が無効の間は、「装備交換できない」と、自分から墓地へ行く効果も無効(2027-01-01 に決めた細かい動き)', v: true }
   };
   // この設定ができる前の版のリプレイは、前の動きで再生する
-  const OLD = { finAll: false, astaAll: false, weakOff: false, shieldSp: false, balOnce: false };
+  const OLD = { finAll: false, astaAll: false, weakOff: false, shieldSp: false, balOnce: false, allyBlock: false, awkHand: false, iceZero: false, mustTake: false, needAll: false, fix5: false };
+  const OLD4 = { allyBlock: false, awkHand: false, iceZero: false, mustTake: false, needAll: false, fix5: false }; // 2027-01-01 の3つの修正より前の版のリプレイ用
+  const OLD5 = { mustTake: false, needAll: false, fix5: false }; // 2027-01-01 20:04 の裁定より前の版のリプレイ用
   // 状態異常 s:短い名前 l:長い名前 text:説明 i:しるし。後から足すカードの状態異常も、ここに足す。1つで何種類もの「できない」になる物は、付ける時に ks で並べる
   const ST = { noAtk: { s: '攻撃不可', l: '攻撃不可', text: '攻撃できない' }, noMove: { s: '通常移動不可', l: '通常移動不可', text: '通常移動できない' }, noAbil: { s: '能力不可', l: 'アビリティ使用不可', text: 'アビリティを使えない' } };
   const card = x => C[x.id], SLOTS = ['weapon', 'armor', 'artifact'], SLN = { weapon: '武器', armor: '防具', artifact: 'アーティファクト' };
@@ -1754,11 +1762,11 @@ html.ls:has(.battle){overflow:hidden}
     const stripAwk = u => { if (u.awk) { toGrave(u.p, u.awk); u.awk = null; hk('stripped', u); } };
     const leave = u => { const q = G.P[u.p]; q.units.splice(q.units.indexOf(u), 1); };
     const setEc = (p, s, v) => { const q = G.P[p]; q.ec = { ...q.ec, [s]: v ? { ...(q.ec || {})[s], ...v } : undefined }; }, ec = (p, s) => (G.P[p].ec || {})[s] || {}; // 装備に付いた数(カウンターやサイコロの目)
-    const dropGear = async (p, ss) => { const q = G.P[p], xs = ss.map(s => q[s]).filter(Boolean); for (const s of ss) { q[s] = null; setEc(p, s); } q.grave.push(...xs); for (const x of xs) await hk('buried', p, x); }; // 装備を墓地に置く
+    const dropGear = async (p, ss, later) => { const q = G.P[p], xs = ss.map(s => q[s]).filter(Boolean); for (const s of ss) { q[s] = null; setEc(p, s); } q.grave.push(...xs); if (later) later.push(...xs.map(x => [p, x])); else for (const x of xs) await hk('buried', p, x); }; // 装備を墓地に置く。later: 墓地に置かれた時の効果を後でまとめて動かす時の入れ物
     const kill = async (u, bot) => { say(`${nm(u.p)}の${name(u)}は戦闘不能`, u.p); await G.fx({ t: 'ko', u }); if (u.leader) lose(u.p, 'リーダー撃破'); leave(u); if (bot) G.P[u.p].deck.push(u.base); else toGrave(u.p, u.base); stripAwk(u); };
     const toHand = (u, keepAwk) => { leave(u); G.P[u.p].hand.push(u.base); if (u.awk) { if (keepAwk) G.P[u.p].hand.push(u.awk); else toGrave(u.p, u.awk); } };
     const guarded = (p, byOpp, slot) => G.P[p].protAll >= G.turn || (byOpp && G.P[p].protOpp >= G.turn) || !!(byOpp && hk('guard', p, slot)); // 装備が効果で守られている
-    const breakEquip = async (p, slot, byOpp, force) => { const q = G.P[p], x = q[slot]; if (!x) return false; if (!force && guarded(p, byOpp, slot)) { say(`${BF.full(x.id)}は効果で守られた`, p); return false; } await G.fx({ t: 'break', p, slots: [slot] }); say(`${nm(p)}の${BF.full(x.id)}が破壊された`, p); await dropGear(p, [slot]); return true; };
+    const breakEquip = async (p, slot, byOpp, force, later) => { const q = G.P[p], x = q[slot]; if (!x) return false; if (!force && guarded(p, byOpp, slot)) { say(`${BF.full(x.id)}は効果で守られた`, p); return false; } await G.fx({ t: 'break', p, slots: [slot] }); say(`${nm(p)}の${BF.full(x.id)}が破壊された`, p); await dropGear(p, [slot], later); return true; };
     const add = (u, m, until) => u.mods.push(Object.assign({ until, by: G.by }, m)); // by: 元になったカード
     const hop = async (by, u, n, why, title, optional) => { // 効果による1マス移動
       const cs = Array.isArray(n) ? n : steps(u, n); if (!cs.length) return false; const to = await pickCell(by, why, title || `${name(u)}の移動先`, cs, u, optional); if (!to) return false;
@@ -1786,7 +1794,7 @@ html.ls:has(.battle){overflow:hidden}
       }
       await discard(p, await pick(p, { why: 'discard', title: `捨てる手札を${n}枚選んでください`, cards: q.hand.slice(), max: n }));
     };
-    const pay = async (p, x) => { const q = G.P[p], c = card(x).cost; if (c === 'any') await payAny(p, 1, true); if (c && c.f) await discard(p, await pick(p, { why: 'discard', title: `捨てる${c.n}`, cards: q.hand.filter(c.f) })); if (c === 'base') await discard(p, await pick(p, { why: 'discard', title: '捨てる基本キャラカード', cards: q.hand.filter(y => card(y).kind === 'base') })); if (c === 'all') await discard(p, q.hand.slice()); };
+    const pay = async (p, x) => { const q = G.P[p], c = card(x).cost; if (c === 'any') { const aw = x.id === 62 && rules.awkHand && !q.deck.concat(q.grave).some(y => card(y).kind === 'awk') ? q.hand.filter(y => card(y).kind === 'awk') : []; if (aw.length) await discard(p, await pick(p, { why: 'discard', title: '捨てる覚醒キャラカード(捨てた後、墓地から手札に加えます)', cards: aw })); else await payAny(p, 1, true); } if (c && c.f) await discard(p, await pick(p, { why: 'discard', title: `捨てる${c.n}`, cards: q.hand.filter(c.f) })); if (c === 'base') await discard(p, await pick(p, { why: 'discard', title: '捨てる基本キャラカード', cards: q.hand.filter(y => card(y).kind === 'base') })); if (c === 'all') await discard(p, q.hand.slice()); };
 
     // ---- 効果の発動を画面に知らせる。from より後の記録が、効果の内容になる
     const NOTE = { 33: '墓地の3枚をデッキに戻した', 37: 'デッキの上のカードを並べ替えた', 38: '墓地のカードをデッキに戻した', 41: '相手の手札を見た', 45: '味方を移動した(このターン攻撃不可)', 53: 'フィールドに結晶を置いた', 63: '相手キャラを移動した' };
@@ -1825,7 +1833,7 @@ html.ls:has(.battle){overflow:hidden}
       if (id === 10) { push('owl', '1マス前に味方がいれば攻撃力+5', own(p, front(u)) ? null : '1マス前に味方がいません'); push('owlM', '隣接する味方を1マス前に移動', !half(p, front(u)[0]) || !free(...front(u)) ? '1マス前が空いていません' : units(p).some(w => w !== u && canShift(w) && adjacent(w, u)) ? null : '隣接する味方がいません'); }
       if (id === 13 || id === 14) push('sec', id === 13 ? '手札を1枚捨てて1マス封鎖' : '1マス封鎖', (q.moved ? '通常移動した後は使えません' : null) || (id === 13 ? cost(1) : null));
       if (id === 15 || id === 16) push('ast', id === 15 ? '墓地1枚をデッキの下に置き、ターン終了' : '墓地1枚をデッキの下に置き1枚ドロー、ターン終了', q.grave.length ? null : '墓地にカードがありません');
-      if (id === 16) { push('astB', '墓地3枚を除外して味方1体の攻撃力+2', q.grave.length < 3 ? '墓地が3枚必要です' : null); push('astR', '墓地の基本キャラを手札に(ゲーム中1度)', q.once.astR ? 'ゲーム中1度だけの効果です' : q.grave.some(x => card(x).kind === 'base') ? null : '墓地に基本キャラがいません'); }
+      if (id === 16) { push('astB', `墓地3枚を除外して${rules.astaAll ? '味方全員' : '味方1体'}の攻撃力+2`, q.grave.length < 3 ? '墓地が3枚必要です' : null); push('astR', '墓地の基本キャラを手札に(ゲーム中1度)', q.once.astR ? 'ゲーム中1度だけの効果です' : q.grave.some(x => card(x).kind === 'base') ? null : '墓地に基本キャラがいません'); }
       if (id === 22) push('balM', '隣接する味方を1マス後ろに移動', !half(p, behind(u)[0]) || !free(...behind(u)) ? '1マス後ろが空いていません' : units(p).some(w => w !== u && canShift(w) && adjacent(w, u)) ? null : '隣接する味方がいません');
       hk('abilities', u, push, cost); return r;
     };
@@ -1849,6 +1857,7 @@ html.ls:has(.battle){overflow:hidden}
       const r = []; for (const u of units(p)) { const g = u.g, c = u.c, cs = steps(u).filter(to => { [u.g, u.c] = to; const ok = units(p).some(w => w !== u && steps(w).length); u.g = g; u.c = c; return ok; }); if (cs.length) r.push([u, cs]); } return r;
     };
     // ---- アイテム・伝説の使用可否
+    const need = (n, m, l) => rules.needAll && n < m ? `${l}が${m}枚必要です(今${n}枚)` : null; // カードに書かれた枚数を選べるか
     const cantPlay = (p, x) => {
       if (x.id === 33) return '単独では使えません。他のカードの効果で手札から捨てると、1枚ドローします';
       const q = G.P[p], k = card(x), T = G.turn, foe = G.P[1 - p]; if (k.only) return k.only;
@@ -1858,7 +1867,7 @@ html.ls:has(.battle){overflow:hidden}
       switch (x.id) {
         case 32: return q.hand.length < 2 ? 'デッキの下に置く手札がありません' : null;
         case 34: case 35: case 36: case 37: return q.deck.length ? null : 'デッキがありません';
-        case 38: return q.grave.some(y => ei(y) && y.id !== 38) ? null : '墓地に対象がありません';
+        case 38: return need(q.grave.filter(y => ei(y) && y.id !== 38).length, 2, '墓地のアイテムか装備(「悪魔の角」以外)') || (q.grave.some(y => ei(y) && y.id !== 38) ? null : '墓地に対象がありません');
         case 39: return !q.hand.some(y => card(y).kind === 'equip') ? '手札に装備カードがありません' : null;
         case 42: return units(p).some(u => u.mods.some(m => m.k && !m.self)) ? null : '状態異常の味方がいません';
         case 43: return chars(p).length === 1 ? (units(p).some(v => steps(v).length) ? null : '移動できる味方がいません') : twoMoves(p).length ? null : '2体を1マスずつ動かせる配置ではありません';
@@ -1872,14 +1881,14 @@ html.ls:has(.battle){overflow:hidden}
         case 55: return q.weapon || q.armor ? '武器か防具を装備している時は使えません' : null;
         case 60: return !SLOTS.some(s => foe[s]) ? '相手の装備がありません' : !SLOTS.some(s => foe[s] && !guarded(1 - p, true, s)) ? '相手の装備は効果で守られています' : null;
         case 61: return q.grave.concat(q.hand.filter(y => y !== x)).some(y => card(y).kind === 'base') ? null : '墓地に基本キャラがいません';
-        case 62: return q.deck.concat(q.grave).some(y => card(y).kind === 'awk') ? null : '覚醒キャラカードがありません';
+        case 62: return q.deck.concat(q.grave, rules.awkHand ? q.hand.filter(y => y !== x) : []).some(y => card(y).kind === 'awk') ? null : '覚醒キャラカードがありません';
         case 64: return q.deck.length ? null : 'デッキがありません';
-        case 65: return q.grave.some(y => card(y).kind !== 'base') ? null : '墓地に対象がありません';
+        case 65: return need(q.grave.filter(y => card(y).kind !== 'base').length, 2, '墓地の基本キャラ以外のカード') || (q.grave.some(y => card(y).kind !== 'base') ? null : '墓地に対象がありません');
         case 66: return chars(p).length === 1 ? null : '自分のキャラが1体の時だけ使えます';
         case 68: return new Set(units(p).flatMap(attrs)).size >= 3 ? null : '属性が3種類以上必要です';
-        case 70: return q.deck.length ? null : 'デッキがありません';
+        case 70: return need(q.deck.length, 3, 'デッキのカード') || (q.deck.length ? null : 'デッキがありません');
         case 71: return foe.hand.length ? null : '相手の手札がありません';
-        case 72: return q.life.length < foe.life.length ? null : '自分のライフが相手より少ない時だけ使えます';
+        case 72: return q.life.length < foe.life.length ? need(q.deck.length, 5, 'デッキのカード') : '自分のライフが相手より少ない時だけ使えます';
         case 73: return q.life.length ? null : 'ライフがありません';
       } return null;
     };
@@ -1889,8 +1898,8 @@ html.ls:has(.battle){overflow:hidden}
       30: async p => { await discard(1 - p, await pick(1 - p, { why: 'discard', title: 'リスの仕業: 捨てる手札を1枚選んでください', cards: G.P[1 - p].hand.slice() })); await draw(p); await draw(1 - p); },
       31: async p => { shuffle(G.P[p].deck); await draw(p); },
       32: async p => { for (const [w, n] of [[p, 1], [1 - p, 2]]) { const q = G.P[w], s = await pick(w, { why: 'discard', title: `デッキの下に置く手札を${Math.min(n, q.hand.length)}枚選んでください`, cards: q.hand.slice(), max: n }); for (const x of s) q.deck.push(take(q.hand, x)); } say('お互いに手札をデッキの下に置いた', p); await draw(p, 2); await draw(1 - p, 2); },
-      34: p => look(p, 5, x => card(x).kind === 'legend', 1, '手札に加える伝説カード(デッキの上5枚)'),
-      35: p => look(p, 7, x => ['weapon', 'armor'].includes(card(x).slot), 1, '手札に加える武器か防具(デッキの上7枚)'), 36: p => look(p, 7, x => card(x).kind === 'item', 1, '手札に加えるアイテムカード(デッキの上7枚)'),
+      34: p => look(p, 5, x => card(x).kind === 'legend', 1, '手札に加える伝説カード(デッキの上5枚)', rules.mustTake ? 1 : 0),
+      35: p => look(p, 7, x => ['weapon', 'armor'].includes(card(x).slot), 1, '手札に加える武器か防具(デッキの上7枚)', rules.mustTake ? 1 : 0), 36: p => look(p, 7, x => card(x).kind === 'item', 1, '手札に加えるアイテムカード(デッキの上7枚)', rules.mustTake ? 1 : 0),
       37: async p => { const q = G.P[p], cs = q.deck.splice(0, 5); await reveal(p, `デッキの上${cs.length}枚`, cs); const to = await opt(p, 'topbot', `見た${cs.length}枚を、デッキの上と下のどちらに置きますか`, [['top', 'デッキの上'], ['bot', 'デッキの下']]), s = await order(p, cs, to); if (to === 'top') q.deck.unshift(...s); else q.deck.push(...s); },
       38: async p => { const q = G.P[p]; for (const x of await pick(p, { why: 'recycle', title: 'デッキに戻すカードを2枚', cards: q.grave.filter(y => ['item', 'equip'].includes(card(y).kind) && y.id !== 38), max: 2 })) q.deck.push(take(q.grave, x)); shuffle(q.deck); },
       39: async p => { const q = G.P[p]; const [a] = await pick(p, { why: 'discard', title: '墓地に送る装備カード', cards: q.hand.filter(y => card(y).kind === 'equip') }); await discard(p, [a]); await graveToHand(p, await pick(p, { why: 'search', title: '手札に加える装備カード', cards: q.grave.filter(y => card(y).kind === 'equip') })); },
@@ -1954,7 +1963,7 @@ html.ls:has(.battle){overflow:hidden}
     const placeCells = (p, x) => { const g = rowG(p, card(x).pl ? card(x).pl.r : { 近: 0, 遠: 1, 魔: 2 }[card(x).at]); return [0, 1, 2].filter(c => rules.blockPlace ? free(g, c) : !at(g, c)).map(c => [g, c]); };
     const cantSwitch = (p, x, u) => { const q = G.P[p]; if (card(x).kind !== 'base') return '基本キャラカードではありません'; if (q.switched || (!rules.sepSwitch && q.placed)) return 'このターンはもうスイッチできません'; if (isBan(q, x)) return `「${BF.full(q.banned.by || 46)}」で戻したキャラはこのターン登場できません`; if (u && u.pup) return 'キャラカードではないのでスイッチできません'; if (u ? u.leader : !q.units.some(v => !v.leader && !v.pup)) return 'リーダーはスイッチできません'; return null; };
     const cantAwaken = (p, x, u) => { if (card(x).kind !== 'awk') return '覚醒キャラカードではありません'; const w = G.P[p].units.find(v => v.base.id === ofB(x)); if (!w || (u && u !== w)) return `フィールドに${card(x).name}がいません`; if (w.awk) return 'すでに覚醒しています'; return null; };
-    const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q[k.slot] ? q.eq['x' + k.slot] === G.turn : q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の${q[k.slot] ? '交換' : '装備'}は1ターンに1回です`; return null; }; // 作者の裁定(2026-12-22): 空いた枠への「装備」と、付けている装備との「交換」は別々に数える(枠ごとに1ターン1回ずつ)
+    const cantEquip = (p, x) => { const q = G.P[p], k = card(x); if (k.kind !== 'equip') return '装備カードではありません'; if (q.noEquip === G.turn && k.slot !== 'artifact') return 'このターンは装備できません'; if (q[k.slot] && card(q[k.slot]).lock && !(rules.fix5 && !eqOn(p))) return `${BF.full(q[k.slot].id)}は装備交換できません`; if (q[k.slot] ? q.eq['x' + k.slot] === G.turn : q.eq[k.slot] === G.turn) return `${SLN[k.slot]}の${q[k.slot] ? '交換' : '装備'}は1ターンに1回です`; return null; }; // 作者の裁定(2026-12-22): 空いた枠への「装備」と、付けている装備との「交換」は別々に数える(枠ごとに1ターン1回ずつ)
     const newUnit = (p, x, g, c, leader) => ({ uid: x.uid, p, base: x, awk: null, g, c, leader: !!leader, since: G.turn, mods: [], used: {} });
 
     // ---- 攻撃
@@ -1964,7 +1973,7 @@ html.ls:has(.battle){overflow:hidden}
       if (!A.far) {
         if (!inShape(u, t)) return { r: 'miss', t };
         const tw = taunt(u); if (tw && tw !== t) return { r: 'miss', t, by: tw, tn: true };
-        if (typ(u) !== '魔') { const b = between(u, t).filter(w => w.p !== u.p).sort((x, y) => Math.abs(x.g - u.g) - Math.abs(y.g - u.g))[0]; if (b) { if (A.mv === t && hits(u, b)) return { r: atk(u) >= def(b) ? 'ok' : 'hit', t: b }; return { r: 'miss', t, by: b }; } }
+        if (typ(u) !== '魔') { const b = between(u, t).filter(w => w.p !== u.p || (typ(u) === '近' && rules.allyBlock)).sort((x, y) => Math.abs(x.g - u.g) - Math.abs(y.g - u.g))[0]; if (b) { if (b.p !== u.p && A.mv === t && hits(u, b)) return { r: atk(u) >= def(b) ? 'ok' : 'hit', t: b }; return { r: 'miss', t, by: b }; } }
       }
       return { r: atk(u) >= def(t) ? 'ok' : 'hit', t };
     };
@@ -2062,7 +2071,7 @@ html.ls:has(.battle){overflow:hidden}
           say(`${R.name}のSP効果`, d); await G.fx({ t: 'sp', p: d, x: armorX });
           await via(d, R.id, 'SP効果', async () => {
           if (R.el === '光') await hop(d, t, 1, 'helpmove', null, true); if (R.el === '土') await look(d, 2, x => card(x).kind === 'item', 1, '手札に加えるアイテムカード(デッキの上2枚)'); if (R.el === '火') await look(d, 3, x => card(x).slot === 'weapon', 1, '手札に加える武器カード(デッキの上3枚)');
-          if (R.el === '水' && foe.hand.length && foe.deck.length) { const s = await pick(d, { why: 'discard', title: 'デッキの下に置く手札(任意)。置いたら1枚ドローします', cards: foe.hand.slice(), min: 0, max: 1 }); if (s.length) { foe.deck.push(take(foe.hand, s[0])); await draw(d); } }
+          if (R.el === '水' && foe.hand.length && (foe.deck.length || rules.iceZero)) { const s = await pick(d, { why: 'discard', title: 'デッキの下に置く手札(任意)。置いたら1枚ドローします', cards: foe.hand.slice(), min: 0, max: 1 }); if (s.length) { foe.deck.push(take(foe.hand, s[0])); await draw(d); } }
           if (R.el === '風' && G.P[p].hand.length) { const s = await pick(p, { why: 'discard', title: '陣風の精霊盾: デッキの下に置く手札', cards: G.P[p].hand.slice() }); G.P[p].deck.push(take(G.P[p].hand, s[0])); say(`${nm(p)}は手札1枚をデッキの下に置いた`, p); }
           if (R.el === '闇' && units(p).includes(u)) { add(u, { k: 'noMove', by: R.id }, T + 2); say(`${name(u)}は通常移動不可`, d); }
           });
@@ -2101,12 +2110,12 @@ html.ls:has(.battle){overflow:hidden}
         if (no) { if (o.strict) throw new Error(no + ' ' + a.a); await G.fx({ t: 'ng', p, s: no }); }
       }
     }
-    const graveFx = p => { const q = G.P[p], a = q.grave.filter(x => x.id === 33).length, b = q.grave.filter(x => x.id === 32).length; return { coin: a >= 3 && q.grave.length > 3, prank: b >= 3 && q.grave.some(x => card(x).kind === 'item' && (x.id !== 32 || b > 3)) }; }; // 自ターン開始時に使える墓地の効果
+    const graveFx = p => { const q = G.P[p], a = q.grave.filter(x => x.id === 33).length, b = q.grave.filter(x => x.id === 32).length; return { coin: a >= 3 && q.grave.length > (rules.needAll ? 5 : 3), prank: b >= 3 && q.grave.some(x => card(x).kind === 'item' && (x.id !== 32 || b > 3)) }; }; // 自ターン開始時に使える墓地の効果
     async function turn(p) {
       const q = G.P[p]; G.turn++; G.active = p; Object.assign(q, { moved: false, attacked: false, placed: false, switched: false, end: false });
       for (const u of units()) u.mods = u.mods.filter(m => !(m.start && m.start <= G.turn));
       say(`--- ターン${G.turn} ${nm(p)} ---`); await G.fx({ t: 'turn', p });
-      const g33 = q.grave.filter(x => x.id === 33); if (graveFx(p).coin && await via(p, 33, '墓地の効果', () => opt(p, 'coin', '墓地の冥府の銀貨3枚を除外して、墓地の3枚をデッキに戻しますか', [['yes', '使う'], ['no', '使わない']])) === 'yes') { g33.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); for (const x of await via(p, 33, '墓地の効果', () => pick(p, { why: 'recycle', title: 'デッキに戻す墓地のカードを3枚', cards: q.grave.slice(), max: 3 }))) q.deck.push(take(q.grave, x)); shuffle(q.deck); say(`${nm(p)}は墓地の冥府の銀貨の効果を使用`, p); await fire(p, 33, '墓地の効果', G.log.length, true); }
+      const g33 = q.grave.filter(x => x.id === 33); if (rules.needAll && g33.length >= 3 && q.grave.length > 3 && q.grave.length < 6) say(`墓地の冥府の銀貨の効果は使えません(除外する3枚のほかに、墓地のカードが3枚必要です。今${q.grave.length - 3}枚)`, p); if (graveFx(p).coin && await via(p, 33, '墓地の効果', () => opt(p, 'coin', '墓地の冥府の銀貨3枚を除外して、墓地の3枚をデッキに戻しますか', [['yes', '使う'], ['no', '使わない']])) === 'yes') { g33.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); for (const x of await via(p, 33, '墓地の効果', () => pick(p, { why: 'recycle', title: 'デッキに戻す墓地のカードを3枚', cards: q.grave.slice(), max: 3 }))) q.deck.push(take(q.grave, x)); shuffle(q.deck); say(`${nm(p)}は墓地の冥府の銀貨の効果を使用`, p); await fire(p, 33, '墓地の効果', G.log.length, true); }
       const n32 = G.log.length, g32 = q.grave.filter(x => x.id === 32); if (graveFx(p).prank && await via(p, 32, '墓地の効果', () => opt(p, 'prank', '墓地の精霊の悪戯3枚を除外して、墓地のアイテムカードを1枚手札に加えますか', [['yes', '使う'], ['no', '使わない']])) === 'yes') { g32.slice(0, 3).forEach(x => q.exile.push(take(q.grave, x))); await graveToHand(p, await via(p, 32, '墓地の効果', () => pick(p, { why: 'search', title: '手札に加えるアイテムカード', cards: q.grave.filter(x => card(x).kind === 'item') }))); await fire(p, 32, '墓地の効果', n32, true); }
       await hk('turnStart', p); if (G.turn > 1 && !(await hk('drawPhase', p))) await draw(p, 1, true);
       await main(p); await closeTurn(p);
@@ -2114,7 +2123,7 @@ html.ls:has(.battle){overflow:hidden}
     async function closeTurn(p) {
       const q = G.P[p];
       if (q.hand.length > 10) await discard(p, await via(p, 0, '手札は10枚まで', () => pick(p, { why: 'discard', title: `捨てる手札を${q.hand.length - 10}枚選んでください`, cards: q.hand.slice(), max: q.hand.length - 10 })), false);
-      const f = G.P[1 - p]; if (f.armor && f.armor.id === 91 && !nul(1 - p)) await breakEquip(1 - p, 'armor', false, true); await hk('turnEnd', p);
+      const f = G.P[1 - p]; if (f.armor && f.armor.id === 91 && !nul(1 - p) && !(rules.fix5 && eqOff(1 - p))) await breakEquip(1 - p, 'armor', false, true); await hk('turnEnd', p);
       for (const z of G.P) if (z.team) z.team = z.team.filter(m => m.until > G.turn);
       for (const u of units()) u.mods = u.mods.filter(m => m.start || m.until > G.turn);
       G.blocked = G.blocked.filter(b => b.until > G.turn);
@@ -2142,7 +2151,7 @@ html.ls:has(.battle){overflow:hidden}
     if (BF.ext) X = BF.ext({ via, hasSet, SET1, G, C, card, rules, say, roll, shuffle, ask, nm, dice, fwd, half, rowOf, units, at, isBlocked, nul, free, cellsOf, steps, line, adjacent, top, has, abil, typ, attrs, eqOn, eqOff, atk, def, name, reach, draw, take, discard, pick, order, opt, pickUnit, pickCell, look, graveToHand, toGrave, stripAwk, leave, kill, toHand, guarded, breakEquip, dropGear, setEc, ec, add, hop, put, blockCell, reveal, declare, cantPay, payAny, fire, enter, own, behind, front, newUnit, canShift, inst, SLOTS, SLN });
     return G;
   }
-  Object.assign(BF, { RULES, OLD, ST, create, checkDeck });
+  Object.assign(BF, { RULES, OLD, OLD4, OLD5, ST, create, checkDeck });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>// CPU対戦相手。相手の手札やデッキの中身は見ずに、盤面を点数化して手を選ぶ。
 (function (root) {
@@ -5366,7 +5375,7 @@ ${grouped(decks.filter(d => vis(d) && !hasPr(d)), d => `<button class="pdk ${PM 
     dlg('対戦の記録', X.length ? (L.length ? tab : '') + (view === 'sum' && L.length ? sum() : `${L.length ? `<p class="rsum">${L.length}戦 ${w}勝 ${L.length - w}敗</p>` : ''}<ul class="recs">${X.map(x => `<li class="${x.win ? 'w' : 'l'}"><b class="rr">${x.win === null ? '対戦' : x.win ? '勝利' : '敗北'}</b><div><p class="rd"><span>あなた</span>${esc(x.my)}</p><p class="rd"><span>${x.lv === 'pvp' ? esc(x.foe || '相手') : 'CPU'}</span>${esc(x.cpu)}</p><p class="rm">${dt(x.at)}${x.turn ? ` / ${x.turn}ターン` : ''} / ${hm(x.ms)} / ${LV[x.lv] || ''}${x.how ? ` / ${esc(x.how)}` : ''}${x.adm ? ` / ${tagName()}(勝敗に数えません)` : ''}</p>${RS.has(x.at) ? `<button class="rpl" data-rp="${x.at}">▶ リプレイを見る</button>` : ''}</div></li>`).join('')}</ul>`) : '<p>まだ記録がありません。対戦が終わると、ここに記録します。</p>', `<button class="pri" id="rcx">閉じる</button>${X.length ? '<span class="sp"></span><button id="rcd">記録を消す</button>' : ''}`);
     layer.querySelector('.dlg').classList.add('rcw'); $('#rcx').onclick = closeDlg; layer.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => records(b.dataset.rv)); layer.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const R = RA.find(r => r.at === +b.dataset.rp); if (R) { closeDlg(); scrollTo(0, 0); BF.sound.on(opt.se); playRep(R); } }); const d = $('#rcd'); if (d) d.onclick = async () => { if (await choose('記録を消しますか', [['yes', 'すべて消す'], ['no', 'やめる']], 'リプレイも消えます。消すと元に戻せません。') === 'yes') { save('recs', []); save('reps', []); } records(); };
   }
-  const repOf = at => ({ at, ask: 1, v2: 1, v3: 1, ver: s2ver(match), match: { ...match, rec: undefined }, hist: hist.slice(), seat: ME, foe: NET ? NET.foe : match.net ? match.net.foe : undefined, res: { w: G.winner, t: G.turn, y: G.why } }); // リプレイ1つ分。res は元の対戦の結果。ask は、選べるものが1つの時も選ぶ版の印
+  const repOf = at => ({ at, ask: 1, v2: 1, v3: 1, v4: 1, v5: 1, ver: s2ver(match), match: { ...match, rec: undefined }, hist: hist.slice(), seat: ME, foe: NET ? NET.foe : match.net ? match.net.foe : undefined, res: { w: G.winner, t: G.turn, y: G.why } }); // リプレイ1つ分。res は元の対戦の結果。ask は、選べるものが1つの時も選ぶ版の印
   let ptEnd = null; // ポイントの計算が終わるのを待つ約束
   const record = () => { if (RP) return; if (NET && NET.spec) { NET.over = true; return; } if (NET) { NET.over = true; NET.flush(); } if (!match || match.rec || G.winner === null) return; match.rec = 1; ptEnd = PM ? PM.matchEnd(match, hist.slice(), G, ME, { dec, thaw, rng }).catch(e => console.warn(e)) : null; tick(); const at = Date.now(); try { const R = load('reps', []); R.unshift(repOf(at)); save('reps', R.slice(0, 30)); } catch (e) { console.warn(e); } if (match.adm) return keep(); const L = load('recs', []); L.unshift({ at, my: match.decks[ME].name, cpu: match.decks[OP].name, win: G.winner === ME, turn: G.turn, ms: match.ms || 0, lv: match.lv, how: match.how, foe: match.net ? match.net.foe : undefined }); save('recs', L.slice(0, 300)); keep(); };
   // 準備ページの四隅の金の飾り
@@ -5616,7 +5625,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
       // キャラを生贄にする伝説カード: 捨てるキャラを選んだ直後に、捧げる場面を見せる
       if (!mute && BF.legend && r.why === 'discard' && r.src && r.src.tag === 'コスト' && BF.legend.has(r.src.id) && v && v[0] && !vf.calm()) { await offer(r, v[0]); if (my !== run) return never(); } return v;
     };
-    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ auto1: !!RP && !RP.R.ask, pre2: !!RP && !RP.R.v2, rules: RP && !RP.R.v3 ? BF.OLD : undefined, decks: match.decks, lab: labOf(match), pre: match.test, state: st, names: NET && NET.spec ? match.names : NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : RP && RP.R.foe ? (ME ? [RP.R.foe, 'あなた'] : ['あなた', RP.R.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), maxTurns: match.puz !== undefined ? 5 : undefined, ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; if (e.t === 'fire') gvH = false; if (dgM && e.t !== 'move' && e.t !== 'ng') { if (BF.autoMe) dgM = null; else if (!await dgAsk(my)) return never(); } if (NET && e.t !== 'ng' && !dgHold() && !(gvH && point && point.clean)) { NET.flush(); if (point) point.clean = false; } await fx(e); if (my !== run) return never(); if (((match.tut && await tutFx(e)) || await onceFx(e)) && my !== run) return never(); } });
+    snap = null; const st = match.state && thaw(match.state); G = BF.G = BF.create({ auto1: !!RP && !RP.R.ask, pre2: !!RP && !RP.R.v2, rules: RP && !RP.R.v3 ? BF.OLD : RP && !RP.R.v4 ? BF.OLD4 : RP && !RP.R.v5 ? BF.OLD5 : undefined, decks: match.decks, lab: labOf(match), pre: match.test, state: st, names: NET && NET.spec ? match.names : NET ? (ME ? [NET.foe, 'あなた'] : ['あなた', NET.foe]) : RP && RP.R.foe ? (ME ? [RP.R.foe, 'あなた'] : ['あなた', RP.R.foe]) : ['あなた', 'CPU'], first: match.first, random: rng(match.seed), maxTurns: match.puz !== undefined ? 5 : undefined, ctrl: [ctl, ctl], fx: async e => { if (my !== run) return never(); back = null; if (point && ['draw', 'dice', 'result'].includes(e.t)) point.clean = false; if (mute) return; if (e.t === 'fire') gvH = false; if (dgM && e.t !== 'move' && e.t !== 'ng') { if (BF.autoMe) dgM = null; else if (!await dgAsk(my)) return never(); } if (NET && e.t !== 'ng' && !dgHold() && !(gvH && point && point.clean)) { NET.flush(); if (point) point.clean = false; } await fx(e); if (my !== run) return never(); if (((match.tut && await tutFx(e)) || await onceFx(e)) && my !== run) return never(); } });
     if (st) G.log.push(...st.log); if (ptUi()) FV.ready(match.decks, src);
     G.run().then(() => { if (my === run && (mute || (match.puz !== undefined && G.winner === null))) { forget(); over(); } }).catch(e => { if (my !== run) return; console.error(e); if (RP) return choose('ここから先は再生できません', [['home', 'リプレイを終わる']], '前の版のアプリで遊んだ対戦のため、続きを再生できません。').then(leave); if (saved && (saved.snap || saved.match.state)) return fromSnap(saved); forget(); choose('エラーで対戦が止まりました', [['copy', '記録をコピーする'], ['home', 'ホームに戻る']], '「記録をコピーする」で内容をスレッドに貼ってもらえれば直します。').then(async k => { if (k === 'copy') await copyLog(String(e.stack || e)); leave(); }); });
   }
@@ -5945,7 +5954,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   const ABI = { cap: ['atk', '味方1体の｜攻撃力+2', '手札を1枚捨てる'], cap2: ['atk', '味方1体の｜攻撃力+2/+3', '手札1枚で+2、｜2枚で+3'], capS: ['srch', '覚醒キャラカードを｜手札に加える', 'ゲーム中1度だけ\nデッキの上1枚は墓地へ'],
     lily: ['sup', '1マス後ろの｜味方を支援', '近距離キャラとは入れ替え\n遠距離キャラは横へ移動\n魔法キャラは攻撃力+2/防御力-2'], owl: ['atk', 'このキャラの｜攻撃力+5', '1マス前の味方は｜防御力-3'], owl10: ['atk', 'このキャラの｜攻撃力+5', '1マス前に味方が｜いるときに使える'],
     owlM: ['fwd', '隣接する味方を｜1マス前へ', '動かした味方は｜このターン攻撃できない'], sec: ['blk', '1マス封鎖', '手札を1枚捨てる\nこのターンは｜通常移動できない'], sec14: ['blk', '1マス封鎖', 'このターンは｜通常移動できない'],
-    ast: ['rcy', '墓地の1枚を｜デッキの下へ', '使うと｜ターン終了'], ast16: ['rcy', '墓地の1枚を｜デッキの下へ、｜1枚ドロー', '使うと｜ターン終了'], astB: ['atk', '味方1体の｜攻撃力+2', '墓地を3枚除外する'], astR: ['srch', '墓地の基本キャラを｜手札に加える', 'ゲーム中1度だけ'],
+    ast: ['rcy', '墓地の1枚を｜デッキの下へ', '使うと｜ターン終了'], ast16: ['rcy', '墓地の1枚を｜デッキの下へ、｜1枚ドロー', '使うと｜ターン終了'], astB: ['atk', '味方全員の｜攻撃力+2', '墓地を3枚除外する'], astR: ['srch', '墓地の基本キャラを｜手札に加える', 'ゲーム中1度だけ'],
     balM: ['back', '隣接する味方を｜1マス後ろへ', ''] };
   const abi = (u, k) => { const d = ABI[k + G.top(u).id] || ABI[k]; return k === 'astB' && G.rules.astaAll ? ['atk', '味方全員の｜攻撃力+2', d[2]] : d; };
   const abp = s => s.split('\n').map(l => esc(l).split('｜').map(x => `<span class="abw">${x.replace(/\d+(?:マス|体|枚|回|ターン|つ)/g, '<span class="nb">$&</span>')}</span>`).join('')).join('<br>');
