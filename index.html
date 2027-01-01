@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="7c72b4dae2"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="62beb5bfe7"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2505,8 +2505,8 @@ html.ls:has(.battle){overflow:hidden}
   const ap = () => { if (!el) return; const x = Math.max(0, Math.min(1, vv * lv)); if (g) g.gain.value = x; else el.volume = x; };
   // iPhoneは再生機の音量を変えられないので、その時だけ Web Audio を通して音量を変える
   const get = () => { if (!el) { el = new Audio(); el.loop = true; el.preload = 'auto'; el.src = src(no); el.addEventListener('playing', () => { if (inn) up(); }); el.volume = .5; const A = window.AudioContext || window.webkitAudioContext; if (el.volume === 1 && A) { try { ctx = new A(); g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g); g.connect(ctx.destination); } catch (e) { g = null; } } ap(); } return el; };
-  // 曲が替わった時は、音が出始めてから0.5秒かけて大きくする。タイトル曲は頭に0.5秒の無音があるので、その後から
-  const up = () => { inn = false; clearInterval(rise); const t0 = performance.now() + (no === 6 ? Math.max(0, 500 - el.currentTime * 1000) : 0); lv = 0; ap(); rise = setInterval(() => { lv = Math.max(0, Math.min(1, (performance.now() - t0) / 500)); ap(); if (lv === 1) { clearInterval(rise); rise = 0; } }, 25); };
+  // 曲が替わった時は、RISE 秒かけて大きくする。読み込みで遅れても音が出てから始まるよう、時計ではなく曲の進みで数える。タイトル曲は頭に0.5秒の無音があるので、その後から
+  const RISE = 1, up = () => { inn = false; clearInterval(rise); let at = el.currentTime, k = 0; lv = 0; ap(); rise = setInterval(() => { const c = el.currentTime, d = c - at; at = c; if (d > 0 && d < .4 && !(no === 6 && c < .5)) k += d; lv = Math.min(1, k / RISE); ap(); if (lv === 1) { clearInterval(rise); rise = 0; } }, 25); };
   const halt = () => { clearInterval(fade); clearInterval(rise); fade = rise = 0; if (el) { el.pause(); lv = 1; ap(); } };
   // 曲を替える。スマホは触らずに2つ目の再生を始められないので、同じ再生機の中身を入れ替える。1曲目と、パックを開けた後や部屋を出た後のタイトル曲は続きから、ほかは毎回頭から
   const pick = n => {
