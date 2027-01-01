@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="385f05f64b"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="b02a0ba5b4"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -990,6 +990,11 @@ html:not(.ls) .dlg.dmw.nr .dmg :is(.im,.im img){height:84px}
 .tab .pcm .ad{gap:0}
 .tab .pcm .ctl .re-m{display:none}.tab .pcm .ctl .msg{font-size:12.5px;line-height:1.25}.tab .pcm .ctl .row button{flex:1 1 auto;min-height:27px;padding:1px 6px;font-size:13px}
 .tab .pcm .ctl .row:has(#un){flex-wrap:nowrap}.tab .pcm .ctl .row:has(#un) button{min-width:0;padding:1px 4px;white-space:nowrap;letter-spacing:-.02em}.tab .pcm .ctl .row #un{font-size:10.5px}
+.tab .pcm .sts .tg{right:calc((100% - (100cqh - 4px)*.7156)/2 + 1px);bottom:19px;width:auto;max-width:40px;flex-flow:row wrap-reverse;justify-content:flex-end;gap:1px}
+.tab .pcm .nm{width:max-content;min-width:calc((100cqh - 4px)*.7156);max-width:calc((100cqh - 4px)*.7156 + 8px);letter-spacing:-.07em}
+.tab .pcm .ctl .msg{text-wrap:balance}
+.tab .pcm .hand .cards:has(.hc:nth-child(12)){--n:14;gap:5px}.tab .pcm .hand .cards:has(.hc:nth-child(15)){--n:17}.tab .pcm .hand .cards:has(.hc:nth-child(18)){--n:21}
+.tab .pcm .hand .cards:has(.hc:nth-child(12))::before{display:none}.tab .pcm .hand .cards:has(.hc:nth-child(12)) .hc{height:auto;width:calc((100% - (var(--n) - 1)*5px)/var(--n));flex:none}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
