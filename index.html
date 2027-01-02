@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="6223bcde80"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ae58b2dc2a"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1058,9 +1058,15 @@ html.ls:has(.battle){overflow:hidden}
 .ls .pmid{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px}.ls .pgem{position:static;transform:none;animation:none;width:34px;margin:0 auto}.ls .pgo{margin:0;min-height:54px}.ls .pgo2s{margin:0;gap:6px}
 .ls .psets{grid-template-columns:1fr 1fr;gap:8px 18px}.ls .pgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 .ls .ttl .tm{letter-spacing:.04em}
+/* 墓地・除外・スタンプ・効果は横に2つずつ、必ず2段までに収める。縦に積むと相手と自分の情報が重なり、自分のライフが隠れるため(2027-01-02) */
+.ls .battle{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.ls .side .eqs{--eh:clamp(34px,50dvh - 147px,58px)}.ls .side .eqs .eq,.ls .side:has(.effs) .eqs .eq{flex:0 1 auto;height:var(--eh);width:calc(var(--eh)*.7156);aspect-ratio:auto}
+.ls .side .info{gap:3px 4px}.ls .side .info>h3{flex:0 1 auto}.ls .side .info>span.cnt{margin-right:3px;line-height:18px}.ls .side .life{line-height:20px}
+.ls .side .info button.cnt,.ls .side .info .efks{flex:0 0 calc(50% - 2px);width:calc(50% - 2px);min-width:0;box-sizing:border-box}.ls .side .info button.cnt{padding:0 2px;text-align:center;font-size:12px;letter-spacing:-.02em}
+.ls .side .info .efks{flex-wrap:nowrap;gap:3px}.ls .side .info .efk{flex:1 1 0;min-width:0;justify-content:center;padding:0 2px;gap:3px;font-size:12px;white-space:nowrap}
+.ls .side .info .efk:not(:only-child) .es{font-size:0!important}.ls .side .info .efk:not(:only-child) .es::before{content:"↑";font-size:13px}.ls .side .info .efk.bad:not(:only-child) .es::before{content:"↓"}
 /* --- 幅の狭い・高さの低いスマホ --- */
 @media(max-width:700px){.ls .battle{grid-template-columns:122px minmax(0,1fr) 208px}}
-@media(max-height:350px){.ls .battle{padding:3px 5px}.ls .side{gap:3px}.ls .side .life{flex:0 0 auto}.ls .side .life i{display:none}.ls .side .eq,.ls .side:has(.effs) .eq{flex-basis:35px}.ls .side button.cnt{min-height:24px;height:24px;font-size:12px}.ls .side h3{font-size:13px}.ls .efk .ic{width:22px;height:22px}
+@media(max-height:350px){.ls .battle{padding:3px 5px}.ls .side{gap:3px}.ls .side .eqs{--eh:clamp(34px,50dvh - 120px,49px)}.ls .side .info>h3{flex:1 0 calc(100% - 52px);max-width:calc(100% - 52px);letter-spacing:-.03em}.ls .side .ord{font-size:10px;padding:0 3px;margin-left:3px}.ls .side .life{flex:0 0 auto}.ls .side .life b{font-size:13px}.ls .side .info #oh{font-size:11px;letter-spacing:-.05em}.ls .side .life i{display:none}.ls .side .eq,.ls .side:has(.effs) .eq{flex-basis:35px}.ls .side button.cnt{min-height:24px;height:24px;font-size:12px}.ls .side h3{font-size:13px}.ls .efk .ic{width:22px;height:22px}
 .ls .ttl nav{bottom:8px}}
 /* --- 大きい窓: 見出しと下のボタンを詰め、カードを見る場所を広く取る --- */
 .ls .ov{padding:6px}.ls .dlg{max-height:calc(100dvh - 12px)}.ls .dlg:not(.mvq):not(.dmw) h2{font-size:15px;padding:8px 14px 4px}.ls .dlg .foot{padding:5px 12px 6px}.ls .dlg .foot button{min-height:42px;padding:4px 18px}.ls .dlg .foot .act{min-width:92px}
