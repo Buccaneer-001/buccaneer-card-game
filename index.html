@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="232f16d7e0"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ea63baaf96"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -4050,7 +4050,7 @@ canvas,#art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 #fx{z-index:6}
 #art{overflow:hidden;opacity:0;-webkit-mask:linear-gradient(#0000,#000 22%,#000 70%,#0000);mask:linear-gradient(#0000,#000 22%,#000 70%,#0000)}
 #art img{position:absolute;left:50%;top:50%;height:100%;min-width:100%;object-fit:cover;transform:translate(-50%,-50%)}
-#art img.b{filter:blur(26px) brightness(.8);width:120%;height:120%;object-fit:cover}
+#art.n{-webkit-mask:none;mask:none}#art.n canvas{inset:auto;left:50%;top:50%;width:110%;height:100%;transform:translate(-50%,-50%)}#art img.b{filter:blur(26px) brightness(.8);width:120%;height:120%;object-fit:cover}
 header{grid-row:1;position:relative;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
 header img{width:min(38vw,230px)}#zoom p{color:var(--ink)}#zoom::backdrop{background:#050302f2}header nav{display:flex;gap:8px;flex:none}header button{padding:6px 12px;font-size:13px}
 #stage{grid-row:2;position:relative;touch-action:none;perspective:1300px;cursor:pointer;outline:none}
@@ -4282,7 +4282,16 @@ BF.packOpen = o => {
     d.style.cssText = `left:${x - b.left}px;top:${cy - b.top}px;width:${Math.min(w * 1.62, b.width * 1.08)}px;height:${H}px;--cc:${rgb(ti)}`; d.innerHTML = '<i class="bd"></i><i class="ln"></i>' + CTSVG; d.querySelector('svg').style.width = w * .98 + 'px'; app.append(d);
     SE.play('sr', .9); setTimeout(() => { if (d.isConnected && !d.classList.contains('out')) FX.embers(34, x, cy, { c: '255,214,140', w: w * .62, h: H * .4, v: 210, up: 26, life: 1.2, s: 5 }); }, 190); setTimeout(() => d.remove(), 1900);
   };
-  const showArt = c => { const a = $('art'); a.getAnimations({ subtree: true }).forEach(x => x.cancel()); a.replaceChildren(); a.style.opacity = 0; if (!c) return; const i = new Image(); i.alt = ''; const w = c.kind === 'awk'; i.src = w ? src('aw' + c.id) : th(c.id); if (!w) i.className = 'b'; a.append(i); a.animate([{ opacity: 0 }, { opacity: w ? .52 : .42 }], { duration: 900, fill: 'forwards', easing: 'ease-out' }); if (!FX.slow) i.animate([{ transform: 'translate(-53%,-50%) scale(1.12)' }, { transform: 'translate(-47%,-50%) scale(1.02)' }], { duration: 9000, fill: 'forwards', easing: 'ease-out' }); };
+  // 後ろの大きな絵。大きな画面では、切り抜き・ぼかし・拡大を重ねた全画面の絵をブラウザが描ききれず、途中で切れることがある。上下のぼかしと暗さまで描き込んだ小さめの1枚の canvas を、引き伸ばして動かすだけにする
+  const artCv = (im, w) => {
+    const W0 = app.clientWidth || innerWidth, H0 = app.clientHeight || innerHeight, k = Math.min(w ? 1.5 : .5, (w ? 1600 : 480) / Math.max(W0 * 1.1, H0)), cv = document.createElement('canvas'), W = cv.width = Math.max(1, W0 * 1.1 * k | 0), H = cv.height = Math.max(1, H0 * k | 0), g = cv.getContext('2d'), fit = (x, s, a, b, sw, sh) => { const q = Math.max(a / sw, b / sh); x.imageSmoothingQuality = 'high'; x.drawImage(s, (a - sw * q) / 2, (b - sh * q) / 2, sw * q, sh * q); };
+    if (w) fit(g, im, W, H, im.naturalWidth, im.naturalHeight); else { let s = im, sw = im.naturalWidth, sh = im.naturalHeight; for (const n of [160, 64, 28, 56, 120]) { const c = document.createElement('canvas'); c.width = Math.max(4, n * W / Math.max(W, H) | 0); c.height = Math.max(4, n * H / Math.max(W, H) | 0); fit(c.getContext('2d'), s, c.width, c.height, sw, sh); s = c; sw = c.width; sh = c.height; } fit(g, s, W, H, sw, sh); g.fillStyle = '#0003'; g.fillRect(0, 0, W, H); }
+    const m = g.createLinearGradient(0, 0, 0, H); for (const [p, v] of [[0, 0], [.22, 1], [.7, 1], [1, 0]]) m.addColorStop(p, `rgba(0,0,0,${v})`); g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, W, H); return cv;
+  };
+  const showArt = o.art2 ? c => {
+    const a = $('art'); a.getAnimations({ subtree: true }).forEach(x => x.cancel()); a.replaceChildren(); a.className = 'n'; a.style.opacity = 0; const k = showArt.k = {}; if (!c) return; const w = c.kind === 'awk', i = new Image(); i.src = w ? src('aw' + c.id) : th(c.id);
+    (i.decode ? i.decode() : new Promise((y, n) => { i.onload = y; i.onerror = n; })).then(() => { if (showArt.k !== k) return; const e = artCv(i, w); a.append(e); a.animate([{ opacity: 0 }, { opacity: w ? .52 : .42 }], { duration: 900, fill: 'forwards', easing: 'ease-out' }); if (!FX.slow) e.animate([{ transform: 'translate(-53%,-50%) scale(1.12)' }, { transform: 'translate(-47%,-50%) scale(1.02)' }], { duration: 9000, fill: 'forwards', easing: 'ease-out' }); }).catch(() => { });
+  } : c => { const a = $('art'); a.getAnimations({ subtree: true }).forEach(x => x.cancel()); a.replaceChildren(); a.style.opacity = 0; if (!c) return; const i = new Image(); i.alt = ''; const w = c.kind === 'awk'; i.src = w ? src('aw' + c.id) : th(c.id); if (!w) i.className = 'b'; a.append(i); a.animate([{ opacity: 0 }, { opacity: w ? .52 : .42 }], { duration: 900, fill: 'forwards', easing: 'ease-out' }); if (!FX.slow) i.animate([{ transform: 'translate(-53%,-50%) scale(1.12)' }, { transform: 'translate(-47%,-50%) scale(1.02)' }], { duration: 9000, fill: 'forwards', easing: 'ease-out' }); };
   const flip = async () => {
     const my = run, e = els[idx], c = BY[ids[idx]], [x, y] = mid(), w = e.offsetWidth / 2, h = e.offsetHeight / 2, ti = tintOf(c), inn = e.querySelector('.in'); busy = true; hurry = false; await load(src(c.id)); if (my !== run) return; if (c.rar !== 'SSR') FX.veil();
     const turn = (ms, spin, z) => anim(inn, [{ transform: 'rotateY(180deg) scale(1)' }, { transform: `rotateY(${180 - spin * .55}deg) scale(${z})`, offset: .5 }, { transform: `rotateY(${180 - spin}deg) scale(1)` }], { duration: ms, easing: 'cubic-bezier(.3,.2,.2,1)' });
@@ -4745,7 +4754,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
     function openPack(force, n = 1) {
       const s = st(), r = P.openN(s, X(), n, Date.now(), undefined, force); if (!r) return page('pack'); keep(); K.push(); closeDlg();
       const foot = `${r.neu.filter(Boolean).length ? `新しいカード ${r.neu.filter(Boolean).length}枚` : ''}${r.back ? `　重なったカード${r.dup.length}枚 → ${r.back}pt` : ''}${r.out.trophies.length ? `　トロフィー「${r.out.trophies[0].n}」` : ''}`.trim();
-      BF.packOpen({ ids: r.ids, neu: r.neu, sg: r.sg, bags: n > 1 ? r.bags : null, info: (i, at) => { const v = r.vs[at]; return { name: BF.full(i), kind: C[i].kind, el: C[i].el, rar: P.rar(i), v, vn: v ? P.VER[v].s : '' }; }, src, foot, left: s.packs, se: () => opt.se, fast: cut(), again: () => openPack(undefined, n), end: async () => { if (r.out.ranks.length && !cut()) await rankUp(r.out.ranks[r.out.ranks.length - 1]); page('pack'); } });
+      BF.packOpen({ ids: r.ids, neu: r.neu, sg: r.sg, bags: n > 1 ? r.bags : null, info: (i, at) => { const v = r.vs[at]; return { name: BF.full(i), kind: C[i].kind, el: C[i].el, rar: P.rar(i), v, vn: v ? P.VER[v].s : '' }; }, src, foot, left: s.packs, se: () => opt.se, fast: cut(), art2: !!BF.tst && BF.tst(), again: () => openPack(undefined, n), end: async () => { if (r.out.ranks.length && !cut()) await rankUp(r.out.ranks[r.out.ranks.length - 1]); page('pack'); } });
     }
 
     // ---- カードの一覧
@@ -5396,6 +5405,7 @@ c+=(fract(sin(dot(p,vec2(12.99,78.23))+t)*43758.5)-.5)*.022;if(sp>0.)c+=vec3(1.,
   // ---------- 権限は3種類。管理者(admins/{uid})、対戦テスト(testers/{uid}。第2弾のカードとカード検証テストだけ)、一般。どれも Firestore で決まる。tester() は管理者用の画面が見える人、isTst() は対戦テストの人、admOn() はそのどちらかがテストプレイ中。新しい機能は FEATS に足し、feat('名前') で出し分ける(def: サーバーに設定がない時の公開範囲、ready:false: まだ中身がない)
   const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'all' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'all' }, bld: { n: '新しいデッキ構築', def: 'admin' }, yoko: { n: 'スマホの横画面', def: 'admin' }, dice: { n: '立体のサイコロ', def: 'admin' }, cut: { n: '対戦開始のカットイン', def: 'admin' }, tno: { n: 'ターンの切り替わりに何ターン目かを表示', def: 'admin' } }; let flg = load('flags', {});
   const isAdm = () => !!(CL.on && CL.adm && CL.adm()), isTst = () => !!(CL.on && CL.role && CL.role() === 'test'), tester = () => !!BF.DEV || (isAdm() && !load('asu', false)), admOn = () => (tester() || isTst()) && load('ptmode', BF.DEV ? 'demo' : 'test') === 'test', stage = k => flg[k] || FEATS[k].def, feat = k => FEATS[k].ready !== false && (k === 'pt' && (tester() || admOn()) ? !admOn() : (admOn() && (tester() || k === 'set2')) || stage(k) === 'all'); // BF.DEV は、ポイントの試作版のページだけで付く印
+  BF.tst = () => tester(); // 管理者だけに先に見せるものの判定(パックの開封)
   // 新しいデッキ構築(js/deckb.js)が見える人。s2of: 第2弾のカードをデッキ構築で見せる人(管理者と対戦テスト。切り替えには関係なく、アカウントで決まる)
   // スマホの横画面を使う人。それ以外の人は、横にしても縦のまま(js/turn.js)。known: ログインの種類が決まった後か
   const yokoSync = known => { const v = tester() || isTst() || stage('yoko') === 'all'; if (window.YOKO && (v || known)) YOKO.set(v); };
