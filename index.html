@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="d1eb1303e3"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="e6fa6f2ef3"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -130,8 +130,7 @@ body:has(#layer>*) #vfx{opacity:.15}
 .ttl{position:relative;height:100vh;height:100dvh;min-height:420px;overflow:hidden;background:#0b0907;isolation:isolate}
 /* 四隅の飾りをつぶさないように、角はそのままの比率で、間だけを画面に合わせて伸ばす */
 .tbg{position:absolute;inset:0;border-style:solid;border-width:17vw;border-image:var(--m) 220 fill stretch}@media(min-aspect-ratio:1/1){.tbg{border-width:min(8.6vw,15vh);border-image:var(--p) 220 fill stretch}}
-.tfog{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;opacity:.62;-webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}.tfog i{position:absolute;top:-10%;left:0;height:120%;width:calc(100% + 1100px);background:var(--fog) 0 0/1100px 1100px;animation:fog 46s linear infinite}.tfog i+i{background-size:700px 700px;width:calc(100% + 700px);opacity:.6;animation:fog2 34s linear infinite}
-@keyframes fog{to{transform:translateX(-1100px)}}@keyframes fog2{from{transform:translateX(-700px)}}
+.tfog{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.62}
 .tsp i{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 9px 2px var(--c);opacity:0;animation:spk var(--t) linear var(--d) infinite}@keyframes spk{0%{transform:none;opacity:0}12%{opacity:.75}65%{opacity:.4}100%{transform:translate(var(--x),-92vh);opacity:0}}
 .tart{position:absolute;inset:0 0 250px;container-type:size;display:grid;place-items:center}.tlg{position:relative;width:min(80cqw,178cqh);aspect-ratio:1024/481;margin-bottom:2cqh}@media(min-aspect-ratio:1/1){.tlg{width:min(46cqw,165cqh)}}
 .tgm{position:absolute;left:39.06%;top:0;width:21.88%;animation:flt 6s ease-in-out infinite alternate}.tgm img,.tnm img{display:block;width:100%}.tnm{position:absolute;left:0;bottom:0;width:100%}
@@ -5790,9 +5789,26 @@ c+=(fract(sin(dot(p,vec2(12.99,78.23))+t)*43758.5)-.5)*.022;if(sp>0.)c+=vec3(1.,
     } catch (e) { console.warn(e); busy(false); msg({ ...TNG, nf: 'その合言葉の部屋はありません。', self: '自分で作った部屋には入れません。', full: 'その部屋は、もう対戦が始まっています。' }[e.message] || (e.code === 'permission-denied' ? 'Firebaseのルールに部屋の設定がまだありません。' : '部屋に入れませんでした。インターネットを確かめてください。')); } };
   }
   const ABOUT = ['現在開発中のアプリなので日々アップデートしていきます。', 'このカードゲームは実物のカードを購入することができます。', '※カードのデザインにはAIは使用しておらず、全て実物をカメラで撮影した写真を使用しています。'];
+  // タイトルの流れる霧。小さなcanvasに描いて引き伸ばす(画面より大きな絵を2枚流すと、4Kの画面で数百MBを使うため)
+  let fogI = null;
+  function fogRun() {
+    const c = app.querySelector('.tfog'); if (!c || c.dataset.on) return; c.dataset.on = 1;
+    const g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; if (!fogI) { fogI = new Image(); fogI.src = src('title-fog'); }
+    let W = 0, H = 0, D = 1, m = null, last = -99;
+    const lay = (S, x, a) => { g.globalAlpha = a; for (let y = -.1 * H; y < H; y += S) for (let u = x; u < W; u += S) g.drawImage(fogI, u, y, S, S); };
+    const step = t => {
+      if (!c.isConnected) return; if (!still) requestAnimationFrame(step); if (document.hidden || t - last < 30) return; last = t;
+      const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+      if (w !== W || h !== H) { W = w; H = h; D = Math.min(1, Math.sqrt(5e5 / (W * H))); c.width = W * D; c.height = H * D; g.setTransform(D, 0, 0, D, 0, 0); m = g.createRadialGradient(0, 0, 0, 0, 0, 1); m.addColorStop(.55, '#000'); m.addColorStop(1, '#0000'); }
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); const s = still ? 0 : t / 1000; lay(1100, -(s / 46 % 1) * 1100, 1); lay(700, -700 + (s / 34 % 1) * 700, .6);
+      g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.save(); g.translate(W / 2, H / 2); g.scale(W / 2, H / 2); g.fillStyle = m; g.fillRect(-1.01, -1.01, 2.02, 2.02); g.restore();
+    };
+    if (fogI.complete && fogI.naturalWidth) requestAnimationFrame(step); else fogI.addEventListener('load', () => requestAnimationFrame(step), { once: true });
+  }
   function title() {
     closeDlg(); scrollTo(0, 0); const R = (a, b) => (a + Math.random() * (b - a)).toFixed(1), sparks = Array.from({ length: 22 }, (_, i) => `<i style="left:${R(3, 97)}%;--s:${R(2, 5)}px;--c:${['#ff6a4d', '#ffd27a', '#9be36b', '#6f8bff'][i % 4]};--x:${R(-50, 50)}px;--t:${R(9, 18)}s;--d:-${R(0, 18)}s"></i>`).join('');
-    app.innerHTML = `<main class="ttl" style="${['m', 'p', 'fog', 'gem', 'logo'].map(k => `--${k}:url(${src('title-' + k)})`).join(';')}"><div class="tbg" aria-hidden="true"></div><div class="tfog" aria-hidden="true"><i></i><i></i></div><div class="tsp" aria-hidden="true">${sparks}</div><div class="tart" aria-hidden="true"><div class="tlg"><div class="tgm"><i></i><img src="${src('title-gem')}" alt=""><b></b></div><div class="tnm"><img src="${src('title-logo')}" alt=""><b></b></div></div></div><h1 class="vh">THE BUCCANEER FANTASY</h1>
+    requestAnimationFrame(fogRun);
+    app.innerHTML = `<main class="ttl" style="${['m', 'p', 'fog', 'gem', 'logo'].map(k => `--${k}:url(${src('title-' + k)})`).join(';')}"><div class="tbg" aria-hidden="true"></div><canvas class="tfog" aria-hidden="true"></canvas><div class="tsp" aria-hidden="true">${sparks}</div><div class="tart" aria-hidden="true"><div class="tlg"><div class="tgm"><i></i><img src="${src('title-gem')}" alt=""><b></b></div><div class="tnm"><img src="${src('title-logo')}" alt=""><b></b></div></div></div><h1 class="vh">THE BUCCANEER FANTASY</h1>
 <div class="tsnd">${NW.btn()}${acctBtn()}${sndBtns()}</div><nav aria-label="メニュー"><button id="tg" class="tm main">ゲームを始める</button><button id="tt" class="tm">チュートリアル<small>ルールを覚えながら練習の対戦</small></button><button id="tz" class="tm">詰めバトル<small>このターンで勝つ方法を考える問題</small></button><a id="tw" class="tm" href="https://www.buccaneer-fantasy.com/" target="_blank" rel="noopener">このカードゲームについて<small>ホームページを別のタブで開きます</small></a><button id="ta" class="tm">このアプリについて</button></nav></main>`;
     $('#tg').onclick = () => { scrollTo(0, 0); home(); }; $('#tt').onclick = () => tutorial(0); $('#tz').onclick = puzList; $('#ta').onclick = about; sndOn(); music();
   }
