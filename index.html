@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="ae58b2dc2a"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="e06744fa60"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -2552,27 +2552,44 @@ html.ls:has(.battle){overflow:hidden}
 })();
 </script><script>// 対戦中のBGM。曲は bgm.m4a、bgm10.m4a、bgm11.m4a の3曲から、対戦ごとに決まる乱数(seed)で1曲選ぶ(main)。同じ対戦の間は、ほかの曲に替わって戻っても、画面を読み込み直しても、オンラインの相手の画面でも同じ曲になる。自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a、タイトル画面と最初のページは bgm7.m4a、パックを開けている間は bgm8.m4a、対人戦の部屋で対戦が始まるのを待つ間は bgm9.m4a(bgm2 とこの2つは、つなぎ目が目立たないよう、同じ曲を3〜4回つないである)。1ファイル版では BF.BGM、BF.BGM2〜BF.BGM11 に埋め込み。終わりまで流れたら最初に戻る。
 (function () {
-  let el = null, want = false, fade = 0, inn = true, hold = false, due = 0, tm = 0, from = 0, no = 0, vv = 1, lv = 1, g = null, ctx = null; const pos = Array(11).fill(0), MAIN = [0, 9, 10], main = s => MAIN[Math.abs(Math.floor(+s || 0)) % 3], src = n => { const k = n ? n + 1 : ''; return window.BF['BGM' + k] || `bgm${k}.m4a${[1, 2, 3, 4, 5, 6, 7].includes(n) ? '?v=2' : ''}`; };
-  const ap = () => { if (!el) return; const x = Math.max(0, Math.min(1, vv * lv)); if (g) g.gain.value = x; else el.volume = x; };
-  // iPhoneは再生機の音量を変えられないので、その時だけ Web Audio を通して音量を変える
-  const get = () => { if (!el) { el = new Audio(); el.loop = true; el.preload = 'auto'; el.src = src(no); el.addEventListener('playing', go2); el.addEventListener('seeked', open); el.volume = .5; const A = window.AudioContext || window.webkitAudioContext; if (el.volume === 1 && A) { try { ctx = new A(); g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g); g.connect(ctx.destination); } catch (e) { g = null; } } ap(); } return el; };
-  // 曲が替わった時は、0.8秒おいてから曲に入る。iPhoneは触った時でないと再生を始められないので、先に音を消して再生し、時間が来たら始める所へ戻して音を出す。タイトル曲は頭の0.5秒の無音を飛ばし、1.2秒おいてから0.5秒かけて大きくする(曲の進みで数える)
-  let fi = 0; const arm = () => { const w = no === 6 ? 1200 : 800; clearTimeout(tm); lv = 0; ap(); due = performance.now() + w; tm = setTimeout(go2, w); };
-  const go2 = () => { if (!inn || !el || el.paused || el.readyState < 3 || performance.now() < due - 5) return; inn = false; hold = true; el.currentTime = no === 6 ? Math.max(.5, from) : from; setTimeout(open, 400); }; // まだ読み込み中の時は、playing が来てから入る
-  const open = () => { if (!hold) return; hold = false; if (no !== 6) { lv = 1; return ap(); } const t = el.currentTime; clearInterval(fi); fi = setInterval(() => { lv = Math.max(0, Math.min(1, (el.currentTime - t) / .5)); if (lv === 1 || el.currentTime < t) { lv = 1; clearInterval(fi); } ap(); }, 20); };
-  const halt = () => { clearInterval(fade); clearInterval(fi); clearTimeout(tm); fade = 0; hold = false; if (el) { el.pause(); lv = 1; ap(); } };
+  let el = null, want = false, fade = 0, inn = true, busy = false, wait = false, ok = false, asked = false, seq = 0, due = 0, from = 0, no = 0, vv = 1, lv = 1, fi = 0, g = null, ctx = null; const pos = Array(11).fill(0), MAIN = [0, 9, 10], main = s => MAIN[Math.abs(Math.floor(+s || 0)) % 3], key = n => 'BGM' + (n ? n + 1 : ''), file = n => `bgm${n ? n + 1 : ''}.m4a${[1, 2, 3, 4, 5, 6, 7].includes(n) ? '?v=2' : ''}`, sl = t => new Promise(r => setTimeout(r, t));
+  const ap = () => { if (!el) return; const x = Math.max(0, Math.min(1, vv * lv)); if (g) { g.gain.cancelScheduledValues(0); if (lv) g.gain.setTargetAtTime(x, ctx.currentTime, .008); else g.gain.setValueAtTime(0, ctx.currentTime); } else el.volume = x; };
+  // 曲は丸ごと読み込んでから鳴らす。公開先(Cloudflare)は音楽ファイルの途中からの読み込みに応じないので、そのまま流すと、始める所への移動が頭に戻されたり、途中で詰まったりする。読み込めない時だけ、ファイルをそのまま流す
+  const LD = {}, url = n => BF[key(n)] || (LD[n] = LD[n] || fetch(file(n)).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => BF[key(n)] = BF[key(n)] || URL.createObjectURL(b)).catch(() => file(n)).finally(() => { delete LD[n]; }));
+  // 無音の短い音。iPhoneは触った時に一度再生した再生機でないと、後から自動で鳴らせない
+  const SIL = 'data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  // iPhoneは再生機の音量を変えられないので、その時だけ Web Audio を通して音量を変える。latencyHint: 場面が替わって画面の処理が重い時も音が途切れないよう、ためを多めにとる
+  const get = () => { if (!el) { el = new Audio(); el.preload = 'auto'; el.volume = .5; const A = window.AudioContext || window.webkitAudioContext; if (el.volume === 1 && A) { try { ctx = new A({ latencyHint: 'playback' }); g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g); g.connect(ctx.destination); } catch (e) { g = null; } } ap(); } return el; };
+  const ev = (t, test) => new Promise(r => { if (test()) return r(); const f = () => { if (test()) { clearInterval(i); el.removeEventListener(t, f); r(); } }, i = setInterval(f, 50); el.addEventListener(t, f); setTimeout(() => { clearInterval(i); el.removeEventListener(t, f); r(); }, 4000); });
+  // 曲が替わった時は、0.8秒おいてから曲に入る。タイトル曲は頭の0.5秒の無音を飛ばし、1.2秒おいてから0.5秒かけて大きくする。待つ間に、止めたまま始める所まで進めておき、時間が来てから再生する(鳴らしながら移動すると、音が二重になったり途切れたりする)
+  const gap = () => { due = performance.now() + (no === 6 ? 1200 : 800); };
+  const begin = async () => {
+    const k = ++seq, n = no, at = n === 6 ? Math.max(.5, from) : from, off = () => k !== seq; busy = true; wait = false; gap(); bless();
+    let u = await url(n); if (off()) return; el.loop = true;
+    for (let i = 0; i < 4; i++) { if (i === 3) u = file(n); el.src = u; await ev('loadedmetadata', () => off() || el.readyState > 0 || el.error); if (off()) return; if (!el.error) break; await sl(60); if (off()) return; } // まれに読み込みに失敗するので、やり直す
+    if (at && u !== file(n)) { el.currentTime = at; await ev('seeked', () => off() || !el.seeking); } await ev('canplaythrough', () => off() || el.readyState > 3); if (off()) return;
+    while (performance.now() < due) { await sl(Math.max(0, due - performance.now())); if (off()) return; } busy = false; wait = true; go();
+  };
+  // 実際に鳴らす。画面に触る前は断られるので、次に触った時にまた試す
+  const go = () => { const k = seq; lv = no === 6 ? 0 : 1; ap(); el.play().then(() => { if (k !== seq) return; ok = true; wait = false; inn = false; if (no === 6) { const t = performance.now(); clearInterval(fi); fi = setInterval(() => { lv = Math.min(1, (performance.now() - t) / 500); if (lv === 1) clearInterval(fi); ap(); }, 20); } }).catch(() => {}); };
+  const bless = () => { if (ok || el.src && el.src !== SIL) return; el.src = SIL; el.play().then(() => { ok = true; }).catch(() => {}); };
+  const halt = () => { clearInterval(fade); clearInterval(fi); seq++; fade = 0; busy = wait = false; if (el) { el.pause(); lv = 1; ap(); } };
   // 曲を替える。スマホは触らずに2つ目の再生を始められないので、同じ再生機の中身を入れ替える。対戦中の曲と、パックを開けた後や部屋を出た後のタイトル曲は続きから、ほかは毎回頭から
   const pick = n => {
-    n = +n; if (n === no) return; const was = no; no = n; if (!el) return; const go = !el.paused && !fade; pos[was] = !MAIN.includes(was) && !(was === 6 && (n === 7 || n === 8)) ? 0 : inn ? from : el.currentTime; halt(); inn = true; from = pos[n]; if (n) pos[n] = 0; el.src = src(n); if (go) set(true);
+    n = +n; if (n === no) return; const was = no; no = n; if (!el) return; const on = (busy || wait || !el.paused) && !fade; pos[was] = !MAIN.includes(was) && !(was === 6 && (n === 7 || n === 8)) ? 0 : inn ? from : el.currentTime; halt(); inn = true; from = pos[n]; if (n) pos[n] = 0; if (on) set(true);
   };
-  // v:流すかどうか soft:だんだん小さくして止める
-  const set = (v, soft) => {
-    v = !!v; if (v && !document.hidden) { want = true; if (fade) { clearInterval(fade); fade = 0; lv = 1; ap(); if (inn) arm(); } get(); if (ctx && ctx.state !== 'running') ctx.resume(); if (el.paused) { if (inn) arm(); const p = el.play(); if (p) p.catch(() => {}); } return; } // 画面に触る前は再生を断られることがある。次に触った時にまた試す
-    if (!v) want = false; if (!el || el.paused) return; if (!soft || document.hidden) return halt(); if (fade) return; clearTimeout(tm); clearInterval(fi); fade = setInterval(() => { lv -= .05; if (lv <= 0) halt(); else ap(); }, 60);
+  // v:流すかどうか soft:だんだん小さくして止める touch:画面に触った時
+  const set = (v, soft, touch) => {
+    v = !!v; if (v && !document.hidden) {
+      want = true; get(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (fade) { clearInterval(fade); fade = 0; lv = 1; ap(); }
+      if (wait) { if (!touch) return; if (!asked) { asked = true; const k = seq; el.play().catch(() => {}); el.pause(); gap(); setTimeout(() => { if (k === seq && wait) go(); }, due - performance.now()); } else if (performance.now() >= due) go(); return; }
+      if (busy) return bless(); if (inn) begin(); else if (el.paused) el.play().catch(() => {}); return;
+    }
+    if (!v) want = false; if (!el) return; if (!soft || document.hidden || el.paused || inn) return halt(); if (fade) return; clearInterval(fi); fade = setInterval(() => { lv -= .05; if (lv <= 0) halt(); else ap(); }, 60);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else if (want) set(true); }); // 画面を見ていない間は止め、戻ったら続きから
-  addEventListener('pagehide', halt); for (const k of ['click', 'touchend']) document.addEventListener(k, () => { if (want) set(true); }); // iPhoneは絵の部分を触っても click が来ないので touchend も見る
-  window.BF.bgm = { vol: v => { vv = v; ap(); }, set, pick, top: s => { const m = main(s); for (const i of MAIN) pos[i] = 0; if (el) { halt(); inn = true; from = 0; if (no !== m) { no = m; el.src = src(m); } else el.currentTime = 0; } else no = m; }, main, el: get, no: () => no };
+  addEventListener('pagehide', halt); for (const k of ['click', 'touchend']) document.addEventListener(k, () => { if (want) set(true, false, true); }); // iPhoneは絵の部分を触っても click が来ないので touchend も見る
+  window.BF.bgm = { vol: v => { vv = v; ap(); }, set, pick, top: s => { const m = main(s); for (const i of MAIN) pos[i] = 0; if (el) { halt(); inn = true; from = 0; } no = m; }, main, el: get, no: () => no };
 })();
 </script><script>// 光・煙・火の粉の演出。画面全体に重ねた1枚の canvas に描き、動くものがない時は止まる。
 (function () {
