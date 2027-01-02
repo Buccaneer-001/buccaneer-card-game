@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="8952d81b11"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="992b2952bc"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1015,6 +1015,16 @@ html:not(.ls) .dlg.dmw.nr .dmg :is(.im,.im img){height:84px}
 .nwt h3{margin:10px 0 12px;font-size:19px;line-height:1.5;word-break:auto-phrase}.nwt .nwp{margin:0 0 16px;font-size:14.5px;line-height:1.85;color:#e8dfcd;white-space:pre-wrap;overflow-wrap:anywhere}.nwe{list-style:none;margin:0;padding:0}.nwe li{display:flex;gap:12px;padding:10px 0;border-top:1px solid #3d3020;font-size:13.5px;line-height:1.7;color:#e0d5bf}.nwe img{flex:none;width:52px;height:auto;align-self:flex-start;border-radius:3px}.nwe b{display:block;color:#f0dba8}
 .gfo textarea{display:block;width:100%;min-width:0;padding:9px 10px;font:16px/1.6 var(--sans);color:#fff;background:#140f0b;border:1px solid #6d5630;border-radius:6px;resize:vertical}.gfo textarea:focus{outline:2px solid #ffd77a;outline-offset:1px}
 @media(max-width:560px){.nwv .pseg button{flex:1 1 auto;padding:4px 3px;font-size:11.5px;letter-spacing:-.05em}.nwd .foot button{padding-left:10px;padding-right:10px}}
+/* 立体のサイコロ(dice.js)。板は演出の画面いっぱいに敷き、文字はその上に置く */
+.fx .d3h{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.d3c{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.d3h .dz,.d3h .vs,.d3h p,.d3h .tapn{position:relative}
+.d3h .duel{gap:min(12vw,110px)}.d3h .dz .dd{width:min(24vw,112px);height:min(24vw,112px);margin:min(5vw,22px) 0;animation:none}
+.fx .d3h .dz span,.fx .d3h .vs{text-shadow:0 2px 6px #000,0 0 14px #000}
+.d3h .dz b{opacity:0;transform:scale(1.5);text-shadow:0 2px 6px #000,0 0 14px #000}.d3h .dz.done b{opacity:1;transform:none;transition:opacity .16s,transform .2s cubic-bezier(.2,1.3,.5,1)}
+.d3h .dz.win,.d3h .dz.lose{filter:none;opacity:1}
+.d3h .d1{width:112px;height:112px;margin-bottom:22px}.fx .d3h p{opacity:0}.fx .d3h.done p{opacity:1;transition:opacity .15s}
+@media(max-height:480px){.d3h .dz .dd{width:84px;height:84px;margin:8px 0}.d3h .d1{width:84px;height:84px;margin-bottom:8px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -2664,6 +2674,104 @@ html.ls:has(.battle){overflow:hidden}
     clear: () => { P = []; J = []; }, size: () => [P.length, J.length, raf], calm
   };
   window.BF.vfx = V;
+})();
+</script><script>// 立体のサイコロ。落ちて弾んで転がる動きを先に計算し、止まった時に上を向く面に、決まっている目を割り当てる(目は変わらない)。
+// BF.dice.roll(重ねる場所, [{ el: 止まる場所, n: 目, dark: 黒いサイコロか, from: [横, 奥行き] 転がってくる側 }], { rate, rest }) → 使えない端末では null
+(function () {
+  const r = .24, H = 1 - r, IN = 1 / .667, DT = 1 / 240, { sqrt, sin, cos, abs, max, min, hypot, PI } = Math, rd = (a, b) => a + Math.random() * (b - a);
+  const qm = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  const qn = q => { const l = hypot(...q); return q.map(v => v / l); }, ax = (x, y, z, a) => { const l = hypot(x, y, z) || 1, s = sin(a / 2) / l; return [x * s, y * s, z * s, cos(a / 2)]; };
+  const mat = ([x, y, z, w]) => [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]; // 列ごと
+  const mix = (a, b, k) => { const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1; return qn(a.map((v, i) => v * (1 - k) + b[i] * s * k)); };
+  const CO = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? H : -H, i & 2 ? H : -H, i & 4 ? H : -H]);
+  // 立方体を自分に重ねる24通りの向き
+  const S24 = (() => { const o = [], st = [[0, 0, 0, 1]]; while (st.length) { const q = st.pop(); if (o.some(p => abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3]) > .99)) continue; o.push(q); st.push(qm(q, ax(1, 0, 0, PI / 2)), qm(q, ax(0, 1, 0, PI / 2))); } return o; })();
+  const NV = { 1: [0, 1, 0], 6: [0, -1, 0], 2: [0, 0, 1], 5: [0, 0, -1], 3: [1, 0, 0], 4: [-1, 0, 0] }, upOf = (q, n) => { const m = mat(q), v = NV[n]; return m[1] * v[0] + m[4] * v[1] + m[7] * v[2]; };
+  // 1回分の動き。角の8つの球が床に当たるたびに、跳ね返りと摩擦を計算する
+  function sim(dx, dz) {
+    const sp = rd(15, 19), p = [0, rd(3.4, 4.8), 0], v = [dx * sp, rd(-9, -4), dz * sp], k = sp / 1.5; let q = qn([rd(-1, 1), rd(-1, 1), rd(-1, 1), rd(-1, 1)]); const w = [dz * k + rd(-4, 4), rd(-6, 6), -dx * k + rd(-4, 4)], F = [];
+    for (let i = 0; i < 480; i++) {
+      if (!(i & 1)) F.push([...p, ...q]);
+      v[1] -= 62 * DT; const m = mat(q), P = CO.map(c => [m[0] * c[0] + m[3] * c[1] + m[6] * c[2], m[1] * c[0] + m[4] * c[1] + m[7] * c[2] - r, m[2] * c[0] + m[5] * c[1] + m[8] * c[2]]).filter(c => p[1] + c[1] < .004);
+      const v0 = P.map(c => v[1] + w[2] * c[0] - w[0] * c[2]), J = P.map(() => [0, 0, 0]);
+      for (let t = 0; t < 8 && P.length; t++) P.forEach((c, j) => {
+        for (let a = 0; a < 3; a++) { // 0=上下 1=横 2=奥
+          const d = a ? a === 1 ? [1, 0, 0] : [0, 0, 1] : [0, 1, 0], x = [c[1] * d[2] - c[2] * d[1], c[2] * d[0] - c[0] * d[2], c[0] * d[1] - c[1] * d[0]], u = v[0] * d[0] + v[1] * d[1] + v[2] * d[2] + w[0] * x[0] + w[1] * x[1] + w[2] * x[2], K = 1 + IN * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]), o = J[j][a];
+          const g = a ? 0 : v0[j] < -2.5 ? -.42 * v0[j] : max(0, -(p[1] + c[1])) * 24; let z = o + (g - u) / K; const lim = .34 * J[j][0]; z = a ? max(-lim, min(lim, z)) : max(0, z); J[j][a] = z; const e = z - o;
+          for (let b = 0; b < 3; b++) { v[b] += d[b] * e; w[b] += x[b] * e * IN; }
+        }
+      });
+      if (P.length) for (let b = 0; b < 3; b++) w[b] *= .9975;
+      for (let b = 0; b < 3; b++) p[b] += v[b] * DT; const W = hypot(...w); if (W > 1e-6) q = qn(qm(ax(...w, W * DT), q));
+      if (P.length > 3 && hypot(...v) < .5 && W < .6) { const u = max(...[1, 2, 3, 4, 5, 6].map(n => upOf(q, n))); if (u > .9995) { F.push([...p, ...q]); return F; } }
+    }
+    return null;
+  }
+  // 止まった時の目が n になるように模様の向きを決め、止まる場所を原点に合わせる
+  function plan(n, [dx, dz]) {
+    let b = null, bs = -1e9; const t0 = performance.now(); for (let i = 0; i < 60 && (i < 8 || !b || performance.now() - t0 < 14); i++) { const a = rd(-.16, .16), F = sim(dx * cos(a) - dz * sin(a), dx * sin(a) + dz * cos(a)); if (!F) continue; const s = -abs(F.length / 120 - 1.12) * 10 + min(0, hypot(F[F.length - 1][0], F[F.length - 1][2]) - 9); if (s > bs) { bs = s; b = F; } } if (!b) return null;
+    const e = b[b.length - 1], q = e.slice(3), ok = S24.filter(s => upOf(qm(q, s), n) > .99), s = ok[Math.random() * ok.length | 0], m = mat(q), c = [0, 1, 2].map(i => m[i * 3 + 1]), k = c.findIndex(v => abs(v) > .9), g = c[k] > 0 ? 1 : -1, u = [0, 1, 2].map(i => m[k * 3 + i] * g), flat = qn(qm(ax(-u[2], 0, u[0], Math.acos(min(1, u[1]))), q)), L = b.length;
+    return b.map((f, i) => { const z = max(0, 1 - (L - 1 - i) / 12); return { p: [f[0] - e[0], f[1] + (1 - e[1]) * z, f[2] - e[2]], q: qm(mix(f.slice(3), flat, z), s) }; });
+  }
+  const VS = `#version 300 es
+in vec3 a;uniform mat4 M;uniform mat3 R;uniform vec3 T;uniform float G;out vec3 L,W;void main(){L=a;W=G>.5?a:R*a+T;gl_Position=M*vec4(W,1.);}`;
+  const FS = `#version 300 es
+precision highp float;in vec3 L,W;out vec4 o;uniform mat3 R,Q[2];uniform vec3 T,C[2],E;uniform float G,K,A,N[2],B;
+const vec3 S=vec3(-.40,.80,.44);const float r=${r};
+float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float sd(vec3 p){vec3 q=abs(p)-(1.-r);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float shade(vec3 P,int i){vec3 l=normalize(S),d=C[i]-P;float b=dot(d,l);if(length(d-l*b)>3.)return 1.;vec3 p=(P-C[i])*Q[i],e=l*Q[i];float t=.04,s=1.;for(int j=0;j<26;j++){float k=sd(p+e*t);s=min(s,.5+.5*k/(.13*t+.02));if(s<0.||t>b+3.)break;t+=clamp(k,.05,.7);}s=clamp(s,0.,1.);return s*s*(3.-2.*s);}
+void main(){vec3 l=normalize(S);
+if(G>.5){float s=1.,u=1.,g=0.;vec3 w=vec3(0);for(int i=0;i<2;i++){if(N[i]<-1.5)continue;float f=clamp(1.3-C[i].y*.1,0.,1.);s*=mix(1.,shade(W,i),f);float d=length(W.xz-C[i].xz),y=max(C[i].y-1.,0.);u*=1.-.62*exp(-d*d/(1.5+y*2.))/(1.+y*1.6);g+=max(N[i],0.)*exp(-d*d/7.);}
+float a=1.-(.42+.58*s)*u;a*=A;vec3 c=vec3(.95,.66,.28)*g*.34*A*(.35+.65*s);o=vec4(c,a);return;}
+vec3 n=normalize(L-clamp(L,-(1.-r),1.-r)),a=abs(L);vec2 v;vec3 X,Y;int k;
+if(a.y>=a.x&&a.y>=a.z){v=L.xz;X=vec3(1,0,0);Y=vec3(0,0,1);k=L.y>0.?1:6;}else if(a.z>=a.x){v=L.xy;X=vec3(1,0,0);Y=vec3(0,1,0);k=L.z>0.?2:5;}else{v=L.yz;X=vec3(0,1,0);Y=vec3(0,0,1);k=L.x>0.?3:4;}
+float s=.47,z=k==1?.27:.172;vec2 c=vec2(9);
+#define P(q) if(length(v-(q))<length(c))c=v-(q);
+if(k%2==1){P(vec2(0))}if(k>1){P(vec2(s))P(vec2(-s))}if(k>3){P(vec2(s,-s))P(vec2(-s,s))}if(k==6){P(vec2(s,0))P(vec2(-s,0))}
+float d=length(c)/z,w=fwidth(d)+.02,i=1.-smoothstep(1.-w,1.+w,d),rim=smoothstep(1.22,1.02,d)*(1.-i);
+float m=ns(L*2.3+K*7.)*.6+ns(L*6.1)*.28+ns(L*vec3(30,7,30))*.12,ed=smoothstep(.0,.9,length(max(abs(L)-(1.-r),0.))/r-.95);
+vec3 bn=mix(vec3(.56,.47,.34),vec3(.83,.765,.64),smoothstep(.18,.72,m)),dk=mix(vec3(.030,.030,.036),vec3(.085,.080,.086),m),al=mix(bn,dk,K),pc=mix(k==1?vec3(.30,.035,.025):vec3(.035,.028,.022),k==1?vec3(.50,.10,.07):vec3(.70,.63,.50),K);
+al*=1.+ed*mix(-.12,1.2,K);n=normalize(n-i*.95*(X*c.x+Y*c.y)/z*min(d,1.)+rim*.22*(X*c.x+Y*c.y)/z);al=mix(al,pc*(.55+.45*d*d),i);
+n=R*n;vec3 V=normalize(E-W),hh=normalize(l+V),rf=reflect(-V,n);float df=max(dot(n,l),0.),oc=smoothstep(-.4,1.6,W.y)*.75+.25,sh=1.;for(int j=0;j<2;j++)if(length(C[j]-T)>.01&&N[j]>-1.5)sh*=shade(W,j);
+float gl=mix(38.,70.,K),sp=pow(max(dot(n,hh),0.),gl)*mix(.34,.62,K),fr=pow(1.-max(dot(n,V),0.),4.);
+vec3 am=mix(vec3(.10,.085,.07),vec3(.34,.37,.43),n.y*.5+.5)*oc,env=mix(vec3(.05,.04,.035),vec3(.42,.46,.54),smoothstep(-.1,.9,rf.y))*oc;
+vec3 q=al*(am+vec3(1.12,1.02,.86)*df*sh)+vec3(1.,.95,.85)*sp*sh*(1.-i*.4)+env*(mix(.05,.11,K)+fr*.45);
+q*=1.+.16*max(B,0.)+.42*min(B,0.);q+=vec3(.9,.6,.22)*max(B,0.)*(.05+fr*.5);q=q/(1.+q*.28);o=vec4(pow(max(q,0.),vec3(1./2.0)),1.)*A;}`;
+  let X = null, bad = false;
+  function gl() {
+    if (bad) return null; if (X && !X.g.isContextLost()) return X;
+    const cv = document.createElement('canvas'), g = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!g) { bad = true; return null; }
+    const pr = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); g.attachShader(pr, o); if (!g.getShaderParameter(o, g.COMPILE_STATUS) && !g.isContextLost()) console.warn(g.getShaderInfoLog(o)); }
+    g.bindAttribLocation(pr, 0, 'a'); g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) { bad = !g.isContextLost(); return null; } g.useProgram(pr);
+    const e = [], t = [-1]; for (let i = 1; i < 7; i++) t.push(-H - r * Math.tan(PI / 4 * (1 - i / 6))); const a = [...t, ...t.map(v => -v).reverse()], pt = (f, u, v) => { const p = [0, 0, 0]; p[f >> 1] = f & 1 ? 1 : -1; p[((f >> 1) + 1) % 3] = u; p[((f >> 1) + 2) % 3] = v; const c = p.map(x => max(-H, min(H, x))), d = p.map((x, i) => x - c[i]), l = hypot(...d); return c.map((x, i) => x + d[i] / l * r); };
+    for (let f = 0; f < 6; f++) for (let i = 0; i < a.length - 1; i++) for (let j = 0; j < a.length - 1; j++) { const q = [pt(f, a[i], a[j]), pt(f, a[i + 1], a[j]), pt(f, a[i + 1], a[j + 1]), pt(f, a[i], a[j + 1])]; for (const k of [0, 1, 2, 0, 2, 3]) e.push(...q[k]); }
+    const n = e.length / 3, B = 90; e.push(-B, 0, -B, B, 0, -B, B, 0, B, -B, 0, -B, B, 0, B, -B, 0, B); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(e), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 3, g.FLOAT, false, 0, 0); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    const U = {}; for (const k of ['M', 'R', 'T', 'G', 'Q', 'C', 'E', 'K', 'A', 'N', 'B']) U[k] = g.getUniformLocation(pr, k); return X = { cv, g, U, n };
+  }
+  function roll(host, D, { rate = 1, rest } = {}) {
+    const x = gl(), P = x && D.map(d => plan(d.n, d.from)); if (!x || P.some(p => !p)) return null; const { cv, g, U } = x, W = host.clientWidth, Hh = host.clientHeight, z = min(2, devicePixelRatio || 1, sqrt(2.6e6 / (W * Hh || 1))); if (!W || !Hh) return null;
+    // 画面を縦に固定して回している時も合うように、回す前の位置で測る
+    const pos = e => { let a = e.offsetWidth / 2, b = e.offsetHeight / 2, n = e; while (n && n !== host) { a += n.offsetLeft; b += n.offsetTop; n = n.offsetParent; } return [a, b]; }, at = D.map(d => pos(d.el)), u = D[0].el.offsetWidth / 2.5, cx = at.reduce((s, a) => s + a[0], 0) / at.length, cy = at.reduce((s, a) => s + a[1], 0) / at.length;
+    const Z = 30, an = 1.08, sA = sin(an), cA = cos(an), f = u * Z, E = [0, 1 + Z * sA, Z * cA]; // 見下ろす角度は約62度
+    const M = new Float32Array(16), ox = 2 * cx / W - 1, oy = 1 - 2 * cy / Hh;
+    { const R = [1, 0, 0], V = [0, cA, -sA], Fw = [0, -sA, -cA], dt = a => -(a[0] * E[0] + a[1] * E[1] + a[2] * E[2]), nr = 2, fr = 140; for (let i = 0; i < 4; i++) { const c = a => i < 3 ? a[i] : dt(a), w = c(Fw); M[i * 4] = 2 * f / W * c(R) + ox * w; M[i * 4 + 1] = 2 * f / Hh * c(V) + oy * w; M[i * 4 + 2] = (fr + nr) / (fr - nr) * w - (i === 3 ? 2 * fr * nr / (fr - nr) : 0); M[i * 4 + 3] = w; } }
+    const to = at.map(([a, b]) => { const X0 = (a - cx) / f, Y0 = (cy - b) / f, d = [X0, Y0 * cA - sA, -Y0 * sA - cA], t = (1 - E[1]) / d[1]; return [E[0] + d[0] * t, E[2] + d[2] * t]; });
+    cv.width = W * z; cv.height = Hh * z; cv.className = 'd3c'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv); g.viewport(0, 0, cv.width, cv.height);
+    const LN = P.map(p => (p.length - 1) / 120), T = max(...LN), N = [-2, -2], tone = D.map(() => 0); let t = 0, l = 0, done = false, glow = 0;
+    const draw = now => {
+      if (cv.parentNode !== host) return; if (!host.isConnected) { cv.remove(); return; } if (g.isContextLost()) { cv.remove(); if (!done) { done = true; if (rest) rest(); } return; }
+      const d = l ? min(.05, (now - l) / 1000) * rate : 0; l = now; t += d; if (t >= T + .04 && !done) { done = true; if (rest) (rest() || []).forEach((v, i) => tone[i] = v); } if (done) glow = min(1, glow + d * 4);
+      const Q = [], C = [], A = min(1, t / .07); for (let i = 0; i < 2; i++) { const p = P[i]; if (!p) { Q.push(1, 0, 0, 0, 1, 0, 0, 0, 1); C.push(0, -50, 0); continue; } const k = max(0, min(p.length - 1, (t - (T - LN[i])) * 120)), a = p[k | 0], b = p[min(p.length - 1, (k | 0) + 1)], m = k % 1; Q.push(...mat(mix(a.q, b.q, m))); C.push(a.p[0] + (b.p[0] - a.p[0]) * m + to[i][0], a.p[1] + (b.p[1] - a.p[1]) * m, a.p[2] + (b.p[2] - a.p[2]) * m + to[i][1]); N[i] = tone[i] * glow; }
+      g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.uniformMatrix4fv(U.M, false, M); g.uniformMatrix3fv(U.Q, false, Q); g.uniform3fv(U.C, C); g.uniform1fv(U.N, N); g.uniform3f(U.E, ...E); g.uniform1f(U.A, A);
+      g.disable(g.DEPTH_TEST); g.uniform1f(U.G, 1); g.drawArrays(g.TRIANGLES, x.n, 6); g.enable(g.DEPTH_TEST); g.uniform1f(U.G, 0);
+      D.forEach((o, i) => { g.uniformMatrix3fv(U.R, false, Q.slice(i * 9, i * 9 + 9)); g.uniform3f(U.T, C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); g.uniform1f(U.K, o.dark ? 1 : 0); g.uniform1f(U.B, N[i]); g.drawArrays(g.TRIANGLES, 0, x.n); });
+      if (!done || glow < 1) requestAnimationFrame(draw);
+    };
+    draw(performance.now()); return { T, cv };
+  }
+  window.BF.dice = { roll, plan, up: (q, n) => upOf(q, n) };
 })();
 </script><script>// カードを使った時の演出。アイテム・伝説・装備で、背景・現れ方・消え方がすべて違う。
 // 色はくすんだ金属・煙・灰でまとめ、背景には使ったカード自身の写真を暗くぼかして敷く。
@@ -5023,7 +5131,7 @@ window.BF.qr = (t, l = "M") => { const q = qrcode(0, l); q.addData(t); q.make();
   // ---------- アカウント。ログインすると、デッキ・設定・対戦の記録をサーバーに保存し、ほかの端末と同じデータで遊べる(js/cloud.js)
   const CL = BF.cloud || { on: false }, acctBtn = () => CL.on ? `<button id="acct" class="tbgm ${CL.user() ? 'in' : ''}">${CL.user() ? esc(load('nick', '') || 'アカウント') : 'ログイン'}</button>` : '';
   // ---------- 権限は3種類。管理者(admins/{uid})、対戦テスト(testers/{uid}。第2弾のカードとカード検証テストだけ)、一般。どれも Firestore で決まる。tester() は管理者用の画面が見える人、isTst() は対戦テストの人、admOn() はそのどちらかがテストプレイ中。新しい機能は FEATS に足し、feat('名前') で出し分ける(def: サーバーに設定がない時の公開範囲、ready:false: まだ中身がない)
-  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'all' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'all' }, bld: { n: '新しいデッキ構築', def: 'admin' }, yoko: { n: 'スマホの横画面', def: 'admin' } }; let flg = load('flags', {});
+  const FEATS = { mats: { n: 'プレイマットの変更', def: 'admin' }, set2: { n: '第2弾のカード', def: 'admin', lock: true }, pt: { n: 'ポイント・トロフィー・ショップ', def: 'all' }, pvp: { n: '対人戦(ポイントの機能を全員にした後、Lv4以上の人が遊べる)', def: 'all' }, bld: { n: '新しいデッキ構築', def: 'admin' }, yoko: { n: 'スマホの横画面', def: 'admin' }, dice: { n: '立体のサイコロ', def: 'admin' } }; let flg = load('flags', {});
   const isAdm = () => !!(CL.on && CL.adm && CL.adm()), isTst = () => !!(CL.on && CL.role && CL.role() === 'test'), tester = () => !!BF.DEV || (isAdm() && !load('asu', false)), admOn = () => (tester() || isTst()) && load('ptmode', BF.DEV ? 'demo' : 'test') === 'test', stage = k => flg[k] || FEATS[k].def, feat = k => FEATS[k].ready !== false && (k === 'pt' && (tester() || admOn()) ? !admOn() : (admOn() && (tester() || k === 'set2')) || stage(k) === 'all'); // BF.DEV は、ポイントの試作版のページだけで付く印
   // 新しいデッキ構築(js/deckb.js)が見える人。s2of: 第2弾のカードをデッキ構築で見せる人(管理者と対戦テスト。切り替えには関係なく、アカウントで決まる)
   // スマホの横画面を使う人。それ以外の人は、横にしても縦のまま(js/turn.js)。known: ログインの種類が決まった後か
@@ -5947,7 +6055,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     render(); if (e.t === 'ng') return toast(e.s); if (e.t === 'over') { record(); forget(); music(); snd(G.winner !== ME ? 'lose' : 'win'); await finale(G.winner === ME); return over(); }
     if (e.t === 'turn') { if (e.p === ME) snd('turn'); const T = opt.fast ? 800 : 1150; return flash(`<div class="turnb ${e.p !== ME ? 'b' : ''}" role="status" style="--T:${T}ms"><strong>${e.p !== ME ? '相手のターン' : 'あなたのターン'}</strong></div>`, opt.fast ? T / FAST : T, 'clear top tfx', d => { vf.keep = true; const q = box(d.querySelector('.turnb')), w = Math.min(innerWidth * .62, 620), c = e.p !== ME ? 'blue' : 'gold'; vf.flare(innerWidth / 2, q.top, w, c, T / 1000 * .8); vf.flare(innerWidth / 2, q.bottom, w, c, T / 1000 * .8); vf.keep = false; }); } if (e.t === 'start') { snd('draw'); last.w.forEach((o, k) => { if (o.z === 'hand') last.w.set(k, { ...o, z: 'deck' }); }); if (match.first === undefined && !CUT()) await duel(); motion(); return flash(`<div class="first ${G.first !== ME ? 'b' : 'a'}" role="status"><p>あなたは</p><strong>${G.first !== ME ? '後攻' : '先攻'}</strong><p>${FOE()}は${G.first !== ME ? '先攻' : '後攻'}です</p><p class="cpd">${FOE()}のデッキ: ${esc(match.decks[OP].name)}</p></div>`, opt.fast ? 2600 : 1800, '', d => { const q = box(d.querySelector('strong')); setTimeout(() => vf.flare(innerWidth / 2, q.bottom - 4, Math.min(innerWidth * .7, 620), G.first !== ME ? 'blue' : 'gold', 1.5), 160); }); }
     if (e.t === 'devil' && CUT()) { snd('draw'); return flash(`<p>悪魔の取引<br>${who(e.p)}が${e.cards.length}枚を混ぜて、デッキの上に置いた</p>`, 1500); } if (e.t === 'devil') { const mine = e.p === ME && !(NET && NET.spec), n = e.cards.length; snd('draw'); return flash(`<p class="dvh">悪魔の取引</p><div class="dvs ${mine ? 'dvm' : ''} dv${n}" style="--dv:${opt.fast ? 1.5 : 2.6}s">${e.cards.map((x, i) => `<div class="dvc dc${i}"><img class="bk" src="${src('back')}" alt="">${mine ? `<img class="fc" src="${src(x.id)}" alt="">` : ''}</div>`).join('')}</div><p class="dvt">${mine ? '選んだ' : ''}${n}枚を混ぜて、デッキの上に置きます</p>`, opt.fast ? 1500 : 2600, 'dvfx'); }
-    if (e.t === 'dice') { snd('dice'); return flash(`<div class="roll">${die(e.n)}</div><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p>`, 1050, 'nt'); }
+    if (e.t === 'dice') { snd('dice'); if (feat('dice') && !vf.calm() && BF.dice) return dice3(e); return flash(`<div class="roll">${die(e.n)}</div><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p>`, 1050, 'nt'); }
     if (e.t === 'hdes') { snd('draw'); render(); await settle(); if (e.p !== ME && !(NET && NET.spec)) return; const ws = e.p === ME && !(NET && NET.spec) ? 'あなた' : esc(G.P[e.p].name), gone = x => e.cards.some(y => y.uid === x.uid); return flash(`<p class="hdh">${nb('宵闇の手: ', `${ws}の手札から`, `見られた${e.seen.length}枚`)}</p><div class="crow hdl" style="${rowSt(e.seen.length, .34, 32)}">${e.seen.map(x => `<figure class="${gone(x) ? 'hdg' : 'hdk'}">${img(x.id)}<figcaption>${gone(x) ? '捨てられた' : '手札に残る'}</figcaption></figure>`).join('')}</div><p><span class="nb">捨てられたカード: </span><b>${e.cards.map(x => esc(BF.full(x.id))).join('、')}</b></p>`, 0, 'hdx', null, null, true); }
     if (e.t === 'strip') { render(); await settle(); return stripFx(e.u, e.x); }
     if (e.t === 'show') { if (e.p !== ME) { snd('draw'); return flash(`${crow(e.cards, 'gts')}<p>${nb(`${esc(FOE())}が`, 'このカードを', '手札に加えました')}</p>`, 2000, 'nt'); } return settle(); }
@@ -6065,8 +6173,12 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
     a.style.zIndex = 4; a.animate([{ transform: 'none' }, { transform: `translate(${-dx / n * 8}px,${-dy / n * 8}px)`, offset: .25 }, { transform: `translate(${dx / n * 26}px,${dy / n * 26}px) scale(1.05)`, offset: .55 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }); vf.bolt(p, q, c, e.r === 'miss' ? .34 : .19, e.r === 'miss'); await wait(190);
     if (e.r === 'ok') { vf.slash(q, c); vf.burst(q.left + q.width / 2, q.top + q.height / 2, c, 70, 1.2); vf.shake($('.board'), 1); b.animate([{ filter: 'brightness(3.2)' }, { filter: 'none' }], { duration: 320 }); } if (e.r === 'hit') { vf.guard(q, p); vf.shake(b, .5); }
   }
+  // 立体のサイコロ。自分は手前から白、相手は奥から黒が転がってくる。使えない端末では止まった絵で目を出す
+  const d3from = me => innerWidth > innerHeight * 1.2 ? (me ? [.72, -.69] : [-.72, .69]) : (me ? [.34, -.94] : [-.34, .94]), roll3 = (h, D, rest) => { let k = null; try { k = BF.dice.roll(h, D, { rate: opt.fast ? SPD : 1, rest }); } catch (e) { console.warn(e); } if (!k) { D.forEach(o => { o.el.innerHTML = die(o.n); }); rest(); } };
+  const duel3 = (a, b) => flash(`<div class="d3h"><div class="duel"><div class="dz me"><span>あなた</span><i class="dd" role="img" aria-label="サイコロ ${a}"></i><b>${a > b ? '先攻' : '後攻'}</b></div><em class="vs">VS</em><div class="dz cpu"><span>${esc(FOE())}</span><i class="dd" role="img" aria-label="サイコロ ${b}"></i><b>${b > a ? '先攻' : '後攻'}</b></div></div><small class="tapn">タップで飛ばす</small></div>`, opt.fast ? 2700 : 2300, 'clear duelx', d => { const z = [...d.querySelectorAll('.dz')]; roll3(d.querySelector('.d3h'), z.map((e, i) => ({ el: e.querySelector('.dd'), n: [a, b][i], dark: !!i, from: d3from(!i) })), () => { z.forEach((e, i) => e.classList.add('done', (a > b) === !i ? 'win' : 'lose')); return a > b ? [1, -1] : [-1, 1]; }); });
+  const dice3 = e => flash(`<div class="d3h"><i class="d1" role="img" aria-label="サイコロ ${e.n}"></i><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p></div>`, opt.fast ? 2700 : 2200, 'nt', d => { const h = d.querySelector('.d3h'); roll3(h, [{ el: h.querySelector('.d1'), n: e.n, dark: e.p !== ME, from: d3from(e.p === ME) }], () => { h.classList.add('done'); return []; }); });
   // 先攻・後攻を決めるサイコロ。2人が同時に振り、大きい目が先攻。押すと飛ばせる
-  const duel = () => { const R = () => 1 + Math.floor(Math.random() * 6); let a = R(), b = R(); while (a === b) b = R(); if ((a > b) !== (G.first === ME)) [a, b] = [b, a]; snd('dice');
+  const duel = () => { const R = () => 1 + Math.floor(Math.random() * 6); let a = R(), b = R(); while (a === b) b = R(); if ((a > b) !== (G.first === ME)) [a, b] = [b, a]; snd('dice'); if (feat('dice') && !vf.calm() && BF.dice) return duel3(a, b);
     return flash(`<div class="duel"><div class="dz me"><span>あなた</span><i class="dd">${die(R())}</i><b></b></div><em>VS</em><div class="dz cpu"><span>${esc(FOE())}</span><i class="dd">${die(R())}</i><b></b></div></div><small class="tapn">タップで飛ばす</small>`, vf.calm() ? 900 : 1700, 'clear duelx', d => { const z = [...d.querySelectorAll('.dz')], n = [a, b]; let k = 0; const t = setInterval(() => { if (!d.isConnected) return clearInterval(t); z.forEach(e => e.querySelector('.dd').innerHTML = die(R())); if (++k >= (vf.calm() ? 1 : 8)) { clearInterval(t); z.forEach((e, i) => { e.querySelector('.dd').innerHTML = die(n[i]); e.querySelector('b').textContent = n[i] > n[1 - i] ? '先攻' : '後攻'; e.classList.add('done', n[i] > n[1 - i] ? 'win' : 'lose'); }); } }, 75); }); };
   // 勝敗が決まった時の大きな表示
   const finale = win => flash(`<div class="fin ${win ? '' : 'lose'}" role="status"><i></i><strong>${win ? '勝利' : '敗北'}</strong></div>`, CUT() ? 1800 : opt.fast ? 4000 : 2600, 'dark', () => { if (CUT()) return; const x = innerWidth / 2, y = innerHeight / 2, w = Math.min(innerWidth * .75, 760); if (win) { vf.flare(x, y + 58, w, 'gold', 2.2); setTimeout(() => { vf.burst(x, y, 'gold', 120, 1.7); vf.flare(x, y + 58, w, 'gold', 2); }, 1240); } else { vf.smoke({ left: x - w / 2, top: y - 90, width: w, height: 180 }, '30,30,46', 34); vf.flare(x, y + 58, w * .7, 'blue', 2.4); } });
