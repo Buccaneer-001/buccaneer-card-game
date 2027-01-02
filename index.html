@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="992b2952bc"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><meta name="bf-build" content="3e2d628ecf"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><title>THE BUCCANEER FANTASY 対戦</title><meta name="description" content="THE BUCCANEER FANTASY のカード対戦ゲーム。デッキを選んでCPUと対戦できます。"><style>:root{--bg:#14110e;--bg2:#1f1a15;--bg3:#2c251d;--line:#4a3f31;--ink:#efe6d4;--dim:#b3a58d;--red:#c2483a;--olive:#a5a04a;--gold:#f2cf3c;--teal:#3fa79b;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);-webkit-text-size-adjust:100%}
 button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
@@ -1019,12 +1019,13 @@ html:not(.ls) .dlg.dmw.nr .dmg :is(.im,.im img){height:84px}
 .fx .d3h{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
 .d3c{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
 .d3h .dz,.d3h .vs,.d3h p,.d3h .tapn{position:relative}
-.d3h .duel{gap:min(12vw,110px)}.d3h .dz .dd{width:min(24vw,112px);height:min(24vw,112px);margin:min(5vw,22px) 0;animation:none}
+.d3h .duel{gap:min(7vw,34px)}.d3h .dz .dd{width:min(24vw,112px);height:min(24vw,112px);margin:min(5vw,22px) 0;animation:none}
 .fx .d3h .dz span,.fx .d3h .vs{text-shadow:0 2px 6px #000,0 0 14px #000}
 .d3h .dz b{opacity:0;transform:scale(1.5);text-shadow:0 2px 6px #000,0 0 14px #000}.d3h .dz.done b{opacity:1;transform:none;transition:opacity .16s,transform .2s cubic-bezier(.2,1.3,.5,1)}
 .d3h .dz.win,.d3h .dz.lose{filter:none;opacity:1}
+.d3h .duel~.tapn{position:absolute;left:50%;top:calc(50% + min(36vw,150px));transform:translateX(-50%);margin:0;white-space:nowrap}
 .d3h .d1{width:112px;height:112px;margin-bottom:22px}.fx .d3h p{opacity:0}.fx .d3h.done p{opacity:1;transition:opacity .15s}
-@media(max-height:480px){.d3h .dz .dd{width:84px;height:84px;margin:8px 0}.d3h .d1{width:84px;height:84px;margin-bottom:8px}}
+@media(max-height:480px){.d3h .duel~.tapn{top:auto;bottom:10px}.d3h .dz .dd{width:84px;height:84px;margin:8px 0}.d3h .d1{width:84px;height:84px;margin-bottom:8px}}
 </style><script>// PCの画面の縦横比を16:9に固定する。1280x720で作った画面を、ウィンドウに収まる大きさへ全体ごと拡大・縮小する。
 // 長さ(px・vw・vh)を「基準の長さ×倍率」に書き換え、@mediaは1280x720の画面として判定する。スマホでは何もしない。
 (function () {
@@ -2758,6 +2759,9 @@ q*=1.+.16*max(B,0.)+.42*min(B,0.);q+=vec3(.9,.6,.22)*max(B,0.)*(.05+fr*.5);q=q/(
     const M = new Float32Array(16), ox = 2 * cx / W - 1, oy = 1 - 2 * cy / Hh;
     { const R = [1, 0, 0], V = [0, cA, -sA], Fw = [0, -sA, -cA], dt = a => -(a[0] * E[0] + a[1] * E[1] + a[2] * E[2]), nr = 2, fr = 140; for (let i = 0; i < 4; i++) { const c = a => i < 3 ? a[i] : dt(a), w = c(Fw); M[i * 4] = 2 * f / W * c(R) + ox * w; M[i * 4 + 1] = 2 * f / Hh * c(V) + oy * w; M[i * 4 + 2] = (fr + nr) / (fr - nr) * w - (i === 3 ? 2 * fr * nr / (fr - nr) : 0); M[i * 4 + 3] = w; } }
     const to = at.map(([a, b]) => { const X0 = (a - cx) / f, Y0 = (cy - b) / f, d = [X0, Y0 * cA - sA, -Y0 * sA - cA], t = (1 - E[1]) / d[1]; return [E[0] + d[0] * t, E[2] + d[2] * t]; });
+    // 2個が近くに止まるので、途中で重なる転がり方は選び直す
+    const near = () => { const [a, b] = P, n = max(a.length, b.length); let m = 9; for (let i = 0; i < n; i++) { const p = a[max(0, i - n + a.length)].p, q = b[max(0, i - n + b.length)].p; m = min(m, hypot(p[0] + to[0][0] - q[0] - to[1][0], p[1] - q[1], p[2] + to[0][1] - q[2] - to[1][1])); } return m; };
+    if (P[1]) for (let i = 0; i < 6 && near() < 2.75; i++) P[i & 1] = plan(D[i & 1].n, D[i & 1].from) || P[i & 1];
     cv.width = W * z; cv.height = Hh * z; cv.className = 'd3c'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv); g.viewport(0, 0, cv.width, cv.height);
     const LN = P.map(p => (p.length - 1) / 120), T = max(...LN), N = [-2, -2], tone = D.map(() => 0); let t = 0, l = 0, done = false, glow = 0;
     const draw = now => {
@@ -2769,7 +2773,7 @@ q*=1.+.16*max(B,0.)+.42*min(B,0.);q+=vec3(.9,.6,.22)*max(B,0.)*(.05+fr*.5);q=q/(
       D.forEach((o, i) => { g.uniformMatrix3fv(U.R, false, Q.slice(i * 9, i * 9 + 9)); g.uniform3f(U.T, C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); g.uniform1f(U.K, o.dark ? 1 : 0); g.uniform1f(U.B, N[i]); g.drawArrays(g.TRIANGLES, 0, x.n); });
       if (!done || glow < 1) requestAnimationFrame(draw);
     };
-    draw(performance.now()); return { T, cv };
+    draw(performance.now()); return { T, cv, near: P[1] ? near() : 9 };
   }
   window.BF.dice = { roll, plan, up: (q, n) => upOf(q, n) };
 })();
@@ -6175,7 +6179,7 @@ ${e.length ? `<div class="warn"><ul>${e.map(w => `<li>${esc(w)}</li>`).join('')}
   }
   // 立体のサイコロ。自分は手前から白、相手は奥から黒が転がってくる。使えない端末では止まった絵で目を出す
   const d3from = me => innerWidth > innerHeight * 1.2 ? (me ? [.72, -.69] : [-.72, .69]) : (me ? [.34, -.94] : [-.34, .94]), roll3 = (h, D, rest) => { let k = null; try { k = BF.dice.roll(h, D, { rate: opt.fast ? SPD : 1, rest }); } catch (e) { console.warn(e); } if (!k) { D.forEach(o => { o.el.innerHTML = die(o.n); }); rest(); } };
-  const duel3 = (a, b) => flash(`<div class="d3h"><div class="duel"><div class="dz me"><span>あなた</span><i class="dd" role="img" aria-label="サイコロ ${a}"></i><b>${a > b ? '先攻' : '後攻'}</b></div><em class="vs">VS</em><div class="dz cpu"><span>${esc(FOE())}</span><i class="dd" role="img" aria-label="サイコロ ${b}"></i><b>${b > a ? '先攻' : '後攻'}</b></div></div><small class="tapn">タップで飛ばす</small></div>`, opt.fast ? 2700 : 2300, 'clear duelx', d => { const z = [...d.querySelectorAll('.dz')]; roll3(d.querySelector('.d3h'), z.map((e, i) => ({ el: e.querySelector('.dd'), n: [a, b][i], dark: !!i, from: d3from(!i) })), () => { z.forEach((e, i) => e.classList.add('done', (a > b) === !i ? 'win' : 'lose')); return a > b ? [1, -1] : [-1, 1]; }); });
+  const duel3 = (a, b) => flash(`<div class="d3h"><div class="duel"><div class="dz me"><span>あなた</span><i class="dd" role="img" aria-label="サイコロ ${a}"></i><b>${a > b ? '先攻' : '後攻'}</b></div><div class="dz cpu"><span>${esc(FOE())}</span><i class="dd" role="img" aria-label="サイコロ ${b}"></i><b>${b > a ? '先攻' : '後攻'}</b></div></div><small class="tapn">タップで飛ばす</small></div>`, opt.fast ? 2700 : 2300, 'clear duelx', d => { const z = [...d.querySelectorAll('.dz')]; roll3(d.querySelector('.d3h'), z.map((e, i) => ({ el: e.querySelector('.dd'), n: [a, b][i], dark: !!i, from: d3from(!i) })), () => { z.forEach((e, i) => e.classList.add('done', (a > b) === !i ? 'win' : 'lose')); return a > b ? [1, -1] : [-1, 1]; }); });
   const dice3 = e => flash(`<div class="d3h"><i class="d1" role="img" aria-label="サイコロ ${e.n}"></i><p>${esc(e.why)}<br>サイコロの目は ${e.n}</p></div>`, opt.fast ? 2700 : 2200, 'nt', d => { const h = d.querySelector('.d3h'); roll3(h, [{ el: h.querySelector('.d1'), n: e.n, dark: e.p !== ME, from: d3from(e.p === ME) }], () => { h.classList.add('done'); return []; }); });
   // 先攻・後攻を決めるサイコロ。2人が同時に振り、大きい目が先攻。押すと飛ばせる
   const duel = () => { const R = () => 1 + Math.floor(Math.random() * 6); let a = R(), b = R(); while (a === b) b = R(); if ((a > b) !== (G.first === ME)) [a, b] = [b, a]; snd('dice'); if (feat('dice') && !vf.calm() && BF.dice) return duel3(a, b);
