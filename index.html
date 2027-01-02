@@ -2467,6 +2467,9 @@ html.ls:has(.battle){overflow:hidden}
 (function () {
   const A = window.AudioContext || window.webkitAudioContext, R = 44100, PI2 = Math.PI * 2;
   let ac, out, on = true, sv = 1; const buf = {}, job = {}, live = {};
+  // 対戦開始のカットインの音。ElevenLabsで作った音を1つのファイルに並べてあり、[始まり, 長さ](秒)で切り出す。使う人(カットインが出る人)だけが読み込む
+  const SP = { vs_slam: [0.15, 2.2], vs_burn: [2.5, 1.5], vs_ring: [4.15, 1.75], vs_card: [6.05, 0.558], vs_card2: [6.758, 0.62], vs_name: [7.528, 0.74], vs_aw: [8.418, 2.1], vs_cut: [10.668, 1.0] }; let spr = null;
+  const cutout = async k => { spr = spr || fetch(window.BF.VSE || 'vs.m4a?v=1').then(r => { if (!r.ok) throw Error('vs.m4a ' + r.status); return r.arrayBuffer(); }).then(d => new Promise((a, b) => ac.decodeAudioData(d, a, b))); const a = await spr.catch(e => { spr = null; throw e; }), [t, n] = SP[k], f = a.sampleRate, b = ac.createBuffer(a.numberOfChannels, Math.round(n * f), f); for (let c = 0; c < a.numberOfChannels; c++) b.getChannelData(c).set(a.getChannelData(c).subarray(Math.round(t * f), Math.round(t * f) + b.length)); return b; };
   let sd = 1; const rnd = () => { sd ^= sd << 13; sd ^= sd >>> 17; sd ^= sd << 5; return (sd >>> 0) / 4294967296; }, nz = () => rnd() * 2 - 1;
   const at = (P, u) => { const n = P.length - 1, i = Math.min(n - 1, u * n | 0), f = u * n - i; return n ? P[i] + (P[i + 1] - P[i]) * f : P[0]; }; // 折れ線
 
@@ -2540,13 +2543,6 @@ html.ls:has(.battle){overflow:hidden}
     ptsum: [1.4, .22, 1.3, k => { k.thud(0, 1.4, 190, 52, .16, .3, .7); k.struck(0, .6, STONE, .4); k.puff(0, .7, .8); k.breath(.03, 1.1, .8, [293.7, 440, 587.3], { a: .12, k: 2 }); k.grit(.02, .7, 60, .4); k.room(.22, 1.3); }],
     // 階級が上がる・景品が現れる。煙がふくらみ、0.6秒で光が満ちる
     rank: [2.8, .24, 1.3, k => { k.air(0, .62, .8, [90, 210], { type: 'lp', a: .9, k: .6, turb: .6 }); k.air(0, .6, .6, [400, 1800, 4200], { a: .92, k: .5, q: .7, pan: [-.6, .3] }); k.thud(.6, 1.5, 200, 44, .28, .35, .8); k.struck(.6, .5, STONE, .4); k.puff(.6, 1.2, 1); k.breath(.6, 2, 1.7, [146.8, 293.7, 440, 587.3, 880], { a: .1, k: 1.8, q: 44 }); k.grit(.62, 1.4, 110, .5, { early: 1.3 }); k.room(.28, 2); }],
-    // ---- 対戦開始のカットイン(vs.js)。落ちてくる、燃え広がる、カードが叩きつけられる、名前が切り込む、覚醒の炎が上がる、画面が割れる
-    vs_slam: [2.6, .3, 1.6, k => { k.air(0, .15, .9, [300, 1800, 5200], { a: .9, k: .8, q: .7 }); k.thud(.14, 1.9, 210, 38, .42, .4, .9); k.thud(.145, 1, 420, 90, .07, .2, 1); k.struck(.14, .7, STONE, .5); k.air(.14, 1, 1, [170, 70], { type: 'lp', a: .03, k: 1.7, turb: .7 }); k.air(.14, .08, 1.5, [7000, 1800], { a: .02, q: .4 }); k.puff(.15, 1.2, 1); k.grit(.17, 1, 90, .5, { lo: 600, hi: 5000, size: .007 }); k.room(.34, 2); }],
-    vs_burn: [1.9, .17, 1.4, k => { k.air(0, .35, 1, [400, 1500, 900], { a: .12, k: 1.6, q: .4, turb: .8 }); k.air(.02, 1.6, 1.2, [120, 260, 180, 90], { type: 'lp', a: .3, k: 1.5, turb: 1 }); k.air(.05, 1.5, .8, [700, 2600, 4200, 1600], { a: .35, k: 1.6, q: .4, turb: 1, pan: [-.6, .6], wet: .4 }); k.grit(0, 1.6, 260, .8, { lo: 1400, hi: 8000, early: 1.2, size: .003 }); k.room(.2, 1.2); }],
-    vs_card: [2, .3, 1.6, k => { k.air(0, .16, .9, [900, 4200, 7000], { a: .85, k: .8, q: .9, pan: [.5, 0] }); k.thud(.15, 1.7, 260, 48, .22, .3, .9); k.struck(.15, .8, WOOD, .3); k.struck(.15, .35, PLATE, .5, .6); k.air(.15, .09, 1.8, [6500, 1700], { a: .02, q: .4 }); k.puff(.155, .9, 1); k.breath(.16, 1.5, .7, [293.7, 440, 587.3], { a: .06, k: 2 }); k.grit(.17, 1, 110, .7, { lo: 1800, hi: 9500 }); k.room(.26, 1.4); }],
-    vs_name: [1.1, .17, 1.4, k => { k.air(0, .16, 1.3, [1400, 6200, 9000], { a: .6, k: 1, q: .9, pan: [-.9, .2] }); k.air(.12, .16, 1.1, [9000, 5200, 1600], { a: .3, k: 1, q: .9, pan: [.9, -.2] }); k.struck(.1, .5, PLATE, .4, .8); k.thud(.1, .8, 240, 80, .07, .2, .7); k.room(.2, .9); }],
-    vs_aw: [2.4, .2, 1.4, k => { k.air(0, .5, 1, [90, 240], { type: 'lp', a: .7, k: 1, turb: .8 }); k.thud(.16, 1.2, 150, 42, .3, .35, .7); k.air(.05, 1.9, 1, [500, 2400, 3200, 900], { a: .16, k: 1.8, q: .4, turb: .9, pan: [.5, -.5], wet: .5 }); k.breath(.15, 2, 1.3, [146.8, 220, 293.7, 440], { a: .16, k: 1.8, q: 44 }); k.grit(.1, 1.5, 150, .5, { lo: 1800, hi: 8500 }); k.room(.3, 1.8); }],
-    vs_cut: [1.6, .25, 1.5, k => { k.air(0, .2, 1.4, [1600, 7200, 9500], { a: .55, k: 1, q: 1, pan: [-.9, .9] }); k.struck(.06, .5, [[2100, .09, .7], [3300, .07, .6], [4700, .05, .5]], .5, .8); k.thud(.1, 1.3, 230, 52, .18, .3, .8); k.air(.12, .8, .9, [3800, 1100, 320], { a: .05, k: 1.8, q: .5, wet: .5 }); k.puff(.12, .8, .7); k.room(.26, 1.4); }],
     // ---- パック開封
     pk_tap: [.2, .08, 1.1, k => { k.air(0, .05, .34, [5200, 7600], { a: .55, k: 1.2, q: .7, turb: .1, wet: 0 }); k.thud(.046, .6, 330, 150, .014, 0, .5); k.struck(.046, .75, [[430, .012, .7], [790, .009, .7], [1370, .006, .5]], 0, .2); }],
     // 封が少しずつ裂ける
@@ -2566,7 +2562,7 @@ html.ls:has(.battle){overflow:hidden}
   };
 
   const render = k => { const [len, loud, drive, f] = SND[k]; sd = 7919 + k.length * 131 + k.charCodeAt(0) * 977; const x = kit(len); f(x); return x.end(loud, drive); };
-  const load = k => job[k] || (job[k] = new Promise(ok => setTimeout(async () => { while (window.BF.vs && window.BF.vs.busy > Date.now()) await new Promise(r => setTimeout(r, 200)); /* 対戦開始のカットインが動いている間は作らない(画面が引っかかるため) */ try { const [l, r] = render(k), b = ac.createBuffer(2, l.length, R); b.getChannelData(0).set(l); b.getChannelData(1).set(r); buf[k] = b; } catch (e) { console.warn(e); delete job[k]; } ok(buf[k]); }, 30)));
+  const load = k => job[k] || (job[k] = new Promise(ok => setTimeout(async () => { if (SP[k]) { try { buf[k] = await cutout(k); } catch (e) { console.warn(e); delete job[k]; } return ok(buf[k]); } while (window.BF.vs && window.BF.vs.busy > Date.now()) await new Promise(r => setTimeout(r, 200)); /* 対戦開始のカットインが動いている間は作らない(画面が引っかかるため) */ try { const [l, r] = render(k), b = ac.createBuffer(2, l.length, R); b.getChannelData(0).set(l); b.getChannelData(1).set(r); buf[k] = b; } catch (e) { console.warn(e); delete job[k]; } ok(buf[k]); }, 30)));
   const boot = () => {
     if (!A) return false;
     if (!ac) { ac = new A(); out = ac.createGain(); out.gain.value = .6 * sv; const l = ac.createDynamicsCompressor(); l.threshold.value = -8; l.ratio.value = 5; out.connect(l); l.connect(ac.destination); (async () => { for (const k of ['tap', 'play', 'turn', 'ok', 'hit', 'miss', 'awaken', 'win', 'lose', 'pt', 'ptsum', 'rank']) await load(k); })(); }
@@ -2576,7 +2572,7 @@ html.ls:has(.battle){overflow:hidden}
   document.addEventListener('visibilitychange', () => { if (document.hidden && ac) ac.suspend(); }); // 画面を見ていない間は鳴らさない
   window.BF.sound = {
     vol: v => { sv = v; if (out) out.gain.value = .6 * v; }, on: v => { on = v; if (v) boot(); else if (ac) ac.suspend(); }, keys: Object.keys(SND), make: load, ready: () => !!ac, render,
-    play: (k, rt, v) => { try { if (!on || document.hidden || !SND[k] || !boot()) return; window.BF.sound.last = k; if (buf[k]) return start(k, rt, v); const t = Date.now(); load(k).then(() => { if (on && !document.hidden && buf[k] && Date.now() - t < 250) start(k, rt, v); }); } catch (e) { console.warn(e); } }
+    play: (k, rt, v) => { try { if (!on || document.hidden || !(SND[k] || SP[k]) || !boot()) return; window.BF.sound.last = k; if (buf[k]) return start(k, rt, v); const t = Date.now(); load(k).then(() => { if (on && !document.hidden && buf[k] && Date.now() - t < 250) start(k, rt, v); }); } catch (e) { console.warn(e); } }
   };
 })();
 </script><script>// 対戦中のBGM。曲は bgm.m4a、bgm10.m4a、bgm11.m4a の3曲から、対戦ごとに決まる乱数(seed)で1曲選ぶ(main)。同じ対戦の間は、ほかの曲に替わって戻っても、画面を読み込み直しても、オンラインの相手の画面でも同じ曲になる。自分のライフが0枚の間は bgm2.m4a、負けた後は bgm3.m4a、勝った後は bgm4.m4a、相手のライフが0枚の間は bgm5.m4a、お互い0枚の間は bgm6.m4a、タイトル画面と最初のページは bgm7.m4a、パックを開けている間は bgm8.m4a、対人戦の部屋で対戦が始まるのを待つ間は bgm9.m4a(bgm2 とこの2つは、つなぎ目が目立たないよう、同じ曲を3〜4回つないである)。1ファイル版では BF.BGM、BF.BGM2〜BF.BGM11 に埋め込み。終わりまで流れたら最初に戻る。
@@ -5192,7 +5188,7 @@ c+=(fract(sin(dot(p,vec2(12.99,78.23))+t)*43758.5)-.5)*.022;if(sp>0.)c+=vec3(1.,
     const L = (W * (wide ? .74 : .80) - w) / 2 - 12; if (L > 16) for (const k of [-1, 1]) { const a = W / 2 + k * (w / 2 + 12), q = x.createLinearGradient(a, 0, a + k * L, 0); q.addColorStop(0, '#d8bd86'); q.addColorStop(1, '#d8bd8600'); x.fillStyle = q; x.fillRect(Math.min(a, a + k * L), y + h * .5, L, 1); } return c;
   };
   const ART = src => ['title-p', 'title-m', 'title-logo', 'title-gem'].map(n => pic(src(n)));
-  let warmed = null, Q0 = 1; const SE = ['vs_slam', 'vs_burn', 'vs_card', 'vs_name', 'vs_aw', 'vs_cut'];
+  let warmed = null, Q0 = 1; const SE = ['vs_slam', 'vs_burn', 'vs_ring', 'vs_card', 'vs_card2', 'vs_name', 'vs_aw', 'vs_cut'];
   const warm = (src, more = []) => { const a = Promise.all([...ART(src), pic(src('back')), ...more.map(pic)]).catch(() => {}); if (!warmed) warmed = sl(250).then(async () => { const x = gl(); if (x) dry(x); await a; const s = BF.sound; if (s && s.make) for (let i = 0; i < 40 && !s.ready(); i++) await sl(500); if (s && s.make && s.ready()) for (const k of SE) { await s.make(k); await sl(30); } }).catch(() => {}); if (X || !bad) sl(1200).then(async () => { for (const u of [src('back'), ...more]) { const i = await pic(u).catch(() => null); if (i && gl() && !document.querySelector('.vsx')) { keep(i, { pm: /live|^data/.test(u) }); await sl(60); } } }).catch(() => {}); return warmed; };
 
   const css = `.vsx{position:fixed;inset:0;z-index:99990;overflow:hidden;color:#fff;font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}.vsx *{box-sizing:border-box}.vsx canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.vsx.no{background:#070608}
@@ -5232,7 +5228,7 @@ c+=(fract(sin(dot(p,vec2(12.99,78.23))+t)*43758.5)-.5)*.022;if(sp>0.)c+=vec3(1.,
     // カードの動き。手前から、裏から表へ1回だけ返りながら落ちてきて、魔法陣に重なる。1コマごとの動きが飛んで見えない速さにし、止まった後はゆっくり揺れる
     const pose = (i, t) => { const s = i ? 1 : -1, d = .68, u = (t - AT.card[i] + d) / d; if (u <= 0) return null; const k = cl(u) ** 2, a = Math.max(0, t - AT.card[i]), j = Math.exp(-a * 7) * Math.sin(a * 17) * .028, e = cl(u / .92), f = e * e * (3 - 2 * e), w = cl(a / 1.2) ** 2; return { z: mix(2.1, 1, k) * (1 + j), x: s * mix(.30, 0, k) * W * (P.wide ? .5 : .3), y: mix(-.28, 0, k) * H * .5 * (P.wide || i ? 1 : -1), ry: -s * Math.PI * (1 - f) + w * (Math.sin(a * 1.1 + i * 2) * .07 - s * .10), rx: mix(.45, 0, k) + w * Math.sin(a * .9 + i) * .04, rz: mix(s * .4, 0, k) + s * .045, al: cl(u * 4) }; };
     const card = (i, t, al) => { const o = pose(i, t); if (!o) return; const a = t - AT.card[i], b = Math.cos(o.ry) < 0, w = P.ch * 536 / 749; use('quad', { I: b ? tx.back : tx['c' + i], Q: [P.K[i][0] + o.x, P.K[i][1] + o.y, w * o.z, P.ch * o.z], M: rot(o.rx, o.ry, o.rz), E: 1.45, D: P.ch * 3.4, c: C[i], k: 1, a: al * o.al, mode: 1, asp: 536 / 749, sh: a < 0 ? 9 : mix(-2.4, 2.4, cl((a - .25) / .8)), hot: a > 0 ? Math.exp(-a * 6) * .8 : Math.max(0, 1 + a * 12) * .8, bk: b ? 1 : 0 }); tri(); };
-    const at = (k, when, v) => { if (!fired[k] && t >= when) { fired[k] = 1; snd(k.split(':')[0], v); } };
+    const at = (k, when, v) => { if (!fired[k] && t >= when) { fired[k] = 1; snd(k, v); } };
     const draw = now => {
       if (!on) return; if (!e.isConnected) return api.stop(); if (g.isContextLost()) { ok(); if (xok) xok(); go = null; cv.remove(); poster(); return; } raf = requestAnimationFrame(draw);
       const dt0 = last ? (now - last) / 1000 : 0, dt = Math.min(.034, dt0); last = now; born = born || now; // 重い1コマがあっても、時間を飛ばさずに続きから動かす
@@ -5242,7 +5238,7 @@ c+=(fract(sin(dot(p,vec2(12.99,78.23))+t)*43758.5)-.5)*.022;if(sp>0.)c+=vec3(1.,
       const test = t > .36 && t < AT.burn && all; if (test) { slow = mix(slow || .016, Math.min(dt0, .1), .2); if (++fr > 9 && slow > .0215 && q > .5 && !BF.vs.fix) { Q0 = q *= slow > .034 ? .66 : .8; fr = 0; slow = 0; size(); } }
       if (!(t + dt > AT.burn && !all)) t += dt; // カードの絵が届くまでは、タイトル画面で待つ
       const wait0 = t > AT.burn - .1 && !all; if (xt >= 0) xt += dt;
-      at('vs_slam', AT.slam - .14, .45); at('vs_burn', AT.burn, .4); at('vs_card:0', AT.card[0] - .15, .42); at('vs_card:1', AT.card[1] - .15, .3); at('vs_name', AT.name[0], .25); at('vs_aw', AT.aw[0], .32); if (t >= AT.end) ok();
+      at('vs_slam', AT.slam - .015, .45); at('vs_burn', AT.burn - .05, .28); at('vs_ring', AT.ring, .25); at('vs_card', AT.card[0] - .02, .42); at('vs_card2', AT.card[1] - .08, .45); at('vs_name', AT.name[0], .28); at('vs_aw', AT.aw[0] - .05, .3); if (t >= AT.end) ok();
       const hit = (a, k = 9) => a < 0 ? 0 : Math.exp(-a * k), a0 = t - AT.slam, k0 = t - AT.card[0], k1 = t - AT.card[1], burn = cl((t - AT.burn) / 1.0), am = (hit(a0, 7) * .014 + (hit(k0, 8) + hit(k1, 8)) * .009) * P.U, S2 = [Math.sin(t * 43) * am * .7, Math.cos(t * 49) * am], Lk = out((t - AT.card[1]) / .3), sp = xt < 0 ? 0 : cl(xt / .55) ** 2.4;
       g.disable(g.BLEND); g.bindVertexArray(x.v0); to(rt[0]); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT);
       if (burn > 0 || test) {
@@ -5257,10 +5253,12 @@ c+=(fract(sin(dot(p,vec2(12.99,78.23))+t)*43758.5)-.5)*.022;if(sp>0.)c+=vec3(1.,
        to(null); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
       use('post', { I: rt[0].t, J: rt[2].t, K: rt[4].t, S: S2, C: [0, 1].map(m => mix(mix([W, H][m] / 2, P.K[0][m], out((t - AT.burn - .5) / .4)), P.K[1][m], cl((t - AT.card[0] - .06) / .12))), zm: 1.02 + (hit(a0, 7) + hit(k0, 7) + hit(k1, 7)) * .012 + Math.max(0, t - AT.card[1]) * .003, rb: hit(a0, 9) * .05 + (hit(k0, 9) + hit(k1, 9)) * .028, ca: .0008 + hit(a0, 8) * .006 + (hit(k0, 8) + hit(k1, 8)) * .004, fs: hit(a0, 12) * .25 + (hit(k0, 11) + hit(k1, 11)) * .16 + (xt >= 0 ? hit(xt, 10) * .25 : 0), sp }); tri();
       // 文字。横から切り込み、少し行き過ぎて止まる
-      TX.style.transform = am > .1 ? `translate(${S2[0]}px,${S2[1]}px)` : ''; N.forEach((n, i) => { const a = t - AT.name[i], s = i ? 1 : -1, u = out(a / .38, 4), o = xt < 0 ? 0 : sp * P.U * 1.5; n.style.opacity = a <= 0 || xt > .4 ? 0 : cl(a / .1) * (xt < 0 ? 1 : 1 - cl((xt - .15) / .25)); n.style.transform = `translate(${s * (1 - u) * W * .55 - s * Math.min(10, a * 2.6) * u + s * o * Math.abs(P.L[0])}px,${(i ? 1 : -1) * o * P.L[1]}px)`; const l = n.firstChild, b = cl(a / .5); l.style.opacity = a > 0 && b < 1 ? 1 - b * b : 0; l.style.transform = `scaleX(${out(b)})`; });
+      TX.style.transform = am > .1 ? `translate(${S2[0]}px,${S2[1]}px)` : ''; N.forEach((n, i) => { if (t < AT.burn) { n.style.opacity = .004; n.style.transform = 'none'; return; } const a = t - AT.name[i], s = i ? 1 : -1, u = out(a / .38, 4), o = xt < 0 ? 0 : sp * P.U * 1.5; n.style.opacity = a <= 0 || xt > .4 ? 0 : cl(a / .1) * (xt < 0 ? 1 : 1 - cl((xt - .15) / .25)); n.style.transform = `translate(${s * (1 - u) * W * .55 - s * Math.min(10, a * 2.6) * u + s * o * Math.abs(P.L[0])}px,${(i ? 1 : -1) * o * P.L[1]}px)`; const l = n.firstChild, b = cl(a / .5); l.style.opacity = a > 0 && b < 1 ? 1 - b * b : 0; l.style.transform = `scaleX(${out(b)})`; });
       if (xt > .55 && xok) xok();
     };
     go = () => new Promise(f => { xok = f; if (!tx.title || t < .2) return f(); xt = 0; snd('vs_cut', .35); e.querySelector('.f').style.opacity = 0; setTimeout(f, 1400); });
+    if (se && BF.sound.make && BF.sound.ready()) SE.forEach(BF.sound.make); // 準備の画面で音を読めていない時だけ、ここで読む
+    for (const n of N) n.style.opacity = .004; // 名前の文字は初めて描く時に長く止まる端末があるので、始まる前に見えない濃さで描いておく
     size(); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, false);
     const fail = () => { if (on) { cancelAnimationFrame(raf); go = null; cv.remove(); poster(); ok(); } };
     Promise.all(ART(src)).then(a => { if (on) { art = a; jobs.unshift(paint); left--; } }).catch(fail);
